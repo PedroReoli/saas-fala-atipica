@@ -1,5 +1,12 @@
 # Regras de Negócio – FalaAtípica
 
+## Informações do Projeto
+- **Autor:** Pedro Lucas Reis
+- **Orientador:** Prof. Venício Siqueira Filho
+- **Instituição:** UniFOA - Sistemas de Informação
+- **Resultado:** Aprovado com excelência
+- **Consultoria Clínica Primária:** Psicóloga Denise Miguel
+
 ## 1. Visão Geral
 - Ecossistema com quatro módulos: Kids, Tutors, Pro e futuro módulo Institucional.
 - Dados mockados residem em `Apps/Mockup` até migração para Supabase.

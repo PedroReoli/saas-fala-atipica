@@ -23,6 +23,8 @@
 
 Nome, título do projeto, curso e orientador
 
+**Orientador:** Prof. Venício Siqueira Filho
+
 ---
 
 ### Slide 2: Apresentação e Objetivo Geral do TCC

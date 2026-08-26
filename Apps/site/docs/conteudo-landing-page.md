@@ -11,8 +11,8 @@ Foi a partir dela que nasceu o **FalaAtípica**, um ecossistema de aplicativos c
 
 ## Sobre o Projeto
 
-O **FalaAtípica** é uma iniciativa desenvolvida por **Pedro Lucas Reis**, egresso do curso de **Sistemas de Informação do UniFOA**.
-Durante sua defesa de TCC, o projeto **conquistou a banca examinadora pela combinação de inovação tecnológica, impacto social e base científica sólida**.
+O **FalaAtípica** é uma iniciativa desenvolvida por **Pedro Lucas Reis**, egresso do curso de **Sistemas de Informação do UniFOA**, sob orientação do Prof. **Venício Siqueira Filho**.
+Durante sua defesa de TCC, o projeto **conquistou a banca examinadora pela combinação de inovação tecnológica, impacto social e base científica sólida**, sendo aprovado com excelência.
 
 Desde então, o aplicativo vem despertando **grande interesse entre clínicas e instituições educacionais de referência no Estado do Rio de Janeiro**, que aguardam ansiosamente seu lançamento para uso em contextos terapêuticos e pedagógicos.
 
@@ -67,13 +67,13 @@ O projeto se apoia em uma combinação de práticas modernas e evidências cient
 - **Growth Hacking** aplicado à expansão e engajamento social.
 - **Gamificação** como ferramenta de estímulo e progresso.
 - **Metodologias Ágeis** para desenvolvimento contínuo e iterativo.
-- **Base pedagógica e clínica**, com feedback de fonoaudiólogos, psicólogos e pedagogos colaboradores.
+- **Base pedagógica e clínica**, com consultoria primária da psicóloga **Denise Miguel** e colaboração de fonoaudiólogos e pedagogos.
 
 ---
 
 ## Conquistas e Reconhecimento
 
-- **Aprovado com excelência** na banca do UniFOA.
+- **Aprovado com excelência** na banca do UniFOA, sob orientação do Prof. Venício Siqueira Filho.
 - **Reconhecido pela inovação social** no campo da tecnologia assistiva.
 - **Apresentado como case de inclusão** no ambiente acadêmico.
 - **Em negociação com clínicas e escolas parceiras** do Estado do Rio de Janeiro.
