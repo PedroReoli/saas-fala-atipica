@@ -1,0 +1,34 @@
+[Unit]
+Description=FalaAtipica API
+After=network.target local-fs.target
+StartLimitIntervalSec=90
+StartLimitBurst=3
+
+[Service]
+User=fala
+Group=fala
+WorkingDirectory=/opt/fala/current/api
+EnvironmentFile=/etc/fala/api.conf
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+StateDirectory=fala
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/fala
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

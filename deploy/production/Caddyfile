@@ -1,0 +1,47 @@
+{
+	admin off
+}
+(web) {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Cache-Control "no-store"
+	}
+	file_server
+}
+api.example.invalid {
+	@allowed path /api/health /api/v1/* /socket.io/*
+	handle @allowed {
+		reverse_proxy 127.0.0.1:18401 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto https
+			header_up -Forwarded
+		}
+	}
+	respond 404
+}
+admin.example.invalid {
+	root * /opt/fala/current/public/Admin
+	import web
+}
+pro.example.invalid {
+	root * /opt/fala/current/public/Pro
+	import web
+}
+instituicao.example.invalid {
+	root * /opt/fala/current/public/Institution
+	import web
+}
+kids.example.invalid {
+	root * /opt/fala/current/public/Kids
+	import web
+}
+familia.example.invalid {
+	root * /opt/fala/current/public/Tutors
+	import web
+}
+www.example.invalid {
+	root * /opt/fala/current/public/site
+	import web
+}

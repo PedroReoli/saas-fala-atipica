@@ -30,13 +30,32 @@ jobs:
           npm --prefix scripts/browser ci --include=dev
           scripts/browser/node_modules/.bin/playwright install --with-deps chromium
       - name: Testar homologação privada
-        run: node --test deploy/hosting.test.mjs
+        run: node --test deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs
       - name: Conferir contratos, testes, recuperação, builds e jornadas
         run: npm run candidate
       - name: Verificar dependências
         run: |
           failed=0
           for package in Apps/{api,Pro,Institution,Admin,Kids,Tutors,site} scripts/browser; do
-            npm --prefix "$package" audit --include=dev --audit-level=high || failed=1
+            npm --prefix "$package" audit --include=dev --audit-level=moderate || failed=1
           done
           exit "$failed"
+      - name: Comparar o site na mesma pasta e revisão
+        run: |
+          npm run ops -- build site dev web
+          node scripts/check-site-hashes.mjs
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22.23.5
+          package-manager-cache: false
+      - name: Iniciar e fechar o menu sem alterar a base
+        shell: cmd
+        run: echo 00|call FalaAtipica.cmd
+      - run: node --test scripts/ops/doctor.test.mjs scripts/ops/bump.test.mjs
