@@ -117,6 +117,15 @@ test('organizações em base sintética isolada', { timeout: 60000 }, async (t) 
     await pro(accept, expired, 404)
     const pending = await invite('tutor-1', a.id, other)
     await owner(school + '/members/manager-2', 'DELETE')
+    const removals = db
+      .prepare(
+        "SELECT target_id FROM audit WHERE action LIKE 'delete%members%' AND resource_id=? ORDER BY id",
+      )
+      .all(org.id)
+    assert.deepEqual(
+      removals.map((row) => row.target_id),
+      ['pro-1', 'manager-2'],
+    )
     await other(school + '/members', undefined, 404)
     assert.deepEqual((await other('/organizations')).items, [clinic])
     await tutor(accept, { ...pending, childId: 'child-1' }, 404)
@@ -139,13 +148,13 @@ test('organizações em base sintética isolada', { timeout: 60000 }, async (t) 
     assert.deepEqual((await Promise.all([twice(), twice()])).sort(), [200, 404])
     const audit = db
       .prepare(
-        `SELECT resource_id FROM audit
+        `SELECT resource_id,target_id FROM audit
       WHERE actor_id='tutor-1' AND action='post_organization-invitations_accept'`,
       )
       .all()
     assert.deepEqual(
-      audit.map((row) => row.resource_id),
-      [org.id],
+      audit.map((row) => [row.resource_id, row.target_id]),
+      [[org.id, 'child-1']],
     )
     assert.deepEqual(await tutor(enrollment), { items: [{ id: org.id, name: org.name, groupName: 'A' }] })
     assert.deepEqual(await neighbor(enrollment), { items: [] })
@@ -156,7 +165,13 @@ test('organizações em base sintética isolada', { timeout: 60000 }, async (t) 
     assert.deepEqual(await tutor(enrollment), { items: [] })
     await neighbor(accept, duplicate)
     await tutor(leave, 'DELETE', 404)
-    db.exec("UPDATE links SET revoked_at=CURRENT_TIMESTAMP WHERE user_id='tutor-2' AND child_id='child-1'")
+    db.exec(
+      "UPDATE links SET revoked_at='2028-01-01T10:00:00.923Z' WHERE user_id='tutor-2' AND child_id='child-1'",
+    )
+    assert.equal(
+      db.prepare("SELECT revoked_at FROM org_enrollments WHERE tutor_id='tutor-2'").get().revoked_at,
+      '2028-01-01T10:00:00.923Z',
+    )
     db.exec("UPDATE links SET revoked_at=NULL WHERE user_id='tutor-2' AND child_id='child-1'")
     assert.deepEqual(await neighbor(enrollment), { items: [] })
     assert.equal(

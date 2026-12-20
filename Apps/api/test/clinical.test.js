@@ -203,3 +203,26 @@ test('HTTP local autoriza apenas o profissional e confirma uma edição concorre
     await new Promise(resolve => io.close(resolve))
   }
 })
+
+test('saída do profissional libera a agenda da criança e a dele sem reativar o horário no retorno', t => {
+  const { db, call, create, params, revoke } = setup(t)
+  const original = create()
+  revoke('tutor-1')
+  assert.equal(call('get', session).state, 'planned')
+  revoke('pro-1')
+  assert.equal(call('post', appointments, time, 'pro-2').state, 'planned')
+  params.childId = 'b'
+  assert.equal(call('post', appointments, time).state, 'planned')
+  db.exec("UPDATE links SET revoked_at=NULL WHERE user_id='pro-1' AND child_id='a'")
+  params.childId = 'a'
+  assert.deepEqual(call('get', session), { ...original, state: 'cancelled', version: 2 })
+})
+
+test('saída do profissional mantém histórico concluído', t => {
+  const { db, call, finish, revoke } = setup(t)
+  finish()
+  const original = call('get', session)
+  revoke('pro-1')
+  db.exec("UPDATE links SET revoked_at=NULL WHERE user_id='pro-1' AND child_id='a'")
+  assert.deepEqual(call('get', session), original)
+})

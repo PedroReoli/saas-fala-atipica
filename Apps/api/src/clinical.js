@@ -268,6 +268,7 @@ function reports(route) {
       if (current.version !== body.version) conflict(fail)
       const tutor = body.action === 'share' ? recipient(ctx, body.tutorId, 'tutor') : null
       if (body.action !== 'correct' && tutor === current.tutorId) conflict(fail)
+      ctx.auditTarget = tutor ?? current.tutorId
       const date = now()
       const update = db.prepare(`UPDATE clinical_reports SET tutor_id=?, updated_at=?, version=version+1
         WHERE id=? AND version=?`).run(tutor, date, current.id, current.version)

@@ -116,6 +116,75 @@ test('contrato, isolamento, repetição e entrega após commit', { timeout: 6000
   await api('/invitations/accept', tutor, { code })
   await api('/invitations/accept', tutor, { code }, 404)
   assert.equal((await api(path, tutor)).total, 2)
+
+  await t.test('último profissional aguarda aceite e o responsável pode sair voluntariamente', async () => {
+    const child = await api('/children', pro, { name: 'Exemplo' })
+    const root = '/children/' + child.id
+    const invitation = await api(root + '/invitations', pro, {
+      email: 'tutor-1@example.invalid',
+      role: 'tutor',
+    })
+    const link = root + '/links/pro-1'
+    const blocked = await fetch(origin + '/api/v1' + link, {
+      method: 'DELETE',
+      headers: { authorization: 'Bearer ' + pro },
+    })
+    assert.equal(blocked.status, 409)
+    assert.equal((await blocked.json()).error.code, 'LAST_PRO')
+    await api('/invitations/accept', tutor, { code: invitation.code })
+    await api(link, pro, undefined, 200, 'DELETE')
+    const before = Date.now()
+    await api(root + '/links/tutor-1', tutor, undefined, 200, 'DELETE')
+    const { revoked_at } = db
+      .prepare("SELECT revoked_at FROM links WHERE child_id=? AND user_id='tutor-1'")
+      .get(child.id)
+    assert.match(revoked_at, /T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
+    assert.ok(Date.parse(revoked_at) >= before && Date.parse(revoked_at) <= Date.now())
+    const rows = db
+      .prepare("SELECT target_id FROM audit WHERE action LIKE 'delete%links%' AND resource_id=? ORDER BY id")
+      .all(child.id)
+    assert.deepEqual(
+      rows.map((row) => row.target_id),
+      ['pro-1', 'tutor-1'],
+    )
+  })
+
+  await t.test('auditoria diferencia ações de compartilhamento sem registrar conteúdo', async () => {
+    const root = '/children/child-1'
+    const session = await api(root + '/appointments', pro, {
+      startsAt: '2027-01-05T12:00:00Z',
+      durationMinutes: 30,
+    })
+    const detail = root + '/appointments/' + session.id
+    await api(detail, pro, { action: 'start', version: 1 }, 200, 'PATCH')
+    await api(detail, pro, { action: 'finish', version: 2 }, 200, 'PATCH')
+    const report = await api(root + '/reports', pro, {
+      appointmentId: session.id,
+      summary: 'Resumo de teste',
+    })
+    const url = root + '/reports/' + report.id
+    await api(url, pro, { action: 'share', tutorId: 'tutor-1', version: 1 }, 200, 'PATCH')
+    await api(url, pro, { action: 'revoke', version: 2 }, 200, 'PATCH')
+    await api(
+      url,
+      pro,
+      { action: 'correct', version: 3, summary: 'Exemplo privado', reason: 'Ajuste' },
+      200,
+      'PATCH',
+    )
+    const rows = db
+      .prepare("SELECT action,target_id FROM audit WHERE resource_id=? AND action LIKE 'patch%' ORDER BY id")
+      .all(report.id)
+    assert.deepEqual(
+      rows.map((row) => [row.action.split('.').at(-1), row.target_id]),
+      [
+        ['share', 'tutor-1'],
+        ['revoke', 'tutor-1'],
+        ['correct', null],
+      ],
+    )
+    assert.ok(!JSON.stringify(rows).includes('Exemplo privado'))
+  })
   const end = once(family, 'disconnect')
   await api('/logout', tutor, undefined, 200, 'POST')
   await end

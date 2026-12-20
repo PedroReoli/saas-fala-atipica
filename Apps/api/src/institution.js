@@ -290,6 +290,7 @@ function invitations(route) {
       const { db, user, body, fail } = ctx
       const row = pending(ctx)
       ctx.auditResource = row.org_id
+      ctx.auditTarget = body.childId ?? user.id
       if ((user.role === 'tutor') !== Boolean(body.childId))
         fail(400, 'INVALID_INPUT', 'Confira a seleção da criança.')
       const date = now()

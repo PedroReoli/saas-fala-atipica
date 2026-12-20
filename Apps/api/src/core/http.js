@@ -68,10 +68,24 @@ function mount(app, db, events, modules) {
           if (params.childId && !linked(db, user, params.childId))
             fail(404, 'NO_LINK', 'Recurso indisponível.')
           const value = r.output.parse(r.handle(context))
-          db.prepare('INSERT INTO audit(actor_id,action,resource_id) VALUES(?,?,?)').run(
+          // PATCH usa ações enumeradas no contrato. Nunca registrar texto livre ou código de convite.
+          const action = r.method === 'patch' && body.action ? r.id + '.' + body.action : r.id
+          const resource =
+            context.auditResource ??
+            params.reportId ??
+            params.appointmentId ??
+            params.groupId ??
+            params.orgId ??
+            value.id ??
+            params.childId ??
+            null
+          const target =
+            context.auditTarget ?? params.userId ?? (params.orgId ? params.childId : null) ?? null
+          db.prepare('INSERT INTO audit(actor_id,action,resource_id,target_id) VALUES(?,?,?,?)').run(
             user.id,
-            r.id,
-            context.auditResource ?? params.reportId ?? params.appointmentId ?? params.groupId ?? params.orgId ?? params.userId ?? value.id ?? params.childId ?? null,
+            action,
+            resource,
+            target,
           )
           return value
         })

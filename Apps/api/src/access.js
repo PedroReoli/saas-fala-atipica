@@ -167,7 +167,7 @@ module.exports = function access(register) {
     roles: ['pro', 'tutor'],
     summary: 'Revogar vínculo',
     description:
-      'Profissional pode encerrar seu próprio vínculo. Tutor pode revogar vínculo profissional ou infantil ou sair da própria conta vinculada.',
+      'Profissional pode sair se outro profissional ou responsável estiver vinculado. A saída cancela seus horários planejados para essa criança. Tutor pode revogar vínculo profissional ou infantil ou sair da própria conta vinculada.',
     output: z.strictObject({ revoked: z.literal(true) }),
     sample: { revoked: true },
     handle({ db, user, params: { childId, userId }, fail }) {
@@ -175,9 +175,23 @@ module.exports = function access(register) {
       if (userId !== user.id && (user.role !== 'tutor' || !['pro', 'kid'].includes(target?.role)))
         fail(403, 'ROLE', 'Revogação não permitida.')
       if (
+        user.role === 'pro' &&
         !db
           .prepare(
-            'UPDATE links SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=? AND child_id=? AND revoked_at IS NULL',
+            `SELECT 1 FROM links l JOIN users u ON u.id=l.user_id
+          WHERE l.child_id=? AND l.user_id<>? AND l.revoked_at IS NULL AND u.role IN ('pro','tutor')`,
+          )
+          .get(childId, userId)
+      )
+        fail(
+          409,
+          'LAST_PRO',
+          'Convide um responsável e aguarde o aceite antes de encerrar o último vínculo profissional.',
+        )
+      if (
+        !db
+          .prepare(
+            "UPDATE links SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id=? AND child_id=? AND revoked_at IS NULL",
           )
           .run(userId, childId).changes
       )
