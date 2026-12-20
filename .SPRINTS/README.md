@@ -2,7 +2,7 @@
 
 [Onde paramos](context.md) · [Trabalho atual](../TODO.md) · [Documentação](../.docs/README.md)
 
-**Em execução** — [S06](06-design.md). Prototipar as quatro jornadas e validar tokens e estados antes de migrar telas.
+**Em execução** — [S07](07-kids.md). Integrar os jogos do Kids à sessão v1 e à fila de tentativas por perfil.
 
 A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão, qualidade, prazo ou percentual de código. Nenhuma das doze etapas de produto recebeu aceite integral. Uma etapa pode exigir mais de uma sprint de execução.
 
@@ -13,8 +13,8 @@ A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão,
 | [S03 · Documentação e backlog](03-documentation.md) | 10–15% | EM VALIDAÇÃO | Permitir que outra pessoa encontre a próxima tarefa, execute o projeto e reconheça uma limitação. |
 | [S04 · Menu do Maia e builds](04-operations.md) | 15–25% | EM VALIDAÇÃO | Executar uma operação pelo CMD ou pela linha de comando na VPS com o mesmo resultado. |
 | [S05 · Banco, API e segurança](05-api-data.md) | 25–40% | EM VALIDAÇÃO | Completar uma rodada de ponta a ponta com persistência, autorização e Swagger verificáveis. |
-| [S06 · Redesenho e acessibilidade](06-design.md) | 40–50% | EM EXECUÇÃO | Validar uma jornada por perfil antes de expandir a reformulação. |
-| [S07 · Kids](07-kids.md) | 50–60% | Planejada | Permitir que a criança jogue, receba incentivo e retome sem perder a rodada. |
+| [S06 · Redesenho e acessibilidade](06-design.md) | 40–50% | EM VALIDAÇÃO | Validar uma jornada por perfil antes de expandir a reformulação. |
+| [S07 · Kids](07-kids.md) | 50–60% | EM EXECUÇÃO | Permitir que a criança jogue, receba incentivo e retome sem perder a rodada. |
 | [S08 · Tutors](08-tutors.md) | 60–68% | Planejada | Mostrar ao responsável o que aconteceu e qual ação pode tomar hoje. |
 | [S09 · Pro](09-pro.md) | 68–78% | Planejada | Registrar um atendimento e compartilhar o resumo correto sem perder o histórico. |
 | [S10 · Institution](10-institution.md) | 78–85% | Planejada | Gerir grupos e consultar indicadores sem revelar prontuários ou outros clientes. |

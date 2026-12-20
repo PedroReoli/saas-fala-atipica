@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S06](.SPRINTS/06-design.md)
+## EM EXECUÇÃO · [S07](.SPRINTS/07-kids.md)
 
-Prototipar as quatro jornadas e validar tokens e estados antes de migrar telas.
+Integrar os jogos do Kids à sessão v1 e à fila de tentativas por perfil.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/05-api-data.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/06-design.md)
 
 ## Backlog técnico prioritário
 

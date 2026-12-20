@@ -4,9 +4,9 @@
 
 ## Checkpoint de 20/12/2026
 
-S06 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
+S07 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
 
-Última entrega técnica `f356037`. [S05](05-api-data.md) EM VALIDAÇÃO. Prototipar as quatro jornadas e validar tokens e estados antes de migrar telas. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
+Última entrega técnica `875682c`. [S06](06-design.md) EM VALIDAÇÃO. Integrar os jogos do Kids à sessão v1 e à fila de tentativas por perfil. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
 
 ## Leitura histórica de 20/12/2026
 
