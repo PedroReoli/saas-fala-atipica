@@ -1,0 +1,113 @@
+:root {
+  color: #3c3c3c;
+  background: #f4f6ff;
+  font:
+    100%/1.5 system-ui,
+    sans-serif;
+  --navy: #054776;
+}
+body {
+  margin: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  background: white;
+  padding: 1rem;
+  color: var(--navy);
+}
+main {
+  max-width: 42rem;
+  margin: auto;
+  padding: 1rem;
+}
+nav,
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1rem 0;
+}
+h1,
+h2 {
+  line-height: 1.2;
+  color: var(--navy);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.5rem, 5vw, 2.4rem);
+  margin: 0.75rem 0 1.25rem;
+}
+article {
+  border-top: 5px solid #1e88e5;
+  border-radius: 1rem;
+  background: white;
+  padding: clamp(1rem, 5vw, 2rem);
+  margin-top: 1.5rem;
+}
+button,
+select,
+textarea {
+  font: inherit;
+  min-height: 48px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #496478;
+  border-radius: 0.625rem;
+  background: white;
+  color: var(--navy);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+button {
+  cursor: pointer;
+  font-weight: 700;
+}
+button[aria-pressed='true'],
+article button {
+  background: var(--navy);
+  color: white;
+}
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #9c27b0;
+  outline-offset: 3px;
+}
+label {
+  display: block;
+  font-weight: 600;
+}
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+}
+.pair button {
+  flex: 1 1 5rem;
+  padding: 0.5rem;
+  border: 2px solid #1e88e5;
+  color: var(--navy);
+  background: #fff;
+  border-radius: 1.25rem;
+}
+.pair img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  width: 10rem;
+}
+[role='status'] {
+  color: var(--navy);
+  font-weight: 700;
+}
+mark {
+  background: #fbc02d;
+  color: #202a34;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.5rem;
+}

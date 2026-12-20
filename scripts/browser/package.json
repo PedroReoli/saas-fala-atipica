@@ -1,0 +1,12 @@
+{
+  "name": "fala-browser-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "design": "node design.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "axe-core": "4.14.1"
+  }
+}

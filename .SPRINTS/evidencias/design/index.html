@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jornadas de teste · FalaAtípica</title>
+  <link rel="stylesheet" href="journeys.css" />
+  <header>
+    <img
+      width="48"
+      height="48"
+      src="../../../Apps/Kids/assets/falaatipica-logo.png"
+      alt=""
+    />FalaAtípica
+  </header>
+  <main>
+    <section aria-label="Cenário de teste">
+      <strong>Protótipo com dados fictícios</strong>
+      <nav aria-label="Perfil">
+        <button>Kids</button><button>Tutors</button><button>Pro</button
+        ><button>Institution</button>
+      </nav>
+      <label
+        >Estado da tela
+        <select id="state">
+          <option value="ready">Em uso</option>
+          <option value="empty">Primeiro acesso</option>
+          <option value="loading">Carregando</option>
+          <option value="offline">Sem conexão</option>
+          <option value="error">Falha do serviço</option>
+          <option value="denied">Acesso negado</option>
+        </select></label
+      >
+    </section>
+    <article></article>
+    <p role="status"></p>
+  </main>
+  <script src="journeys.js"></script>
+</html>
