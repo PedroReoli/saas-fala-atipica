@@ -4,8 +4,8 @@ After=local-fs.target remote-fs.target
 
 [Service]
 Type=oneshot
-User=fala-backup
-Group=fala-backup
+User=fala
+Group=fala
 WorkingDirectory=/opt/fala
 EnvironmentFile=/etc/fala/backup.conf
 ExecStart=/usr/bin/node /opt/fala/deploy/backup/run.mjs %i
