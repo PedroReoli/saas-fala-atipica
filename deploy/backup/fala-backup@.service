@@ -1,0 +1,27 @@
+[Unit]
+Description=FalaAtipica backup %i
+After=local-fs.target remote-fs.target
+
+[Service]
+Type=oneshot
+User=fala-backup
+Group=fala-backup
+WorkingDirectory=/opt/fala
+EnvironmentFile=/etc/fala/backup.conf
+ExecStart=/usr/bin/node /opt/fala/deploy/backup/run.mjs %i
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/fala-backup -/mnt/fala/copies
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fala-backup
