@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S08](.SPRINTS/08-tutors.md)
+## EM EXECUÇÃO · [S09](.SPRINTS/09-pro.md)
 
-Integrar o acompanhamento familiar à API e testar a troca de criança sob atraso e revogação.
+Substituir confirmações falsas no Pro por registro versionado, agenda e compartilhamento confirmado.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/07-kids.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/08-tutors.md)
 
 ## Backlog técnico prioritário
 
