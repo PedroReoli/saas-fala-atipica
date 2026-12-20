@@ -3,6 +3,9 @@ import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import './globals.css'
+import './mobile.css'
+import { MobileNav } from '@/Mobile'
+import { ArrowUpRight } from 'lucide-react'
 
 const email = 'pedrosousa2160@gmail.com'
 function Brand() {
@@ -23,6 +26,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <header>
           <div className="wrap bar">
             <Brand />
+            <Link href="/parcerias/" className="partner-shortcut">
+              Parcerias <ArrowUpRight size={17} />
+            </Link>
             <nav aria-label="Principal">
               <Link href="/aplicacoes/">Aplicativos</Link>
               <Link href="/sobre/">Sobre</Link>
@@ -65,6 +71,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </nav>
           </div>
         </footer>
+        <MobileNav />
       </body>
     </html>
   )

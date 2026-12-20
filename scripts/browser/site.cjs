@@ -143,6 +143,53 @@ function validateLinks(pages, base, origin, files) {
   }
 }
 
+async function mobile(page, base, width) {
+  await page.setViewportSize({ width, height: width === 320 ? 568 : 844 })
+  await page.goto(base + '/')
+  const dock = page.locator('.mobile-dock')
+  await dock.waitFor()
+  await page.locator('.meadow img').evaluate((img) => img.decode())
+  const check = await page.evaluate(
+    () =>
+      document.querySelector('.pocket').getBoundingClientRect().bottom <=
+      document.querySelector('.mobile-dock').getBoundingClientRect().top,
+  )
+  assert.ok(check, 'O menu cobre a demonstração.')
+  if (process.env.FALA_CAPTURE_DIR)
+    await page.screenshot({ path: join(process.env.FALA_CAPTURE_DIR, 'inicio-' + width + '.png') })
+  await page.locator('.syllables button').first().click()
+  await page.getByText(/Quase!/).waitFor()
+  for (const [picture, syllable] of [
+    ['gato', 'TO'],
+    ['bola', 'LA'],
+    ['banana', 'NA'],
+  ]) {
+    await page.getByAltText('Figura de ' + picture).evaluate((img) => img.decode())
+    await page.locator('.syllables button').filter({ hasText: syllable }).click()
+    await page.getByText('Isso! Você formou ' + picture + '.').waitFor()
+    await page.locator('.again').click()
+  }
+  await page.getByAltText('Figura de gato').waitFor()
+  await dock.getByText('Apps', { exact: true }).click()
+  await page.waitForURL(base + '/aplicacoes/')
+  for (const id of ['pro', 'tutors', 'institution', 'kids']) {
+    await page.locator('.anchors a[href="#' + id + '"]').click()
+    await page.locator('#' + id).waitFor()
+    assert.equal(await page.locator('.product:visible').count(), 1)
+    if (process.env.FALA_CAPTURE_DIR && id === 'tutors')
+      await page.screenshot({ path: join(process.env.FALA_CAPTURE_DIR, 'perfis-' + width + '.png') })
+  }
+  await dock.getByText('Contato').click()
+  await page.waitForURL(/#contato$/)
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.address a').getBoundingClientRect().bottom <=
+      document.querySelector('.mobile-dock').getBoundingClientRect().top,
+  )
+  await page.setViewportSize({ width, height: 900 })
+  console.log('Mobile OK', width, 'três palavras, repetição, quatro perfis e contato')
+}
+
 async function keyboard(page, base) {
   await page.goto(base + '/')
   let contact = false
@@ -225,6 +272,7 @@ async function run() {
         assert.deepEqual(errors, [], width + ' ' + path + ' ' + errors.join(', '))
       }
       validateLinks(pages, base, origin, files)
+      if (width <= 390) await mobile(page, base, width)
       await keyboard(page, base)
       assert.equal((await page.goto(base + missing)).status(), 404)
       assert.notEqual(await page.title(), pages.get('/').title, '404 exibe o título da página inicial')

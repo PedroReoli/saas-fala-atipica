@@ -1,3 +1,4 @@
+import { Blocks, HeartHandshake, NotebookPen, School } from 'lucide-react'
 import Image from 'next/image'
 import { products } from '@/products'
 import { metadata as describe } from '@/publication'
@@ -6,20 +7,41 @@ export const metadata = describe(
   'Aplicativos para crianças, famílias e equipes | FalaAtípica',
   'Veja as telas do Kids, Tutors, Pro e Instituição. Conheça os jogos, a agenda, a comunicação entre família e profissional e as autorizações de matrícula.',
 )
+const profiles = [
+  ['Crianças', Blocks],
+  ['Famílias', HeartHandshake],
+  ['Profissionais', NotebookPen],
+  ['Instituições', School],
+] as const
 export default function Applications() {
   return (
     <div className="wrap section apps">
       <p className="eyebrow">Versão em desenvolvimento</p>
-      <h1>Conheça os aplicativos</h1>
+      <h1>
+        <span className="wide-title">Conheça os aplicativos</span>
+        <span className="short-title">Para quem é o app?</span>
+      </h1>
       <p className="lead">
-        Veja as telas da versão de teste, com dados fictícios. Selecione uma imagem para ampliá-la.
+        <span className="wide-title">
+          Veja as telas da versão de teste, com dados fictícios. Selecione uma imagem para ampliá-la.
+        </span>
+        <span className="short-title">
+          Escolha um perfil para ver o que dá para fazer. Os exemplos usam dados fictícios.
+        </span>
       </p>
       <nav className="anchors" aria-label="Aplicativos">
-        {products.map((p) => (
-          <a key={p.id} href={'#' + p.id}>
-            {p.name}
-          </a>
-        ))}
+        {products.map((p, i) => {
+          const [label, Icon] = profiles[i]
+          return (
+            <a key={p.id} href={'#' + p.id}>
+              <span className="wide-title">{p.name}</span>
+              <span className="profile-name">
+                <Icon size={21} aria-hidden="true" />
+                {label}
+              </span>
+            </a>
+          )
+        })}
       </nav>
       {products.map((p) => (
         <section key={p.id} id={p.id} className="split product">

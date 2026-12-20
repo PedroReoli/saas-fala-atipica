@@ -1,3 +1,4 @@
+import { MobileIntro } from '@/Mobile'
 import Image from 'next/image'
 import Link from 'next/link'
 import { metadata as describe } from '@/publication'
@@ -38,8 +39,15 @@ export default function Home() {
           <div className="intro">
             <p className="eyebrow">FalaAtípica em desenvolvimento</p>
             <h1>
-              Jogos de linguagem para brincar <em>em família.</em>
+              <span className="wide-title">
+                Jogos de linguagem para brincar <em>em família.</em>
+              </span>
+              <span className="short-title">
+                Vamos brincar
+                <br /> com as <em>palavras?</em>
+              </span>
             </h1>
+            <MobileIntro />
             <p className="lead">
               A criança escolhe uma atividade. A família acompanha as rodadas e recebe orientações do
               profissional que atende a criança.
@@ -96,7 +104,7 @@ export default function Home() {
           </li>
         </ol>
       </section>
-      <section className="showcase section">
+      <section className="showcase section" id="perfis">
         <div className="wrap split">
           <div>
             <p className="eyebrow">Quatro aplicativos</p>
