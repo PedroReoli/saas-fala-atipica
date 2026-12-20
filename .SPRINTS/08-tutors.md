@@ -10,15 +10,15 @@
 
 ## Por onde começar
 
-Revisar [progresso](../Apps/Tutors/src/screens/ProgressScreen.tsx), [agenda](../Apps/Tutors/src/screens/AgendaScreen.tsx) e [dados locais](../Apps/Tutors/src/services/mocapService.ts). A tela inicial deve responder “O que aconteceu hoje?” e “O que faço agora?”.
+Revisar [progresso](../.old-archives/mvp/tutors-706ff81/screens/ProgressScreen.tsx), [agenda](../.old-archives/mvp/tutors-706ff81/screens/AgendaScreen.tsx) e [dados locais](../.old-archives/mvp/tutors-706ff81/services/mocapService.ts). A tela inicial deve responder “O que aconteceu hoje?” e “O que faço agora?”.
 
 ## Ordem de execução
 
-- [ ] **S08.1** · Mostrar a criança selecionada de modo persistente. Ao trocar, limpar informações anteriores, ignorar respostas antigas e atualizar permissões.
-- [ ] **S08.2** · Reunir atividade recente, acompanhamento semanal e conquistas. Distinguir ausência de atividade, desempenho zero e sincronização pendente. Explicar cada indicador em linguagem comum.
-- [ ] **S08.3** · Integrar agenda compartilhada e confirmação de sessão. Exibir fuso local, alterações, cancelamento e nova tentativa quando faltar conexão.
-- [ ] **S08.4** · Exibir recomendações e relatórios liberados. Permitir feedback contextual ao profissional com confirmação de envio. Planejar biblioteca multimídia só após validar demanda.
-- [ ] **S08.5** · Remover substituições automáticas por dados simulados em ambiente real. Testar conta nova, vários responsáveis e perda de vínculo.
+- [x] **S08.1** · Mostrar a criança selecionada de modo persistente. Ao trocar, limpar informações anteriores, ignorar respostas antigas e atualizar permissões.
+- [x] **S08.2** · Reunir atividade recente, acompanhamento semanal e conquistas. Distinguir ausência de atividade, desempenho zero e sincronização pendente. Explicar cada indicador em linguagem comum.
+- [x] **S08.3** · Integrar agenda compartilhada e confirmação de sessão. Exibir fuso local, alterações, cancelamento e nova tentativa quando faltar conexão.
+- [x] **S08.4** · Exibir recomendações e relatórios liberados. Permitir feedback contextual ao profissional com confirmação de envio. Planejar biblioteca multimídia só após validar demanda.
+- [x] **S08.5** · Remover substituições automáticas por dados simulados em ambiente real. Testar conta nova, vários responsáveis e perda de vínculo.
 
 ## Aceite verificável
 
@@ -36,4 +36,13 @@ Ocultar informação desatualizada quando o vínculo for incerto. Manter apenas 
 
 ## Registro da execução
 
-Usar o [modelo de evidência](README.md#registro-de-evidência). Sem evidência de execução desta etapa.
+
+### Execução técnica
+
+Skills usadas pela equipe — subagentes, frontend-design, auth-seguranca e testar. O fluxo anterior misturava dados de demonstração no serviço local com percentuais de progresso e uma agenda separada. Código anterior preservado em histórico. Os módulos [Family](../Apps/Tutors/src/family/Family.tsx), [Activity](../Apps/Tutors/src/family/Activity.tsx), [Sharing](../Apps/Tutors/src/family/Sharing.tsx) e [API](../Apps/Tutors/src/family/api.ts) substituem o caminho ativo. Agora a sessão é volátil e os dados vêm de respostas validadas. Nenhum lembrete ou orientação é criado como exemplo na ausência de dados.
+
+A checagem TypeScript passou. A instalação de Zod e expo-crypto revelou 53 alertas de dependências. Após atualização compatível sem forçar versões maiores restaram 27, sendo 4 altos e 23 moderados. Reavaliar antes da distribuição. Biblioteca multimídia e atendimento por pessoas permanecem fora deste ensaio.
+
+O aplicativo passou em 14 testes com Node, incluindo integração com a API em memória. Sete testes de calendário e atividade passaram nos fusos UTC, São Paulo e Auckland. Cobertura de 101 rodadas, média zero, 54 horários paginados, conflito, múltiplos responsáveis, reenvio sem duplicação, revogação e falha de rede. Cinco cenários isolados de compartilhamento passaram com componentes nativos simulados.
+
+Build web dev com a mesma configuração da S07 e `node scripts/browser/tutors.cjs <pasta-payload>` em Chromium 390 × 844. O [roteiro](../scripts/browser/tutors.cjs) atrasou o histórico da primeira criança até a troca, verificou o estado vazio da segunda, voltou, confirmou presença, consultou a confirmação como profissional, verificou a restrição do relatório, enviou uma mensagem e revogou o vínculo. No primeiro ensaio a atualização após envio já removeu o acesso antes do clique manual. Após aguardar a leitura terminar antes da revogação o teste passou. Rascunho e chave de mensagem duram enquanto a conversa está aberta. Validar dispositivos, leitor de tela e entendimento com famílias antes de liberar. Próximo passo técnico é substituir os alertas sem persistência no Pro.

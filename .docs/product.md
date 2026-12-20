@@ -13,7 +13,7 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 | Pessoa e tarefa | Evidência atual | Resultado desejado |
 | --- | --- | --- |
 | Criança quer brincar | [Seis jogos](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
-| Responsável consulta o dia | [Progresso](../Apps/Tutors/src/screens/ProgressScreen.tsx) e [agenda](../Apps/Tutors/src/screens/AgendaScreen.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
+| Responsável consulta o dia | [Progresso](../Apps/Tutors/src/family/Activity.tsx) e [agenda](../Apps/Tutors/src/family/Family.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
 | Profissional registra atendimento | [Rotas do Pro](../Apps/Pro/src/Routes/index.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
 | Coordenação acompanha uma turma | [Especificação anterior](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
 
@@ -56,3 +56,9 @@ Escolas, clínicas e ONGs podem precisar de vários grupos por período. A coord
 | Licenças, boletos e contratação | Produto e operação | Cobrança ou oferta pública |
 
 Biblioteca multimídia, relatórios preditivos, rankings, busca semântica e pagamentos ficam em descoberta. Só entram em uma entrega com objetivo, riscos e aceite definidos.
+
+## Acompanhamento familiar v1
+
+O Tutors mantém a criança no cabeçalho. Ao trocar, desmonta a tela anterior, consulta vínculos ativos e busca o conjunto do novo perfil. Revalida em foco, por atualização manual, a cada minuto em primeiro plano e ao receber evento de rodada. Falha de leitura oculta o painel. A sessão fica em memória. A revogação no servidor vale em cada consulta, mas uma tela já aberta pode demorar até a próxima leitura para refletir a mudança.
+
+Hoje e os últimos sete dias seguem o fuso do aparelho. O recorte usa até cem rodadas recentes e sinaliza contagens parciais. A média e as conquistas vêm do histórico completo. Só o aparelho do Kids conhece sua fila local. A família vê as rodadas confirmadas. A agenda confirma uma versão específica do horário. Mensagens têm destinatário vinculado e identificador de reenvio. Relatórios só aparecem para a conta selecionada pelo profissional. A família pode criar um perfil ou aceitar um convite existente.

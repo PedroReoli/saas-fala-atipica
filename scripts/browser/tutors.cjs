@@ -1,0 +1,71 @@
+const assert = require('node:assert/strict')
+const { family } = require('./fixture.cjs')
+require('./harness.cjs')(async ({ page, db, password, click, login, capture }) => {
+  const { pro, future } = await family(password)
+  db.exec("INSERT INTO links(user_id,child_id) VALUES ('tutor-1','child-2')")
+  let release, ready
+  const pending = new Promise((resolve) => {
+    release = resolve
+  })
+  const delayed = new Promise((resolve) => {
+    ready = resolve
+  })
+  await page.route(
+    '**/child-1/attempts?*',
+    async (route) => {
+      const response = await route.fetch()
+      ready()
+      await pending
+      await route.fulfill({ response })
+    },
+    { times: 1 },
+  )
+  await login('tutor-1')
+  await Promise.race([
+    delayed,
+    page.waitForTimeout(5000).then(() => {
+      throw Error('Sem requisição de histórico')
+    }),
+  ])
+  await click('Trocar criança')
+  await click('Criança 2')
+  await page.getByRole('button', { name: 'Progresso', exact: true }).waitFor()
+  release()
+  await click('Progresso')
+  await page.getByText(/O histórico começa/).waitFor()
+  assert.doesNotMatch(await page.locator('body').innerText(), /Palavras|Escolham um livro|Primeira rodada/)
+  await click('Trocar criança')
+  await click('Criança 1')
+  await page
+    .getByText(/Escolham um livro/)
+    .first()
+    .waitFor()
+  await capture()
+  await click('Agenda')
+  await page
+    .getByRole('button', { name: /Confirmar/ })
+    .first()
+    .click()
+  await page.getByText('Presença confirmada.', { exact: true }).first().waitFor()
+  const row = await pro('/children/child-1/appointments/' + future.id)
+  assert.equal(row.confirmed, true)
+  await click('Orientações')
+  await page
+    .getByText(/Lemos uma história/)
+    .first()
+    .waitFor()
+  assert.doesNotMatch(await page.locator('body').innerText(), /Resumo reservado/)
+  await click('Mensagens')
+  await page.getByLabel('Mensagem sobre Criança 1').fill('Podemos repetir a leitura?')
+  await click('Enviar mensagem')
+  await page.getByText('Podemos repetir a leitura?', {exact:true}).waitFor()
+  const chat=await pro('/children/child-1/messages')
+  assert.equal(chat.items.length,1)
+  assert.equal(chat.items[0].text,'Podemos repetir a leitura?')
+  await page.waitForLoadState('networkidle')
+  db.exec("UPDATE links SET revoked_at=CURRENT_TIMESTAMP WHERE user_id='tutor-1' AND child_id='child-1'")
+  await click('Atualizar')
+  await page.getByText('Quem você acompanha?').waitFor()
+  assert.doesNotMatch(await page.locator('body').innerText(), /Criança 1|Lemos uma história/)
+  console.log('Tutors OK · troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação')
+})

@@ -26,7 +26,7 @@ O desenho representa dependências no código. A entrega de eventos entre dispos
 | Mudança | Ler primeiro | Atenção |
 | --- | --- | --- |
 | Navegação e jogos | [Navegador Kids](../Apps/Kids/src/navigation/AppNavigator.tsx) e [integração](../Apps/Kids/src/sync/client.ts) | A fila persiste até a confirmação da API. Limpar o armazenamento apaga pendências |
-| Agenda e progresso | [Navegador Tutors](../Apps/Tutors/src/navigation/AppNavigator.tsx) e [serviço local](../Apps/Tutors/src/services/mocapService.ts) | Respostas locais podem esconder falhas |
+| Agenda e progresso | [Navegador Tutors](../Apps/Tutors/src/navigation/AppNavigator.tsx) e [serviço local](../.old-archives/mvp/tutors-706ff81/services/mocapService.ts) | Respostas locais podem esconder falhas |
 | Pacientes e sessões | [Rotas Pro](../Apps/Pro/src/Routes/index.tsx) e [serviço de dados](../Apps/Pro/src/services/mockDataService.ts) | Apesar do nome, o serviço faz chamadas HTTP |
 | Persistência | [Servidor](../Apps/api/server.js), [JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [sockets](../.old-archives/mvp/api-25f3814/socket/index.js) | Leitura, alteração e escrita em arquivo não formam uma transação |
 | Site | [Página](../Apps/site/src/app/page.tsx) e [composição](../Apps/site/src/components/templates/LandingPageTemplate.tsx) | Conteúdo de módulos também aparece em /aplicacoes/ |
