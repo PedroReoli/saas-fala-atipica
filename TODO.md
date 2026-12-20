@@ -1,13 +1,13 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · S01
+## EM EXECUÇÃO · S02
 
-- [ ] Reproduzir a instalação em um clone limpo, registrar versões e conferir o estado do Git.
-- [ ] Executar os comandos declarados por pacote. Registrar falha, ausência ou sucesso com evidência.
+- [x] Reproduzir a instalação em um clone limpo, registrar versões e conferir o estado do Git.
+- [x] Executar os comandos declarados por pacote. Registrar falha, ausência ou sucesso com evidência.
 - [x] Reproduzir gravação parcial, duplicação e perda de histórico na API em cópia isolada.
-- [ ] Reproduzir a jornada Kids → Tutors → Pro com dados sintéticos, incluindo perda de rede.
+- [x] Reproduzir a jornada Kids → Tutors → Pro com dados sintéticos, incluindo perda de rede.
 
-Seguir [S01 · diagnóstico](.SPRINTS/01-baseline.md). As demais entregas estão no [quadro de sprints](.SPRINTS/README.md).
+Seguir [S02 · repositório](.SPRINTS/02-foundation.md). As demais entregas estão no [quadro de sprints](.SPRINTS/README.md).
 
 ## Backlog técnico prioritário
 
