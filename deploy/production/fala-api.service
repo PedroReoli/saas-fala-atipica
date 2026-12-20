@@ -1,4 +1,5 @@
 [Unit]
+OnFailure=fala-alert@%n.service
 Description=FalaAtipica API
 After=network.target local-fs.target
 StartLimitIntervalSec=90

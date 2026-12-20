@@ -106,3 +106,23 @@ test('campos inválidos, log vazio e p95 pelo método do posto mais próximo', (
   assert.deepEqual(alerts(probe, clean.summary()), [])
   assert.deepEqual(alerts({ ...probe, latencyMs: 1001 }, null), ['HEALTH_LENTO'])
 })
+
+test('monitor reconhece login administrativo e verifica saúde persistente via loopback', async t => {
+  const stats = windowStats()
+  stats.add(entry(401, { app: 'admin', endpoint: '/api/v1/admin/login' }))
+  assert.equal(stats.summary().invalid, 0)
+  assert.equal(stats.summary().writes, 0)
+  const port = await serverFor(t, (req, res) => {
+    assert.equal(req.headers['x-forwarded-for'], '127.0.0.1')
+    assert.equal(req.headers['x-forwarded-proto'], 'https')
+    ok(req, res)
+  })
+  const prior = process.env.FALA_LOCAL_PROXY_CHECK
+  process.env.FALA_LOCAL_PROXY_CHECK = '1'
+  try {
+    assert.equal((await health(port)).online, true)
+  } finally {
+    if (prior === undefined) delete process.env.FALA_LOCAL_PROXY_CHECK
+    else process.env.FALA_LOCAL_PROXY_CHECK = prior
+  }
+})

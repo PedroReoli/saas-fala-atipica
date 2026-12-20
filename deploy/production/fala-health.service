@@ -1,0 +1,13 @@
+[Unit]
+Description=Verificar disponibilidade da API no loopback
+OnFailure=fala-alert@%n.service
+[Service]
+Type=oneshot
+DynamicUser=true
+ExecStart=/usr/bin/node /opt/fala/scripts/ops/monitor.mjs 18401
+Environment=FALA_LOCAL_PROXY_CHECK=1
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=10

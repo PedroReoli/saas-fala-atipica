@@ -1,0 +1,12 @@
+[Unit]
+Description=Avisar falha do serviço %i
+[Service]
+Type=oneshot
+DynamicUser=true
+EnvironmentFile=/etc/fala/alert.conf
+ExecStart=/usr/bin/node /opt/fala/deploy/production/alert.mjs %i
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+TimeoutStartSec=12

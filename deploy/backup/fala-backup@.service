@@ -1,4 +1,5 @@
 [Unit]
+OnFailure=fala-alert@%n.service
 Description=FalaAtipica backup %i
 After=local-fs.target remote-fs.target
 

@@ -12,7 +12,7 @@ function valid(entry) {
   const { at, requestId, app, method, endpoint, status, responseTime, success, error } = entry
   return iso(at) && typeof requestId === 'string' &&
     /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(requestId) &&
-    ['kids', 'tutors', 'pro', 'institution', 'unknown'].includes(app) &&
+    ['kids', 'tutors', 'pro', 'institution', 'admin', 'unknown'].includes(app) &&
     ['GET', 'HEAD', 'OPTIONS', 'POST', 'PATCH', 'PUT', 'DELETE'].includes(method) &&
     typeof endpoint === 'string' && route.test(endpoint) &&
     Number.isInteger(status) && status >= 200 && status < 600 &&
@@ -42,7 +42,7 @@ export function windowStats() {
       if (record.status >= 500) counts.http5xx++
       else if (record.status >= 400) counts.http4xx++
       if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(record.method) &&
-          !['/api/v1/login', '/api/v1/logout', '/api/v1/organization-invitations/preview', 'unknown'].includes(record.endpoint)) {
+          !['/api/v1/login', '/api/v1/logout', '/api/v1/admin/login', '/api/v1/admin/logout', '/api/v1/admin/google', '/api/v1/organization-invitations/preview', 'unknown'].includes(record.endpoint)) {
         counts.writes++
         if (!record.success) counts.writeFailures++
         if (record.method === 'POST' && record.endpoint === '/api/v1/children/:childId/attempts') {
@@ -64,6 +64,7 @@ export async function health(port) {
   const online = await new Promise(resolve => {
     // Sem proxy de ambiente, resolução de nomes ou redirecionamentos.
     const request = get({ host: '127.0.0.1', port, path: '/api/health', agent: false,
+      headers: process.env.FALA_LOCAL_PROXY_CHECK === '1' ? { 'X-Forwarded-Proto': 'https', 'X-Forwarded-For': '127.0.0.1' } : {},
       signal: AbortSignal.timeout(3000) }, response => {
       response.on('error', () => resolve(false))
       if (response.statusCode !== 200 || !/^application\/json(?:;|$)/i.test(response.headers['content-type'] ?? '')) {
