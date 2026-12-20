@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S11](.SPRINTS/11-site.md)
+## EM EXECUÇÃO · [S12](.SPRINTS/12-release.md)
 
-Reformular o site com capturas das jornadas sintéticas, disponibilidade explícita e contato verificável.
+Validar a revisão candidata em ambiente isolado e registrar decisão por pacote, recuperação e bloqueios.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/10-institution.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/11-site.md)
 
 ## Backlog técnico prioritário
 

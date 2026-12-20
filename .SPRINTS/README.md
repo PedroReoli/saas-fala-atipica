@@ -2,7 +2,7 @@
 
 [Onde paramos](context.md) · [Trabalho atual](../TODO.md) · [Documentação](../.docs/README.md)
 
-**Em execução** — [S11](11-site.md). Reformular o site com capturas das jornadas sintéticas, disponibilidade explícita e contato verificável.
+**Em execução** — [S12](12-release.md). Validar a revisão candidata em ambiente isolado e registrar decisão por pacote, recuperação e bloqueios.
 
 A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão, qualidade, prazo ou percentual de código. Nenhuma das doze etapas de produto recebeu aceite integral. Uma etapa pode exigir mais de uma sprint de execução.
 
@@ -18,8 +18,8 @@ A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão,
 | [S08 · Tutors](08-tutors.md) | 60–68% | EM VALIDAÇÃO | Mostrar ao responsável o que aconteceu e qual ação pode tomar hoje. |
 | [S09 · Pro](09-pro.md) | 68–78% | EM VALIDAÇÃO | Registrar um atendimento e compartilhar o resumo correto sem perder o histórico. |
 | [S10 · Institution](10-institution.md) | 78–85% | EM VALIDAÇÃO | Gerir grupos e consultar indicadores sem revelar prontuários ou outros clientes. |
-| [S11 · Site e comunicação](11-site.md) | 85–92% | EM EXECUÇÃO | Explicar a proposta por público e permitir um próximo passo real. |
-| [S12 · Homologação e lançamento](12-release.md) | 92–100% | Planejada | Demonstrar que a versão candidata pode ser operada, monitorada e recuperada. |
+| [S11 · Site e comunicação](11-site.md) | 85–92% | EM VALIDAÇÃO | Explicar a proposta por público e permitir um próximo passo real. |
+| [S12 · Homologação e lançamento](12-release.md) | 92–100% | EM EXECUÇÃO | Demonstrar que a versão candidata pode ser operada, monitorada e recuperada. |
 
 ## Ordem de trabalho
 
