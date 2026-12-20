@@ -34,3 +34,4 @@ coverage/
 /backups/
 *.sqlite
 *.sqlite-*
+/Apps/api/.local/
