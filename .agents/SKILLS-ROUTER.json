@@ -1156,7 +1156,7 @@
     },
     {
       "nome": "data-visualization",
-      "arquivo": ".agents/skills/_external/svaranova/data-visualization",
+      "arquivo": ".agents/skills/_external/svaranova/data-visualization/SKILL.md",
       "resumo": "Cria e revisa gráficos e dashboards web com escala honesta, acessibilidade, responsividade e casos-limite. Use para chart, graph, KPI, analytics ou visualização de dados; não use para análise estatística sem interface nem para relatórios sem gráfico.",
       "palavras_chave": [
         "data-visualization",
@@ -3204,7 +3204,7 @@
     },
     {
       "nome": "react-composition-patterns",
-      "arquivo": ".agents/skills/_external/vercel/react-composition-patterns",
+      "arquivo": ".agents/skills/_external/vercel/react-composition-patterns/SKILL.md",
       "resumo": "Refatora APIs de componentes React com composição, compound components, providers e variantes explícitas. Use ao reduzir proliferação de props booleanas ou desenhar bibliotecas reutilizáveis; não use para otimização de runtime nem para estado global sem relação com composição.",
       "palavras_chave": [
         "react",
@@ -3226,7 +3226,7 @@
     },
     {
       "nome": "react-performance",
-      "arquivo": ".agents/skills/_external/vercel/react-performance",
+      "arquivo": ".agents/skills/_external/vercel/react-performance/SKILL.md",
       "resumo": "Diagnostica e otimiza performance em React e Next.js, priorizando waterfalls, bundle, servidor, renderização e re-renders com medição. Use em código React/Next e problemas observados; não use para refatoração estética nem aplique micro-otimizações sem evidência.",
       "palavras_chave": [
         "react",
@@ -3995,7 +3995,7 @@
     },
     {
       "nome": "web-motion",
-      "arquivo": ".agents/skills/_external/svaranova/web-motion",
+      "arquivo": ".agents/skills/_external/svaranova/web-motion/SKILL.md",
       "resumo": "Implementa movimento web intencional e acessível para microinterações, transições, scroll e loading. Use para animações de interface e correção de jank; não use para vídeos renderizados nem para decorar fluxos sem propósito.",
       "palavras_chave": [
         "web-motion",
