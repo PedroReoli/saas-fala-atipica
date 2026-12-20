@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "install:all": "cd Apps/api && npm install && cd ../Kids && npm install && cd ../Pro && npm install && cd ../Tutors && npm install && cd ../site && npm install",
+    "install:all": "node scripts/ops/index.mjs install all",
     "api": "cd Apps/api && npm start",
     "api:dev": "cd Apps/api && npm run dev",
     "kids": "cd Apps/Kids && npm start",
@@ -10,7 +10,9 @@
     "pro": "cd Apps/Pro && npm run dev",
     "site": "cd Apps/site && npm run dev",
     "build:site": "cd Apps/site && npm run build",
-    "trello": "reoli-central sync"
+    "trello": "reoli-central sync",
+    "ops": "node scripts/ops/index.mjs",
+    "check": "node scripts/ops/index.mjs check repo"
   },
   "dependencies": {
     "react-native-gesture-handler": "~2.16.1",
