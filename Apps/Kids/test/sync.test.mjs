@@ -211,3 +211,30 @@ test('reconta nova rodada salva durante falha de histórico e preserva erro de s
   })
   await assert.rejects(expired.syncProgress(session, () => {}), check(401))
 })
+
+test('primeiro acesso usa convite no corpo, confirma vínculo e encerra sessão se recusado', async () => {
+  for (const status of [200, 404, 409]) {
+    const calls = []
+    const code = 'c'.repeat(43)
+    const client = createClient(base, memory(), async (url, options) => {
+      const path = url.slice((base + '/v1').length)
+      calls.push(path)
+      if (path === '/login')
+        return success({ user: { id: session.userId, role: 'kid' }, token: session.token, expiresAt: session.expiresAt })
+      if (path === '/invitations/accept') {
+        assert.equal(options.headers.Authorization, 'Bearer ' + session.token)
+        assert.deepEqual(JSON.parse(options.body), { code })
+        return status === 200 ? success({ id: session.childId, name: session.name }) : new Response(null, { status })
+      }
+      if (path === '/logout') return success({ revoked: true })
+      if (path === '/children?limit=2') return success({ items: [{ id: session.childId, name: session.name }] })
+      throw Error('Rota inesperada')
+    })
+    await assert.rejects(client.login('kid@example.invalid', randomUUID(), 'curto'), check(400))
+    assert.deepEqual(calls, [])
+    const result = client.login('kid@example.invalid', randomUUID(), ' ' + code + ' ')
+    if (status === 200) assert.deepEqual(await result, session)
+    else await assert.rejects(result, check(status))
+    assert.deepEqual(calls, ['/login', '/invitations/accept', status === 200 ? '/children?limit=2' : '/logout'])
+  }
+})

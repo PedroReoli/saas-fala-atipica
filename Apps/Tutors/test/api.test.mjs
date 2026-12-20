@@ -5,6 +5,7 @@ import { registerHooks } from 'node:module'
 import test from 'node:test'
 import { createService } from '../../api/server.js'
 import { openDatabase } from '../../api/src/core/db.js'
+import { transport } from '../../shared/web/http.ts'
 import { createUser } from '../../api/src/core/identity.js'
 
 const check = (api, status) => (error) => error instanceof api.ApiError && error.status === status
@@ -45,7 +46,21 @@ test('Tutors e servidor v1 em loopback com famílias sintéticas', { timeout: 60
     assert.deepEqual(await api.children(second), [])
   })
 
-  const { id } = await api.createChild(first, 'Exemplo')
+  const base = process.env.EXPO_PUBLIC_API_BASE_URL
+  db.exec(
+    "INSERT INTO pro_licenses(pro_id,status,expires_at,version) VALUES ('pro-1','active','2099-01-01T00:00:00.000Z',1)",
+  )
+  const auth = await transport(base).request('/login', 'POST', { email: 'pro-1@example.invalid', password })
+  const pro = transport(base, auth.token)
+  await assert.rejects(transport(base, first.token).request('/children', 'POST', { name: 'Exemplo' }), {
+    status: 403,
+  })
+  const { id } = await pro.request('/children', 'POST', { name: 'Exemplo' })
+  const invite = await pro.request('/children/' + id + '/invitations', 'POST', {
+    email: first.user.email,
+    role: 'tutor',
+  })
+  assert.equal((await api.accept(first, invite.code)).id, id)
   await t.test('somente um convite pessoal aceito habilita a segunda família', async () => {
     await assert.rejects(
       api.invite(first, id, 'ausente@example.invalid', 'pro'),
@@ -67,7 +82,7 @@ test('Tutors e servidor v1 em loopback com famílias sintéticas', { timeout: 60
     assert.deepEqual(empty.reports, [])
   })
 
-  db.prepare("INSERT INTO links (user_id,child_id) VALUES ('pro-1',?),('kid-1',?)").run(id, id)
+  db.prepare("INSERT INTO links (user_id,child_id) VALUES ('kid-1',?)").run(id)
   const past = new Date(Date.now() - 100 * 86400000)
   const when = (days) => new Date(past.getTime() + days * 86400000).toISOString()
   const event = db.prepare(`INSERT INTO appointments
@@ -124,16 +139,14 @@ test('Tutors e servidor v1 em loopback com famílias sintéticas', { timeout: 60
     assert.deepEqual(b.messages, [])
     assert.deepEqual(b.reports, [])
     assert.equal(a.contacts[0].id, 'pro-1')
+    await api.revoke(second, id, second.user.id)
+    await assert.rejects(api.load(second, id), check(api, 404))
     await api.revoke(first, id, 'pro-1')
-    const updated = await api.load(first, id)
-    assert.deepEqual(updated.reports, [])
-    assert.deepEqual(updated.contacts, [])
-    assert.deepEqual(updated.messages, [])
+    assert.deepEqual(await api.children(first), [])
+    await assert.rejects(api.load(first, id), check(api, 404))
   })
 
   await t.test('revogação, fim de sessão e indisponibilidade não viram dados de exemplo', async () => {
-    await api.revoke(second, id, second.user.id)
-    await assert.rejects(api.load(second, id), check(api, 404))
     await assert.rejects(api.load(first, '../'), check(api, 400))
     await api.logout(first)
     await assert.rejects(api.children(first), check(api, 401))

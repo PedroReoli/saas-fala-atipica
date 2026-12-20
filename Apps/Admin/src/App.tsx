@@ -15,11 +15,24 @@ import {
   progress,
   plans,
   states,
+  proStates,
   type Section,
   type Session,
 } from './model'
-const tabs = { accounts: 'Contas', licenses: 'Licenças', audit: 'Auditoria', privacy: 'Privacidade' }
-const icons = { accounts: Users, licenses: ReceiptText, audit: History, privacy: ShieldCheck }
+const tabs = {
+  accounts: 'Contas',
+  'pro-licenses': 'Profissionais',
+  licenses: 'Licenças',
+  audit: 'Auditoria',
+  privacy: 'Privacidade',
+}
+const icons = {
+  accounts: Users,
+  'pro-licenses': ReceiptText,
+  licenses: ReceiptText,
+  audit: History,
+  privacy: ShieldCheck,
+}
 type Result = { stats: z.infer<typeof dashboard>; list: z.infer<(typeof pages)[Section]> }
 const expired = 'Sessão encerrada. Entre novamente.'
 function Panel({ session, leave }: { session: Session; leave: (reason: string) => void }) {
@@ -126,13 +139,13 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
               <small>{stats.blocked} com acesso bloqueado</small>
             </article>
             <article>
-              Licenças ativas<strong>{stats.activeLicenses}</strong>
+              Licenças institucionais ativas<strong>{stats.activeLicenses}</strong>
               <small>
                 {stats.organizations} organizações · {stats.expiredLicenses} vencidas
               </small>
             </article>
             <article>
-              Mensalidade contratada<strong>{money(stats.monthlyCents)}</strong>
+              Mensalidade institucional<strong>{money(stats.monthlyCents)}</strong>
               <small>Valor previsto · sem conciliação de pagamentos</small>
             </article>
           </div>
@@ -163,6 +176,12 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
               </button>
             )}
           </div>
+          {section === 'pro-licenses' && (
+            <p>
+              Confira o cadastro e combine as condições com o profissional por e-mail antes de liberar o
+              acesso. A aprovação não gera cobrança automática.
+            </p>
+          )}
           {section === 'licenses' && (
             <p>
               Registre os contratos por organização. Se a exigência de licença estiver ativa, a suspensão
@@ -191,7 +210,24 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
               {!result.list.items.length && <p>Nenhum registro nesta página.</p>}
               <ul>
                 {result.list.items.map((row) =>
-                  'kind' in row ? (
+                  'proId' in row ? (
+                    <li key={row.proId}>
+                      <div>
+                        <b>{row.name}</b>
+                        <small>{row.email}</small>
+                        <small>Ref. {row.proId}</small>
+                      </div>
+                      <span>
+                        {proStates[row.status]}
+                        {row.expiresAt && (
+                          <small>Até {row.expiresAt.slice(0, 10).split('-').reverse().join('/')} UTC</small>
+                        )}
+                      </span>
+                      <button className="light" onClick={() => setEdit({ kind: 'pro', row })}>
+                        {row.status === 'pending' ? 'Analisar pedido' : 'Gerenciar acesso'}
+                      </button>
+                    </li>
+                  ) : 'kind' in row ? (
                     <li key={row.id}>
                       <div>
                         <b>

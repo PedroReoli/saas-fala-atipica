@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ticket,
+  proLicense,
+  type ProLicense,
   type Ticket,
   account,
   license,
@@ -12,6 +14,7 @@ import {
   type License,
 } from './model'
 export type Edit =
+  | { kind: 'pro'; row: ProLicense }
   | { kind: 'privacy'; row: Ticket }
   | { kind: 'create' }
   | { kind: 'block'; row: Account }
@@ -26,6 +29,7 @@ export function Editor({
   close: (result?: string) => void
 }) {
   const el = useRef<HTMLDialogElement>(null)
+  const [suspend, setSuspend] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -36,7 +40,29 @@ export function Editor({
     setError('')
     setBusy(true)
     try {
-      if (edit.kind === 'privacy') {
+      if (edit.kind === 'pro') {
+        const { proId, version } = edit.row
+        const expiresAt = suspend
+          ? null
+          : new Date(String(data.get('until')) + 'T23:59:59.999Z').toISOString()
+        if (expiresAt && Date.parse(expiresAt) <= Date.now())
+          throw Error('Escolha uma data de hoje em diante.')
+        const status = suspend ? 'suspended' : 'active'
+        const result = await request(
+          'pro-licenses/' + encodeURIComponent(proId),
+          proLicense,
+          { version, status, expiresAt },
+          'PUT',
+        )
+        if (
+          result.proId !== proId ||
+          result.status !== status ||
+          result.expiresAt !== expiresAt ||
+          result.version <= version
+        )
+          throw Error('Confira a licença na lista.')
+        close(suspend ? 'Licença profissional suspensa.' : 'Licença profissional ativa.')
+      } else if (edit.kind === 'privacy') {
         const action = edit.row.state === 'received' ? 'review' : 'answered'
         const saved = await request('privacy/' + edit.row.id, ticket, { action }, 'PATCH')
         if (saved.state !== action || saved.id !== edit.row.id) throw Error('Confira o protocolo na lista.')
@@ -101,17 +127,48 @@ export function Editor({
         }}
       >
         <h2 id="title">
-          {edit.kind === 'create'
-            ? 'Nova conta'
-            : edit.kind === 'privacy'
-              ? 'Protocolo de privacidade'
-              : edit.kind === 'license'
-                ? 'Licença de ' + edit.row.name
-                : edit.row.blocked
-                  ? 'Restaurar acesso?'
-                  : 'Bloquear acesso?'}
+          {edit.kind === 'pro'
+            ? 'Licença profissional'
+            : edit.kind === 'create'
+              ? 'Nova conta'
+              : edit.kind === 'privacy'
+                ? 'Protocolo de privacidade'
+                : edit.kind === 'license'
+                  ? 'Licença de ' + edit.row.name
+                  : edit.row.blocked
+                    ? 'Restaurar acesso?'
+                    : 'Bloquear acesso?'}
         </h2>
-        {edit.kind === 'create' ? (
+        {edit.kind === 'pro' ? (
+          <>
+            <p>
+              {edit.row.name} · {edit.row.email}
+            </p>
+            <label>
+              Decisão
+              <select
+                disabled={busy}
+                value={suspend ? 'suspend' : 'activate'}
+                onChange={(e) => setSuspend(e.target.value === 'suspend')}
+              >
+                <option value="activate">
+                  {edit.row.status === 'active' ? 'Alterar validade' : 'Aprovar acesso'}
+                </option>
+                {edit.row.status !== 'suspended' && <option value="suspend">Suspender acesso</option>}
+              </select>
+            </label>
+            {suspend ? (
+              <p>
+                Isso pode interromper o acompanhamento de famílias sem outro profissional com licença ativa.
+              </p>
+            ) : (
+              <label>
+                Válida até (fim do dia em UTC)
+                <input name="until" type="date" required defaultValue={edit.row.expiresAt?.slice(0, 10)} />
+              </label>
+            )}
+          </>
+        ) : edit.kind === 'create' ? (
           <>
             <label>
               Nome

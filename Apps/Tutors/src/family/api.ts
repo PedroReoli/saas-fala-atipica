@@ -297,10 +297,6 @@ export async function invite(
   return receipt.code
 }
 
-export async function createChild(session: Session, name: string): Promise<Child> {
-  return request('/children', child, session, 'POST', { name: name.trim() })
-}
-
 export async function revoke(session: Session, childId: string, userId: string) {
   await request('/children/' + segment(childId) + '/links/' + segment(userId), revoked, session, 'DELETE')
 }

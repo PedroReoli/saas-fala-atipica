@@ -15,6 +15,10 @@ Na raiz, com as dependências da API instaladas, execute `node --test Apps/api/t
 | Tentativas de gravação v1 | Sem sessão retorna 401. Responsável e profissional recebem 403. Enviar userId no corpo retorna 400. A contagem permanece em seis partidas. |
 | MVP | As [42 operações anteriores](migration.md) retornam 404 em 84 tentativas, uma por operação sem credencial e outra com sessão profissional v1. O contador de alterações do SQLite permanece igual durante as tentativas. |
 
+## Mudança de acesso na migração 013
+
+Os ensaios anteriores não garantem a entrada de clientes antigos sem convite. Antes de uma atualização autorizada, testar uma cópia isolada, identificar equipes com mais de cinco vínculos e crianças sem profissional, reconciliar com os responsáveis e preparar a aprovação individual. A nova API nega cadastro pelo Tutors legado e não concede licenças retroativas. Distribuir Admin, PRO, Tutors e Kids compatíveis em conjunto com a API. Validar convite, expiração, suspensão e retomada antes de reabrir. Não aplicar em produção até existir um processo para famílias sem profissional disponível. Uma reversão requer o [plano de restauração](backup.md).
+
 ## Ordem de atualização
 
 1. Identifique as versões instaladas e confira as filas pendentes por perfil. Preserve o armazenamento local e a origem da API. Se houver clientes MVP, interrompa a atualização desse grupo e faça a transição de identidade e vínculos separadamente. As rotas antigas permanecem desativadas.

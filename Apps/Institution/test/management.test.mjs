@@ -28,6 +28,7 @@ test('gestão em duas organizações, aceite pessoal, saída e encerramento de t
   const owner = await account('titular', 'manager')
   const manager = await account('gestor', 'manager')
   const pro = await account('profissional', 'pro')
+  db.exec("INSERT INTO pro_licenses(pro_id,status,expires_at,version) VALUES ('profissional','active','2099-01-01T00:00:00.000Z',1)")
   const tutor = await account('familia', 'tutor')
   const school = await owner.request('/organizations', 'POST', { name: 'Escola' })
   const clinic = await manager.request('/organizations', 'POST', { name: 'Clínica' })
@@ -48,7 +49,12 @@ test('gestão em duas organizações, aceite pessoal, saída e encerramento de t
   assert.deepEqual(await groups(pro, asPro), [group])
   assert.deepEqual(await groups(manager, clinic), [])
   await assert.rejects(remove(manager, clinic, { target: 'group', group }), { status: 404 })
-  const child = await tutor.request('/children', 'POST', { name: 'Exemplo sintético' })
+  const child = await pro.request('/children', 'POST', { name: 'Exemplo sintético' })
+  const link = await pro.request('/children/' + child.id + '/invitations', 'POST', {
+    role: 'tutor',
+    email: tutor.user.email,
+  })
+  await tutor.request('/invitations/accept', 'POST', { code: link.code })
   const familyInvite = await invite(manager, asManager, {
     role: 'tutor',
     groupId: group.id,

@@ -16,7 +16,7 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 
 | Pessoa e tarefa | Evidência atual | Resultado desejado |
 | --- | --- | --- |
-| Criança quer brincar | [Seis jogos](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
+| Criança quer brincar | [Onze jogos](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
 | Responsável consulta o dia | [Progresso](../Apps/Tutors/src/family/Activity.tsx) e [agenda](../Apps/Tutors/src/family/Family.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
 | Profissional registra atendimento | [Atendimento](../Apps/Pro/src/clinical/Patient.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
 | Coordenação acompanha uma turma | [Instituição](../Apps/Institution/README.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
@@ -31,13 +31,16 @@ Na [S01](../.SPRINTS/01-baseline.md), Igual ou Diferente exibiu dez respostas e 
 
 ### 1. Vínculo
 
-O desenho anterior prevê um responsável e um profissional principal por criança. Antes de impor a regra no banco, validar como uma família inicia sem profissional, como outro responsável entra e como o profissional é substituído. Um cadastro pendente não concede acesso a prontuários.
+O profissional é o contratante. Ele inicia a conversa por e-mail no site ou no PRO. O Admin cria as contas, o profissional solicita a licença pelo painel e o Admin decide a vigência. A negociação é manual. O status da licença não comprova pagamento.
 
-Convites de parceria devem ter emissor, finalidade, validade e uso único. O plano anterior cita 24 horas. Confirmar o prazo na S05. O aceite deve mostrar quais vínculos serão concedidos. Transferir um paciente requer uma decisão separada e auditável.
+1. O profissional licenciado cria o perfil e gera um convite pessoal para a conta de um responsável. O responsável entra no Tutors e aceita o código.
+2. No Tutors, o responsável gera um convite para a conta infantil. Um adulto informa o código no primeiro acesso ao Kids. A API verifica um vínculo de responsável e pelo menos um profissional com licença ativa.
+3. O responsável pode adicionar outros profissionais licenciados até o total de cinco, incluindo o primeiro. Cada um vê as próprias notas e escolhe o que compartilhar com a família. A instituição pode participar com autorização própria, sem ocupar vaga profissional.
+4. Os códigos individuais duram 24 horas e só podem ser aceitos uma vez pela conta destinatária. A perda do último profissional ativo interrompe o acompanhamento. Veja o [contrato de acesso](api.md) e as [condições de recuperação](data.md). Uma sessão previamente aberta pode permanecer offline até nova verificação. A demonstração pública do site funciona sem perfil.
 
 ### 2. Atividade
 
-Kids oferece **Igual ou Diferente**, **Cena Certa**, **Adivinha**, **Palavras**, **Memória Auditiva** e **Monte a Frase**. Cada desafio conta uma vez, mesmo quando a criança tenta novamente. A síntese de voz em português é opcional. A dificuldade pode ser alterada na área do responsável. Repetir o áudio e pedir ajuda devem ser ações naturais. Evitar pressão de tempo, punições e competição entre crianças.
+Entre os [onze jogos](expansao.md), o Kids oferece **Igual ou Diferente**, **Cena Certa**, **Adivinha**, **Palavras**, **Memória Auditiva** e **Monte a Frase**. Cada desafio conta uma vez, mesmo quando a criança tenta novamente. A síntese de voz em português é opcional. A dificuldade pode ser alterada na área do responsável. Repetir o áudio e pedir ajuda devem ser ações naturais. Evitar pressão de tempo, punições e competição entre crianças.
 
 Cada tentativa concluída tem identidade própria, categoria, nível, acertos, erros, duração e horário. O histórico identifica dados sincronizados e pendentes. Reconexão não duplica conquistas. Antes da primeira atividade, mostrar um convite para começar. Uma falha de rede exige estado próprio.
 
@@ -55,7 +58,7 @@ Escolas, clínicas e ONGs podem precisar de vários grupos por período. A coord
 
 | Decisão | Validar com | Antes de |
 | --- | --- | --- |
-| Entrada sem profissional e autorização de responsáveis | Produto, famílias e equipe de privacidade | Restrições finais do cadastro |
+| Substituição do último profissional e autorização de responsáveis | Produto, famílias e equipe de privacidade | Restrições finais do cadastro |
 | Regras de especialidade, prescrição e campos clínicos | Profissionais habilitados e responsáveis pela revisão | Liberar funções clínicas |
 | Áudios, faixa etária e acessibilidade dos jogos | Famílias, equipe especializada e testes supervisionados | Distribuição do Kids |
 | Critério mínimo de agregação e exportações | Privacidade e instituição piloto | Mostrar dados coletivos |
@@ -67,7 +70,7 @@ Biblioteca multimídia, relatórios preditivos, rankings, busca semântica e pag
 
 O Tutors mantém a criança no cabeçalho. Ao trocar, desmonta a tela anterior, consulta vínculos ativos e busca o conjunto do novo perfil. Revalida em foco, por atualização manual, a cada minuto em primeiro plano e ao receber evento de rodada. Falha de leitura oculta o painel. A sessão fica em memória. A revogação no servidor vale em cada consulta, mas uma tela já aberta pode demorar até a próxima leitura para refletir a mudança.
 
-Hoje e os últimos sete dias seguem o fuso do aparelho. O recorte usa até cem rodadas recentes e sinaliza contagens parciais. A média e as conquistas vêm do histórico completo. Só o aparelho do Kids conhece sua fila local. A família vê as rodadas confirmadas. A agenda confirma uma versão específica do horário. Mensagens têm destinatário vinculado e identificador de reenvio. Relatórios só aparecem para a conta selecionada pelo profissional. A família pode criar um perfil ou aceitar um convite existente.
+Hoje e os últimos sete dias seguem o fuso do aparelho. O recorte usa até cem rodadas recentes e sinaliza contagens parciais. A média e as conquistas vêm do histórico completo. Só o aparelho do Kids conhece sua fila local. A família vê as rodadas confirmadas. A agenda confirma uma versão específica do horário. Mensagens têm destinatário vinculado e identificador de reenvio. Relatórios só aparecem para a conta selecionada pelo profissional. A família aceita o convite de acesso ao perfil existente.
 
 ## Atendimento profissional v1
 

@@ -6,6 +6,10 @@ A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e exe
 
 [Navegação](src/navigation/AppNavigator.tsx) · [Jogos](src/screens/DashboardScreen.tsx) · [Integração](src/sync/client.ts) · [Imagens](src/assets/images/README.md)
 
+## Primeiro acesso
+
+O responsável já vinculado gera um convite no Tutors para uma conta infantil cadastrada. Em **Primeiro acesso com convite**, informe o código junto com as credenciais da conta destinatária. Nos próximos acessos, entre sem o código. Após perda de resposta, tente entrar sem código antes de pedir outro convite. A API exige acompanhamento ativo. O Kids não vende licenças.
+
 ## Endereço da API
 
 Em desenvolvimento, o endereço padrão é `http://127.0.0.1:3001/api`. Para mudar a porta, copie [.env.example](.env.example) para `.env.local` nesta pasta, ajuste `EXPO_PUBLIC_API_BASE_URL` e reinicie o Expo. A API local escuta apenas na própria máquina. Dispositivos físicos exigem um canal de desenvolvimento isolado. Defina a variável antes de exportar ou gerar uma versão de distribuição. O aplicativo exige uma URL explícita fora do modo de desenvolvimento.

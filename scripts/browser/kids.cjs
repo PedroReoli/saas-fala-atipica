@@ -15,7 +15,17 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
     }
     return route.fallback()
   })
+  const tutor = await require('./fixture.cjs').account('tutor-1', password)
+  await tutor('/children/child-1/links/kid-1', undefined, 'DELETE')
+  const { code } = await tutor('/children/child-1/invitations', {
+    email: 'kid-1@example.invalid',
+    role: 'kid',
+  })
   await login('kid-1')
+  await page.getByText(/Peça ao responsável o convite/).waitFor()
+  await click('Primeiro acesso com convite')
+  await page.getByLabel('Código do Tutors').fill(code)
+  await click('Aceitar convite e entrar')
   await button('Igual ou Diferente').waitFor()
   await page.waitForFunction(() => [...document.images].every((i) => i.complete))
   await require('./images.cjs')(page, 'kids', 12)
@@ -99,5 +109,10 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
     await click('Voltar')
   }
   assert.equal(count(), 6)
-  console.log('Kids OK · pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio')
+  db.exec("UPDATE pro_licenses SET status='suspended',expires_at=NULL WHERE pro_id='pro-1'")
+  await click('Área do responsável')
+  await click('Sincronizar')
+  await page.getByText(/Acesso interrompido/).waitFor()
+  assert.equal(await button('Igual ou Diferente').count(), 0)
+  console.log('Kids OK · convite, suspensão, pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio')
 })

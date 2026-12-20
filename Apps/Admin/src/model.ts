@@ -64,7 +64,18 @@ export const ticket = z.object({
   updatedAt: z.iso.datetime(),
 })
 export type Ticket = z.infer<typeof ticket>
+export const proStates = { ...states, pending: 'Aguardando aprovação' }
+export const proLicense = z.object({
+  proId: id,
+  name: id,
+  email: z.email(),
+  status: z.enum(['pending', 'active', 'expired', 'suspended']),
+  expiresAt: z.iso.datetime().nullable(),
+  version: z.int().positive(),
+})
+export type ProLicense = z.infer<typeof proLicense>
 export const pages = {
+  'pro-licenses': page(proLicense),
   privacy: page(ticket),
   accounts: page(account),
   licenses: page(license),

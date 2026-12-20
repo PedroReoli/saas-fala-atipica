@@ -106,6 +106,11 @@ export function Directory({ client, select }: Props) {
         <section className="panel stack">
           {loading ? (
             <Notice state="loading" />
+          ) : tutor && !children.length && !error ? (
+            <Notice state="empty">
+              Antes de matricular a criança, aceite no Tutors o convite de um profissional com licença ativa.
+              Se já aceitou, confira o vínculo com a equipe.
+            </Notice>
           ) : tutor ? (
             <>
               <Field label="Criança">

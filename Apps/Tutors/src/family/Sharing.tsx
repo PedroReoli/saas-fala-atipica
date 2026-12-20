@@ -227,7 +227,7 @@ function Messages(props: Props) {
 const roles = {
   pro: {
     label: 'Profissional',
-    permission: 'Poderá acompanhar atividades, agendar atendimentos e registrar suas próprias notas.',
+    permission: 'Cada criança pode ter até cinco profissionais com licença ativa. Eles acompanham atividades, agendam atendimentos e registram suas próprias notas.',
   },
   tutor: {
     label: 'Responsável',
@@ -263,7 +263,9 @@ function Links({ session, child, data, denied, refresh }: Props) {
         </Text>
         <Text style={styles.text}>
           O profissional perderá o acesso a {child.name}. As conversas e os relatórios compartilhados por ele
-          deixarão de aparecer.
+          deixarão de aparecer. Se for o último profissional com licença ativa, a família e a criança
+          também perderão o acesso ao perfil. Para manter o acompanhamento, aguarde outro profissional
+          aceitar o convite antes de encerrar este vínculo.
         </Text>
         {!!error && <QueryState state="error" message={error} />}
         <Action

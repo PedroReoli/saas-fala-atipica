@@ -1,6 +1,5 @@
 import { Privacy } from '../family/Privacy'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Text, View } from 'react-native'
 import { Screen, Action, Field, Header, QueryState } from '../ui'
 import { Logo } from '../components/Logo'
 import * as api from '../family/api'
@@ -42,7 +41,7 @@ export function AppNavigator() {
       <Logo color="#054776" />
       <Header
         title="Acompanhe em família"
-        subtitle="Entre com a conta do responsável para consultar atividades e atendimentos."
+        subtitle="Use sua conta de responsável. Para começar, peça um convite ao profissional da criança."
       />
       <Field
         label="E-mail"
@@ -72,7 +71,6 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const request = useRef(0)
   const list = useCallback(
@@ -83,7 +81,6 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
       setError('')
       setNotice(warning)
       setCode('')
-      setName('')
       try {
         const result = await api.children(session)
         if (ticket !== request.current) return
@@ -102,15 +99,12 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
       request.current++
     }
   }, [list])
-  async function add(invite: boolean) {
+  async function acceptInvite() {
     if (busy) return
     setBusy(true)
     setError('')
     try {
-      const child = invite
-        ? await api.accept(session, code.trim())
-        : await api.createChild(session, name.trim())
-      setName('')
+      const child = await api.accept(session, code.trim())
       setCode('')
       setActive(child)
     } catch (e) {
@@ -147,7 +141,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
           {!profiles.length && (
             <QueryState
               state="empty"
-              message="Você ainda não acompanha uma criança. Use o convite de quem já cadastrou o perfil ou crie o primeiro."
+              message="Peça o código de convite ao profissional que acompanha a criança. A família entra por convite e não precisa comprar uma licença."
             />
           )}
           <Field
@@ -162,19 +156,8 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
             busy={busy}
             disabled={code.trim().length !== 43}
             variant="secondary"
-            onPress={() => add(true)}
+            onPress={acceptInvite}
           />
-          <View style={{ gap: 10 }}>
-            <Text>Crie um perfil apenas se a criança ainda não tiver cadastro.</Text>
-            <Field label="Nome da criança" maxLength={120} value={name} onChangeText={setName} />
-            <Action
-              label="Cadastrar criança"
-              variant="secondary"
-              disabled={!name.trim()}
-              busy={busy}
-              onPress={() => add(false)}
-            />
-          </View>
         </>
       )}
       <Privacy session={session} />

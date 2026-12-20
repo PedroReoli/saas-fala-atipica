@@ -3,6 +3,21 @@ const { account } = require('./fixture.cjs')
 require('./harness.cjs')(async ({ page, db, password, login, click, capture }) => {
   await page.setViewportSize({ width: 1366, height: 900 })
   const tutor = await account('tutor-1', password)
+  await require('../../Apps/api/src/core/identity').createUser(db, {
+    id: 'pro-new',
+    email: 'pro-new@example.invalid',
+    name: 'Teste',
+    role: 'pro',
+    password,
+  })
+  await login('pro-new')
+  await click('Solicitar licença')
+  await page.getByText(/Pedido enviado/).waitFor()
+  await click('Atualizar situação')
+  await page.getByText(/Pedido enviado/).waitFor()
+  assert.equal(await page.getByText('Cadastrar paciente').count(), 0)
+  await click('Sair da conta')
+  await page.getByText('Acesso profissional').waitFor()
   await login('pro-1')
   await click('Cadastrar paciente')
   await page.getByLabel(/Nome do paciente/).fill('Perfil de teste')

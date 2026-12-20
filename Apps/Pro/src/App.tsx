@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Button, Field, Notice } from '../../shared/web'
 import { login, message, type Client, type Child } from './clinical/client'
+import { Access } from './license/Access'
+import { contact } from './license/model'
 import { Dashboard } from './clinical/Dashboard'
 import { Patient } from './clinical/Patient'
 
@@ -89,6 +91,7 @@ export function App() {
           <Button type="submit" busy={busy}>
             Entrar
           </Button>
+          <a href={contact}>Ainda não tem conta? Fale com Pedro por e-mail</a>
         </form>
       </main>
     )
@@ -106,20 +109,22 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
-        {active ? (
-          <Patient
-            key={active.id}
-            client={client}
-            child={active}
-            dirty={setDirty}
-            guard={guard}
-            back={() => {
-              if (guard()) setActive(undefined)
-            }}
-          />
-        ) : (
-          <Dashboard client={client} open={setActive} />
-        )}
+        <Access client={client}>
+          {active ? (
+            <Patient
+              key={active.id}
+              client={client}
+              child={active}
+              dirty={setDirty}
+              guard={guard}
+              back={() => {
+                if (guard()) setActive(undefined)
+              }}
+            />
+          ) : (
+            <Dashboard client={client} open={setActive} />
+          )}
+        </Access>
       </main>
     </>
   )

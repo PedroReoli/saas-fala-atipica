@@ -28,6 +28,7 @@ require('./harness.cjs')(async ({ page, db, password, click, login, capture }) =
     }),
   ])
   await click('Trocar criança')
+  assert.equal(await page.getByText('Cadastrar criança').count(), 0)
   await click('Minha privacidade')
   await click('Acesso aos meus dados')
   await click('Confirmar pedido')
@@ -74,8 +75,10 @@ require('./harness.cjs')(async ({ page, db, password, click, login, capture }) =
   assert.equal(chat.items[0].text,'Podemos repetir a leitura?')
   await page.waitForLoadState('networkidle')
   db.exec("UPDATE links SET revoked_at=CURRENT_TIMESTAMP WHERE user_id='tutor-1' AND child_id='child-1'")
-  await click('Atualizar')
-  await page.getByText('Quem você acompanha?').waitFor()
+  // A atualização automática também pode remover o botão durante o clique.
+  const chooser = page.getByText('Quem você acompanha?')
+  await Promise.race([click('Atualizar'), chooser.waitFor()])
+  await chooser.waitFor()
   assert.doesNotMatch(await page.locator('body').innerText(), /Criança 1|Lemos uma história/)
   console.log('Tutors OK · troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação')
 })

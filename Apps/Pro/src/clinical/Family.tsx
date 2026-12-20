@@ -86,7 +86,9 @@ export function Family({ client, child, back, dirty }: Props) {
     pending.current = undefined
   }
   async function unlink() {
-    if (!confirm('Encerrar seu vínculo com ' + child.name + '? Você perderá o acesso ao histórico.')) return
+    const warning = 'Se você for o último profissional com licença ativa, a família e a criança também perderão o acesso ao perfil.'
+    if (!confirm('Encerrar seu vínculo com ' + child.name + '? Você perderá o acesso ao histórico. ' + warning))
+      return
     z.object({ revoked: z.literal(true) }).parse(
       await client.request(prefix + '/links/' + client.user.id, 'DELETE'),
     )

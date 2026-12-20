@@ -68,6 +68,8 @@ test(
       })
     }
     db.exec(`
+    INSERT INTO pro_licenses(pro_id,status,expires_at,version) VALUES
+      ('p1','active','2099-01-01T00:00:00.000Z',1),('p2','active','2099-01-01T00:00:00.000Z',1);
     INSERT INTO children VALUES ('c1','Exemplo');
     INSERT INTO links VALUES ('p1','c1',NULL),('p2','c1',NULL),('t1','c1',NULL);
     INSERT INTO appointments(id,child_id,pro_id,starts_at,ends_at,duration_minutes,state)

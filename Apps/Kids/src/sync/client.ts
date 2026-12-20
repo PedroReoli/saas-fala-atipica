@@ -129,16 +129,27 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     }
   }
 
-  async function login(email: string, password: string): Promise<Session> {
+  async function login(email: string, password: string, invitation = ''): Promise<Session> {
+    const code = invitation.trim()
+    if (code && !/^[\w-]{43}$/.test(code)) throw new ApiError(400, 'Confira o código de convite do Tutors.')
     const { token, user, expiresAt } = await request('/login', undefined, { email: email.trim(), password })
     if (typeof token !== 'string' || !/^[\w-]{43}$/.test(token)) throw invalid()
     try {
       if (!record(user) || !isId(user.id) || typeof expiresAt !== 'string' || !Number.isFinite(Date.parse(expiresAt))) throw invalid()
       if (Date.parse(expiresAt) <= Date.now()) throw expired()
       if (user.role !== 'kid') throw new ApiError(403, 'Use a conta infantil para entrar no Kids.')
+      if (code) {
+        try {
+          await request('/invitations/accept', token, { code })
+        } catch (error) {
+          if (error instanceof ApiError && [400, 403, 404, 409].includes(error.status))
+            throw new ApiError(error.status, 'Convite indisponível. Se já aceitou, entre sem o código. Caso contrário, peça outro no Tutors.')
+          throw error
+        }
+      }
       const { items } = await request('/children?limit=2', token)
       if (!Array.isArray(items)) throw invalid()
-      if (items.length !== 1) throw new ApiError(403, 'Peça a um responsável para vincular uma única criança a esta conta.')
+      if (items.length !== 1) throw new ApiError(403, 'Peça ao responsável o convite do Tutors e confira o acesso com o profissional.')
       const child: unknown = items[0]
       if (!record(child) || !isId(child.id) || typeof child.name !== 'string' || !child.name.trim()) throw invalid()
       return { token, userId: user.id, childId: child.id, name: child.name, expiresAt }

@@ -30,6 +30,7 @@ test('Pro cria relatório privado, libera para apenas uma conta e revoga após c
     return { user, ...transport(base, token) }
   }
   const client = await account('pro-1')
+  db.exec("INSERT INTO pro_licenses(pro_id,status,expires_at,version) VALUES ('pro-1','active','2099-01-01T00:00:00.000Z',1)")
   const tutor = await account('tutor-1')
   const other = await account('tutor-2')
   const path = '/children/child-1/appointments'
