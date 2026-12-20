@@ -19,3 +19,7 @@ Esses filtros atuam sobre [membros e grupos autorizados](src/ManagementModel.ts)
 A [documentação de participantes do Moodle](https://docs.moodle.org/402/en/Enrolled_users) descreve a combinação de busca, função e grupo. A [central do Google Workspace](https://support.google.com/a/users/answer/9772903?hl=en) distingue permissões de consulta e de exportação. Nesta aplicação, a busca é local sobre as listas recebidas, sem exportação de membros e sem novos campos pessoais. A [política do produto](../../.docs/data.md) define os limites de acesso.
 
 Execute `npm --prefix Apps/Institution test` na raiz. Há testes de filtros, homônimos, escopo de organização e permissões. O [roteiro web](../../scripts/browser/institution.cjs) cobre a busca sem resultado, a limpeza do filtro e o convite para uma turma.
+
+## Patrocinadores
+
+Na tela de escolha de instituição, contas de gestão podem abrir Portal do patrocinador. O portal só lista os boletins publicados para a própria conta. Não é necessário entrar em uma instituição. Uma conta de gestão também possui as capacidades normais desse papel, inclusive criar sua própria organização. A publicação não acrescenta permissões sobre a organização de terceiros.

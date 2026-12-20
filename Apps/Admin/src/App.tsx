@@ -1,3 +1,7 @@
+import { Sponsorship } from './Sponsorship'
+import { PrivacyAudit } from './PrivacyAudit'
+import { Invoices } from './Invoices'
+import type { ProLicense } from './model'
 import { useEffect, useState, useMemo } from 'react'
 import { ShieldCheck, Users, ReceiptText, History, LogOut, RefreshCw, Plus } from 'lucide-react'
 import { z } from 'zod'
@@ -45,6 +49,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
   const [result, setResult] = useState<Result>()
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [extra, show] = useState<'sponsor' | 'privacy' | ProLicense>()
   const [edit, setEdit] = useState<Edit>()
   useEffect(() => {
     const timer = setTimeout(() => leave(expired), Math.max(0, Date.parse(session.expiresAt) - Date.now()))
@@ -62,6 +67,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
   }, [session, request, leave])
   useEffect(() => {
     let active = true
+    if (extra) return
     Promise.all([
       request('dashboard', dashboard),
       request<Result['list']>(
@@ -78,8 +84,9 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
     return () => {
       active = false
     }
-  }, [request, section, offset, reload, cursor])
+  }, [request, section, offset, reload, cursor, extra])
   function open(key: Section, skip = 0, status = '') {
+    show(undefined)
     setError('')
     setNotice(status)
     if (key !== 'audit' || skip === 0) setCursors([])
@@ -128,10 +135,15 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
       <main className="content">
         <div className="actions">
           <h1>Administração</h1>
+          {extra ? <button className="light" onClick={() => open(section, offset)}>Voltar ao painel</button> :
           <button className="light" onClick={() => open(section, offset)}>
             <RefreshCw size={17} /> Atualizar
-          </button>
+          </button>}
         </div>
+        {extra === 'sponsor' ? <Sponsorship request={request} /> :
+          extra === 'privacy' ? <PrivacyAudit request={request} /> :
+          extra ? <Invoices request={request} row={extra} /> :
+          <>
         {stats && (
           <div className="stats">
             <article>
@@ -165,6 +177,8 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
               </button>
             )
           })}
+          <button className="light" onClick={() => show('sponsor')}>Patrocínios</button>
+          <button className="light" onClick={() => show('privacy')}>Auditoria LGPD</button>
         </nav>
         <section className="card">
           <div className="actions">
@@ -219,13 +233,19 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
                       </div>
                       <span>
                         {proStates[row.status]}
+                        {row.monthlyCents !== null && <small>{money(row.monthlyCents)} por mês</small>}
+                        {row.checkedAt && <small>Conferido em {row.checkedAt.slice(0,10).split('-').reverse().join('/')} UTC · {row.verification === 'registry' ? 'Registro profissional' : 'Formação'}</small>}
+                        {row.overdueCents > 0 && <small>Em atraso · {money(row.overdueCents)}</small>}
                         {row.expiresAt && (
                           <small>Até {row.expiresAt.slice(0, 10).split('-').reverse().join('/')} UTC</small>
                         )}
                       </span>
+                      <div className="buttons">
                       <button className="light" onClick={() => setEdit({ kind: 'pro', row })}>
                         {row.status === 'pending' ? 'Analisar pedido' : 'Gerenciar acesso'}
                       </button>
+                      <button className="light" onClick={() => show(row)}>Faturas</button>
+                      </div>
                     </li>
                   ) : 'kind' in row ? (
                     <li key={row.id}>
@@ -313,6 +333,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
             </>
           )}
         </section>
+          </>}
         {edit && (
           <Editor
             edit={edit}

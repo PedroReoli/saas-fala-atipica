@@ -14,10 +14,17 @@ Para habilitar o botão Google, cadastre a origem exata do painel no cliente web
 
 ## Rotina da equipe
 
-- Confira o total mensal das licenças ativas dentro da validade. Cobrança, pagamento e emissão de faturas são externos.
+- Confira o total mensal institucional separadamente. Em Profissionais, verifique a habilitação por canal privado e registre a mensalidade ao aprovar ou renovar a licença. Zero indica isenção. Não copie documentos para o painel.
+- Em Faturas, indique o vencimento UTC na vigência da licença. O painel mostra valores em atraso. Só confirme a baixa após conciliar o valor integral. O pagamento é externo e a fatura interna não é documento fiscal.
 - Crie uma conta de produto e confira o papel. Ela nasce sem vínculos. Bloquear encerra as sessões. Desbloquear exige novo login.
 - Selecione uma instituição existente, plano, validade, situação e mensalidade. Em caso de conflito, recarregue antes de editar. A opção FALA_REQUIRE_LICENSE=1 na API exige contrato vigente para criar grupos, convidar e aceitar convites institucionais.
 - Consulte os eventos de auditoria e use o identificador da requisição para cruzar com o log HTTP. O painel não permite editar a trilha.
 - Abra os protocolos de privacidade e siga o [fluxo de atendimento](../../.docs/expansao.md#como-atender-um-pedido). Nunca confirme uma resposta antes de enviá-la pelo canal verificado.
 
 A administração não concede leitura clínica. A recuperação do administrador e a troca da identidade Google exigem acesso operacional ao servidor. Para validar, execute `npm --prefix Apps/Admin test` e siga a [verificação integrada](../../.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
+
+## Patrocínios e auditoria
+
+Em Patrocínios, indique o e-mail de uma conta de gestão autorizada e confirme projeto, trimestre e totais verificados. Use Editar para corrigir ou Retirar para interromper a leitura. A conta consulta o boletim em Institution, na opção Portal do patrocinador. Não vincule a conta a equipes ou turmas para liberar boletins.
+
+Em Auditoria LGPD, filtre por categoria e identificador de requisição. Consulte a [cobertura dos registros](../../.docs/auditoria.md). A tela Privacidade continua sendo o local de tratamento dos protocolos.

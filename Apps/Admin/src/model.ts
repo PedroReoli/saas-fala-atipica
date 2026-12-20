@@ -67,6 +67,10 @@ export type Ticket = z.infer<typeof ticket>
 export const proStates = { ...states, pending: 'Aguardando aprovação' }
 export const proLicense = z.object({
   proId: id,
+  verification: z.enum(['registry','education']).nullable(),
+  monthlyCents: count.nullable(),
+  checkedAt: z.iso.datetime().nullable(),
+  overdueCents: count,
   name: id,
   email: z.email(),
   status: z.enum(['pending', 'active', 'expired', 'suspended']),

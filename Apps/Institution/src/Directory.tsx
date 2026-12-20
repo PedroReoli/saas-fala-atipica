@@ -1,3 +1,4 @@
+import { SponsorPortal } from './SponsorPortal'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { Button, Notice, Field } from '../../shared/web'
@@ -90,6 +91,7 @@ export function Directory({ client, select }: Props) {
   return (
     <>
       <h1>{tutor ? 'Autorizações da família' : 'Suas instituições'}</h1>
+      {client.user.role === 'manager' && <SponsorPortal client={client} />}
       {error && (
         <Notice
           state="error"

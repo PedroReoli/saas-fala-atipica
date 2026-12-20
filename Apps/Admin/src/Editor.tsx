@@ -51,7 +51,10 @@ export function Editor({
         const result = await request(
           'pro-licenses/' + encodeURIComponent(proId),
           proLicense,
-          { version, status, expiresAt },
+          {
+            version, status, expiresAt,
+            ...(!suspend && { verification: data.get('verification'), monthlyCents: price(String(data.get('monthly'))) }),
+          },
           'PUT',
         )
         if (
@@ -162,10 +165,26 @@ export function Editor({
                 Isso pode interromper o acompanhamento de famílias sem outro profissional com licença ativa.
               </p>
             ) : (
-              <label>
-                Válida até (fim do dia em UTC)
-                <input name="until" type="date" required defaultValue={edit.row.expiresAt?.slice(0, 10)} />
-              </label>
+              <>
+                <p>Confirme a identidade e a habilitação em canal privado. Não guarde imagens de documentos neste painel.</p>
+                <label>
+                  Habilitação conferida
+                  <select name="verification" defaultValue="" required>
+                    <option value="" disabled>Selecione o que verificou</option>
+                    <option value="registry">Consultei o registro profissional</option>
+                    <option value="education">Conferi formação para atuação sem conselho</option>
+                  </select>
+                </label>
+                <label>
+                  Mensalidade PRO em reais (0 para isenção)
+                  <input name="monthly" inputMode="decimal" required
+                    defaultValue={edit.row.monthlyCents === null ? '' : (edit.row.monthlyCents / 100).toFixed(2).replace('.', ',')} />
+                </label>
+                <label>
+                  Válida até (fim do dia em UTC)
+                  <input name="until" type="date" required defaultValue={edit.row.expiresAt?.slice(0, 10)} />
+                </label>
+              </>
             )}
           </>
         ) : edit.kind === 'create' ? (

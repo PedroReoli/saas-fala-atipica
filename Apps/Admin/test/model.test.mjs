@@ -40,3 +40,17 @@ test('nega retorno indevido, 401 encerra sessão e conteúdo do erro não vai pa
   )
   await assert.rejects(request('accounts', pages.accounts), /Resposta inesperada/)
 })
+
+test('painel valida o método de habilitação, a mensalidade e o saldo em atraso', () => {
+  const item = {
+    proId: 'pro-1', name: 'Teste', email: 'teste@example.invalid', version: 2,
+    status: 'active', expiresAt: '2099-01-01T00:00:00.000Z', checkedAt: '2026-01-01T00:00:00.000Z',
+    verification: 'registry', monthlyCents: 15000, overdueCents: 0,
+  }
+  const parse = changes => pages['pro-licenses'].parse({
+    items: [{ ...item, ...changes }], total: 1, limit: 20, offset: 0,
+  })
+  assert.equal(parse({}).items[0].monthlyCents, 15000)
+  for (const invalid of [{ verification: 'auto' }, { monthlyCents: 0.9 }, { overdueCents: -1 }])
+    assert.throws(() => parse(invalid))
+})

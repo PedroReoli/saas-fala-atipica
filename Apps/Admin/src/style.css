@@ -245,3 +245,6 @@ dialog::backdrop {
     justify-self: start;
   }
 }
+li .buttons {
+  flex-wrap: wrap;
+}
