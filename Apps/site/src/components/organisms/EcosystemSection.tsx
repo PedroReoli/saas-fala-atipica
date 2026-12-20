@@ -26,7 +26,6 @@ export const EcosystemSection: React.FC = () => {
         "Sistema de conquistas",
       ],
       status: "Em desenvolvimento",
-      progress: 60,
     },
     {
       id: "tutors",
@@ -44,7 +43,6 @@ export const EcosystemSection: React.FC = () => {
         "Histórico de conquistas",
       ],
       status: "Em desenvolvimento",
-      progress: 60,
     },
     {
       id: "pro",
@@ -61,8 +59,7 @@ export const EcosystemSection: React.FC = () => {
         "Agenda e sessões",
         "Análise de progresso",
       ],
-      status: "95% completo",
-      progress: 95,
+      status: "Em desenvolvimento",
     },
     {
       id: "institution",
@@ -80,7 +77,6 @@ export const EcosystemSection: React.FC = () => {
         "Análise de dados coletivos",
       ],
       status: "Em breve",
-      progress: 10,
       comingSoon: true,
     },
   ]
@@ -185,26 +181,7 @@ export const EcosystemSection: React.FC = () => {
                         ))}
                       </div>
 
-                      {/* Progress Bar */}
-                      <div className="space-y-2 mt-auto">
-                        <div className="flex items-center justify-between">
-                          <Text size="sm" weight="semibold" color="primary">
-                            {app.status}
-                          </Text>
-                          <Text size="sm" weight="semibold" style={{ color: app.color }}>
-                            {app.progress}%
-                          </Text>
-                        </div>
-                        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                          <motion.div
-                            className={`h-full ${app.bgColor} rounded-full`}
-                            initial={{ width: 0 }}
-                            whileInView={{ width: `${app.progress}%` }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1, delay: 0.5 }}
-                          />
-                        </div>
-                      </div>
+                      <Text size="sm" weight="semibold" color="primary">{app.status}</Text>
 
                     </div>
                   </div>

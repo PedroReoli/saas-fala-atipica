@@ -24,7 +24,6 @@ export default function AplicacoesPage() {
       ],
       audience: "Crianças de 3 a 12 anos",
       status: "Em desenvolvimento",
-      progress: 60,
     },
     {
       id: "tutors",
@@ -41,7 +40,6 @@ export default function AplicacoesPage() {
       ],
       audience: "Pais e responsáveis",
       status: "Em desenvolvimento",
-      progress: 60,
     },
     {
       id: "pro",
@@ -57,8 +55,7 @@ export default function AplicacoesPage() {
         "Análise de progresso",
       ],
       audience: "Fonoaudiólogos, psicólogos, pedagogos",
-      status: "95% completo",
-      progress: 95,
+      status: "Em desenvolvimento",
     },
     {
       id: "institution",
@@ -75,7 +72,6 @@ export default function AplicacoesPage() {
       ],
       audience: "Escolas, clínicas, instituições",
       status: "Em planejamento",
-      progress: 10,
     },
   ]
 
@@ -138,27 +134,7 @@ export default function AplicacoesPage() {
                     {app.description}
                   </Text>
 
-                  {/* Progress */}
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <Text size="xs" weight="medium" color="gray">
-                        Desenvolvimento
-                      </Text>
-                      <Text size="xs" weight="semibold" style={{ color: app.color }}>
-                        {app.progress}%
-                      </Text>
-                    </div>
-                    <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${app.progress}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1, delay: 0.3 }}
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: app.color }}
-                      />
-                    </div>
-                  </div>
+                  <Text size="sm" weight="semibold" color="primary">{app.status}</Text>
 
                   {/* Features */}
                   <ul className="space-y-1.5">
