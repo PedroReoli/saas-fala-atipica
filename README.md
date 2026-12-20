@@ -19,6 +19,10 @@ Use dados fictícios e uma rede local isolada. A autenticação é simulada, há
 | [Site](Apps/site/README.md) | Next.js, exportação estática | `npm run site` |
 | [Institution](.SPRINTS/10-institution.md) | Planejado para web | Sem aplicação executável |
 
+## Operações
+
+Na raiz, execute `npm run ops` ou abra [FalaAtipica.cmd](FalaAtipica.cmd) no Windows. Comece pela opção 01 e veja o [guia do Maia](.docs/operations.md). Instalação, builds e publicação são operações separadas.
+
 ## Primeiro uso local
 
 Use um clone descartável e uma porta livre. A [matriz de execução](.SPRINTS/01-baseline.md) usou Node 22.23.5 e npm 10.9.9 no Linux. Comece pela API na raiz do projeto.
@@ -39,7 +43,7 @@ node scripts/check-repository.mjs
 node --test Apps/api/test/logging.test.js Apps/Pro/tests/endpoints.test.mjs scripts/mobile-config.test.mjs
 ```
 
-Consulte [falhas conhecidas e capturas](.SPRINTS/01-baseline.md) e [comandos por pacote](.docs/operations.md). O menu de operações faz parte da [S04](.SPRINTS/04-operations.md).
+Consulte [falhas conhecidas e capturas](.SPRINTS/01-baseline.md) e [comandos por pacote](.docs/operations.md). Consulte [limites e testes do menu](.SPRINTS/04-operations.md).
 
 ## Contribuir
 

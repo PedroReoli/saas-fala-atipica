@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S04](.SPRINTS/04-operations.md)
+## EM EXECUÇÃO · [S05](.SPRINTS/05-api-data.md)
 
-Implementar menu, diagnóstico e builds locais sem publicação automática.
+Implementar a primeira rodada com identidade, persistência e consulta autorizada.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/03-documentation.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/04-operations.md)
 
 ## Backlog técnico prioritário
 

@@ -1,8 +1,37 @@
 # Operação local para o Maia
 
-[Entrada](../README.md) · [API](api.md) · [Menu planejado](../.SPRINTS/04-operations.md)
+[Entrada](../README.md) · [API](api.md) · [Testes do menu](../.SPRINTS/04-operations.md)
 
-## Hoje · abrir o projeto
+## Menu do Maia
+
+Na raiz do clone, abra [FalaAtipica.cmd](../FalaAtipica.cmd) ou execute `npm run ops`. Confira o resumo e responda **s** para executar. Enter cancela a confirmação. Nos submenus, 00 volta ao início e S encerra.
+
+1. Em **01**, confira dependências, portas e espaço. Se a porta 3001 estiver ocupada, defina PORT como no roteiro abaixo antes de abrir o menu.
+2. Em **02**, escolha um pacote ou Todos. A instalação usa o lockfile e substitui node_modules de cada pacote selecionado.
+3. Use **04** para abrir só a API e **03** para iniciar o conjunto. As portas são 3001 (API), 5173 (Pro), 8081 (Kids), 8082 (Tutors) e 3000 (site). O conjunto precisa de todas livres. Ctrl+C encerra os processos iniciados. Metro roda sem recarga automática.
+4. Em **06**, escolha Repositório para verificar links, comandos, catálogo e operações. A validação de aplicativos exige dependências instaladas e para no primeiro erro.
+5. Em **07**, escolha api, Desenvolvimento e Pacote do servidor. Após confirmar, procure a pasta payload no caminho impresso. **08** reconfere tamanho e SHA-256. **09** mostra as últimas 20 operações registradas em artifacts/operations.jsonl. A lista contém instalações, validações e builds, sem stdout dos aplicativos.
+6. **05**, **10** e **11** bloqueiam operações ainda indisponíveis. **12** mostra ajuda. Nenhum build publica arquivos.
+
+### Automação
+
+```sh
+npm run ops -- doctor
+npm run ops -- install api
+npm run ops -- start api
+npm run ops -- check repo
+npm run ops -- build api dev server
+npm run ops -- versions
+npm run ops -- logs
+```
+
+Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. Os pacotes da API recebem sua configuração em execução. O site é estático.
+
+Em [Kids](../Apps/Kids/eas.json) e [Tutors](../Apps/Tutors/eas.json) há perfis EAS para development, staging e production. Os dois primeiros selecionam APK, o último AAB. No iOS, development usa simulador. Provisionar EXPO_PUBLIC_API_BASE_URL no ambiente correspondente. O menu bloqueia destinos nativos até integrar os identificadores, SDKs, assinatura e infraestrutura de build. A pasta artifacts é local. Para voltar a uma saída anterior, confira a integridade em 08 antes de selecionar o pacote por revisão. Um manifesto local não comprova autoria.
+
+Se uma interrupção deixar artifacts/operation.lock, verifique se o PID indicado ainda está ativo e se algum instalador ou build continua em andamento. Só remova o arquivo de trava quando a operação estiver encerrada.
+
+## Abertura manual
 
 1. Abra o CMD na pasta que contém [package.json](../package.json). Confirme com `dir Apps`. Se estiver em outra unidade use `cd /d "CAMINHO_DO_CLONE"`, substituindo o caminho.
 2. Confira `git status --short --branch`, `node --version` e `npm --version`. A [S01](../.SPRINTS/01-baseline.md) usou Linux, Node 22.23.5 e npm 10.9.9. Se faltar uma ferramenta, interrompa antes da instalação.
@@ -19,7 +48,7 @@ Copie o modelo para .env.local no diretório do cliente e reinicie o servidor de
 | Pro | VITE_API_BASE_URL | [Pro](../Apps/Pro/.env.example) |
 | Kids e Tutors | EXPO_PUBLIC_API_BASE_URL | [Kids](../Apps/Kids/.env.example) e [Tutors](../Apps/Tutors/.env.example) |
 
-A API escuta somente em 127.0.0.1. Em dispositivo físico, loopback aponta para o próprio dispositivo. Não use túneis públicos para o MVP. Para limitar o Expo à máquina local use `npm --prefix Apps/Kids run web -- --localhost` ou `npm --prefix Apps/Tutors run web -- --localhost`. Para o site use `npm --prefix Apps/site run dev -- -H 127.0.0.1`.
+A API escuta somente em 127.0.0.1. Em dispositivo físico, loopback aponta para o próprio dispositivo. Não use túneis públicos para o MVP. Use a opção 04 para limitar a escuta do Metro ao loopback. O sinalizador --localhost isolado pode apenas alterar a URL anunciada. Para o site use `npm --prefix Apps/site run dev -- -H 127.0.0.1`.
 
 ## Comandos atuais na raiz
 
@@ -64,5 +93,3 @@ git status --short --branch
 ```
 
 O clone inclui regras e skills. Abra `.SPRINTS/context.md`. No Linux, respeite a caixa de `Apps/Pro` e `Apps/api`. O clone não provisiona serviços. Dados privados, segredos e chaves de assinatura devem ser provisionados fora do Git por ambiente. Arquivos legados já rastreados exigem revisão independente. Não abra portas ou inicie o MVP como serviço público.
-
-O menu futuro terá comandos Node reutilizáveis no Linux e entrada CMD no Windows. Builds, publicação e migrações serão operações separadas. Critérios em [S04](../.SPRINTS/04-operations.md) e [S12](../.SPRINTS/12-release.md).
