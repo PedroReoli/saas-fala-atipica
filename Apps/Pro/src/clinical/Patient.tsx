@@ -7,15 +7,10 @@ import { Notes } from './Notes'
 import { Reports } from './Reports'
 import { Family } from './Family'
 
-const activityNames = new Map([
-  ['trilha-das-silabas', 'Trilha das Sílabas'],
-  ['casa-das-rimas', 'Casa das Rimas'],
-  ['cesto-das-coisas', 'Cesto das Coisas'],
-  ['antes-e-depois', 'Antes e Depois'],
-  ['mapa-dos-bichos', 'Mapa dos Bichos'],
-])
+import { CarePlan } from './CarePlan'
+import { activityNames } from './careModel'
 
-const tabs = ['Agenda', 'Notas', 'Relatórios', 'Atividades', 'Família'] as const
+const tabs = ['Agenda', 'Notas', 'Relatórios', 'Atividades', 'Plano', 'Família'] as const
 type Tab = (typeof tabs)[number]
 type Props = {
   child: Child
@@ -101,6 +96,8 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
         <Notice state="loading" />
       ) : tab === 'Agenda' ? (
         <Agenda {...{ client, child, appointments, refresh: () => refresh(true), select }} />
+      ) : tab === 'Plano' ? (
+        <CarePlan key={child.id} {...{ child, client, dirty, guard }} />
       ) : tab === 'Família' ? (
         <Family {...{ child, client, back, dirty }} />
       ) : tab === 'Atividades' ? (

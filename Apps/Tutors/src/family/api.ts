@@ -112,7 +112,7 @@ function segment(value: string) {
   return value
 }
 
-async function request<T>(
+export async function request<T>(
   path: string,
   schema: z.ZodType<T>,
   session?: z.infer<typeof credentials>,
@@ -312,4 +312,26 @@ export async function privacy(session:Session,kind?:Ticket['kind']){
  const result=await request('/privacy?limit=25',z.strictObject({items:z.array(ticket),limit:z.int(),offset:z.int(),total:z.int()}),session)
  if(result.items.some(row=>row.accountId!==session.user.id))throw new ApiError(502)
  return result.items
+}
+
+const transferRecord = z.strictObject({ requestId: z.uuid(), expiresAt: instant })
+const continuityProfile = child.extend({
+  team: z.array(child.extend({ active: z.boolean() })).max(5),
+  pending: transferRecord.nullable(),
+})
+export type ContinuityProfile = z.infer<typeof continuityProfile>
+
+export function continuity(session: Session) {
+  return pages('/continuity', continuityProfile, session)
+}
+
+export function authorizeTransfer(session: Session, childId: string, outgoing: string | null, email: string) {
+  return request('/continuity', transferRecord.extend({ code: token }), session, 'POST', {
+    childId: segment(childId), outgoing: outgoing === null ? null : segment(outgoing),
+    email: email.trim(), consent: true,
+  })
+}
+
+export function cancelTransfer(session: Session, childId: string, requestId: string) {
+  return request('/continuity', revoked, session, 'DELETE', { childId: segment(childId), requestId })
 }

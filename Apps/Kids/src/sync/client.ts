@@ -1,3 +1,5 @@
+import type { GameId } from '../games/types'
+
 export type Session = {
   token: string
   userId: string
@@ -175,6 +177,15 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     return '/children/' + encodeURIComponent(session.childId) + '/attempts'
   }
 
+  async function recommendations(session: Session): Promise<GameId[]> {
+    if (!(Date.parse(session.expiresAt) > Date.now())) throw expired()
+    const result = await request('/children/' + encodeURIComponent(session.childId) + '/recommendations', session.token)
+    const ids = result.games
+    if (!Array.isArray(ids) || ids.length > 5 || new Set(ids).size !== ids.length ||
+      !ids.every(id => typeof id === 'string' && games.includes(id))) throw invalid()
+    return ids
+  }
+
   async function history(session: Session): Promise<{ total: number; achievements: string[] }> {
     const { total, achievements } = await request(path(session) + '?limit=1', session.token)
     if (!integer(total, Number.MAX_SAFE_INTEGER) || !Array.isArray(achievements) ||
@@ -250,5 +261,5 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     }
   }
 
-  return { login, logout, loadPending, enqueue, sync, history, syncProgress }
+  return { login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations }
 }

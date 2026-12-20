@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
-import { syncProgress, ApiError, type Session } from '../sync'
+import type { GameId } from '../games/types'
+import { recommendations, syncProgress, ApiError, type Session } from '../sync'
 
 export function useProgress(session: Session) {
+  const [suggested, suggest] = useState<GameId[]>([])
+  const [unavailable, setUnavailable] = useState(false)
   const [pending, setPending] = useState(0)
   const [achievements, setAchievements] = useState<string[]>([])
   const [total, setTotal] = useState<number>()
@@ -25,8 +28,17 @@ export function useProgress(session: Session) {
         setTotal(data.total)
         setAchievements(data.achievements)
         setError('')
+        try {
+          suggest(await recommendations(session))
+          setUnavailable(false)
+        } catch (error) {
+          if (error instanceof ApiError && [401, 403, 404].includes(error.status)) throw error
+          suggest([])
+          setUnavailable(true)
+        }
       } while (repeat.current)
     } catch (e) {
+      suggest([])
       setError(e instanceof Error ? e.message : 'Não foi possível sincronizar.')
       if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
         setExpired(true)
@@ -52,5 +64,5 @@ export function useProgress(session: Session) {
       subscription.remove()
     }
   }, [refresh, expired])
-  return { pending, total, achievements, error, expired, busy, refresh }
+  return { suggested, unavailable, pending, total, achievements, error, expired, busy, refresh }
 }

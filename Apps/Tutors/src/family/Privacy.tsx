@@ -1,3 +1,4 @@
+import { AccountSummary } from './AccountSummary'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Action, QueryState } from '../ui'
@@ -44,6 +45,7 @@ export function Privacy({ session }: { session: Session }) {
         Esses pedidos tratam da sua conta. Para dados de uma criança, a equipe precisa verificar a
         representação. Abrir um pedido não apaga dados nem muda vínculos.
       </Text>
+      <AccountSummary session={session} />
       {kind ? (
         <>
           <Text>Enviar pedido de “{labels[kind]}” para análise?</Text>

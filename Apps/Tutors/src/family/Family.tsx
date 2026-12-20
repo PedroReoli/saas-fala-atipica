@@ -1,3 +1,4 @@
+import { Plan } from './Plan'
 import { Logo } from '../components/Logo'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native'
@@ -118,6 +119,9 @@ export function Family({ child, session, change, leave, denied }: Props) {
           <Text accessibilityLiveRegion="polite" style={styles.link}>
             {notice}
           </Text>
+        )}
+        {section === 'Orientações' && data && !error && (
+          <Plan session={session} childId={child.id} overview={data} />
         )}
         {error ? (
           <QueryState state="error" message={error} onRetry={refresh} />

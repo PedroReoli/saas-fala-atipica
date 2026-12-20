@@ -1,3 +1,4 @@
+import { Continuity } from '../family/Continuity'
 import { Privacy } from '../family/Privacy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Screen, Action, Field, Header, QueryState } from '../ui'
@@ -160,6 +161,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
           />
         </>
       )}
+      {profiles && <Continuity session={session} done={() => void list()} />}
       <Privacy session={session} />
       <Action label="Sair da conta" disabled={busy} variant="secondary" onPress={leave} />
     </Screen>

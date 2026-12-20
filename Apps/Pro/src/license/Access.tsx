@@ -1,10 +1,11 @@
+import { Statement } from './Statement'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, Notice } from '../../../shared/web'
 import { message, type Client } from '../clinical/client'
 import { contact, readLicense, type License } from './model'
 
 const instructions = {
-  none: 'Solicite sua licença para cadastrar pacientes e convidar famílias. A equipe vai analisar seu pedido e combinar as condições pelo e-mail da sua conta.',
+  none: 'Solicite sua licença para cadastrar pacientes e convidar famílias. A equipe vai conferir sua habilitação em canal privado e combinar as condições pelo e-mail da sua conta.',
   pending:
     'Pedido enviado. A equipe vai entrar em contato pelo e-mail da sua conta. Após a aprovação, atualize a situação para começar.',
   expired: 'Sua licença venceu. Solicite a renovação para retomar os atendimentos.',
@@ -56,7 +57,7 @@ export function Access({ client, children }: { client: Client; children: ReactNo
       </Notice>
     )
   if (!license) return <Notice state="loading" />
-  if (license.status === 'active') return <>{children}</>
+  if (license.status === 'active') return <>{children}<Statement client={client} license={license} /></>
   return (
     <section className="panel stack">
       <h1>Licença profissional</h1>
@@ -72,6 +73,7 @@ export function Access({ client, children }: { client: Client; children: ReactNo
         </Button>
         <a href={contact}>Falar com Pedro por e-mail</a>
       </div>
+      <Statement client={client} license={license} />
     </section>
   )
 }

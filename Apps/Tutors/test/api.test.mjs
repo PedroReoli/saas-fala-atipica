@@ -146,6 +146,24 @@ test('Tutors e servidor v1 em loopback com famílias sintéticas', { timeout: 60
     await assert.rejects(api.load(first, id), check(api, 404))
   })
 
+  await t.test('continuidade sem profissional só recupera o perfil após aceite do PRO', async () => {
+    assert.deepEqual(await api.continuity(second), [])
+    const [profile] = await api.continuity(first)
+    assert.equal(profile.id, id)
+    assert.deepEqual(profile.team, [])
+    const cancelled = await api.authorizeTransfer(first, id, null, auth.user.email)
+    assert.equal((await api.continuity(first))[0].pending.requestId, cancelled.requestId)
+    await api.cancelTransfer(first, id, cancelled.requestId)
+    await assert.rejects(pro.request('/invitations/accept', 'POST', { code: cancelled.code }), { status: 404 })
+    const { code } = await api.authorizeTransfer(first, id, null, auth.user.email)
+    assert.deepEqual(await api.children(first), [])
+    await pro.request('/invitations/accept', 'POST', { code })
+    assert.equal((await api.children(first))[0].id, id)
+    assert.equal((await api.continuity(first))[0].pending, null)
+    assert.deepEqual((await api.load(first, id)).messages, [])
+    assert.deepEqual((await api.load(first, id)).reports, [])
+  })
+
   await t.test('revogação, fim de sessão e indisponibilidade não viram dados de exemplo', async () => {
     await assert.rejects(api.load(first, '../'), check(api, 400))
     await api.logout(first)

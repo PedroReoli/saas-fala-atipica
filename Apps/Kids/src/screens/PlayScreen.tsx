@@ -16,11 +16,12 @@ interface Props {
   game: GameId
   level: number
   sound: boolean
+  slow: boolean
   toggle: () => void
   home: () => void
   refresh: () => Promise<void>
 }
-export function PlayScreen({ session, game, level, sound, toggle, home, refresh }: Props) {
+export function PlayScreen({ session, game, level, sound, slow, toggle, home, refresh }: Props) {
   const [paused, setPaused] = useState(false)
   const [restart, setRestart] = useState(0)
   const [completed, setCompleted] = useState<Attempt>()
@@ -49,11 +50,11 @@ export function PlayScreen({ session, game, level, sound, toggle, home, refresh 
       Speech.stop()
         .then(() => {
           if (current === serial.current)
-            Speech.speak(text, { language: 'pt-BR', rate: 0.85, onError: unavailable })
+            Speech.speak(text, { language: 'pt-BR', rate: slow ? 0.65 : 0.85, onError: unavailable })
         })
         .catch(unavailable)
     },
-    [sound],
+    [sound, slow],
   )
   const pause = useCallback(() => {
     if (paused || finished.current) return

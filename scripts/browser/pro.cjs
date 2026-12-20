@@ -13,6 +13,8 @@ require('./harness.cjs')(async ({ page, db, password, login, click, capture }) =
   await login('pro-new')
   await click('Solicitar licença')
   await page.getByText(/Pedido enviado/).waitFor()
+  await page.getByText('Minha assinatura e faturas').click()
+  await page.getByText('Nenhuma fatura nesta página.').waitFor()
   await click('Atualizar situação')
   await page.getByText(/Pedido enviado/).waitFor()
   assert.equal(await page.getByText('Cadastrar paciente').count(), 0)
