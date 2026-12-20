@@ -24,7 +24,7 @@ A revisão estática anterior estimou **40% de aderência ao ReoliCode v0.1** e 
 | --- | --- | --- |
 | Kids | [Quatro jogos](../.old-archives/mvp/kids-4e961bf/screens/DashboardScreen.tsx), [gravação local incompleta](../.old-archives/mvp/kids-4e961bf/services/progressService.ts) e ausência de áudio versionado nos formatos verificados | Completar partida, reiniciar offline e sincronizar uma vez |
 | Tutors | [Consulta e dados de exemplo](../.old-archives/mvp/tutors-706ff81/screens/ProgressScreen.tsx) no mesmo fluxo | Trocar criança, interromper rede e verificar isolamento |
-| Pro | [Salvar nota](../Apps/Pro/src/pages/SessionNotesPage.tsx) exibe alerta e navega. [Relatórios](../Apps/Pro/src/pages/ReportsPage.tsx) têm fallback de exemplo | Reabrir nota e validar lista sem exemplos |
+| Pro | [Salvar nota](../.old-archives/mvp/pro-4fc0043/pages/SessionNotesPage.tsx) exibe alerta e navega. [Relatórios](../.old-archives/mvp/pro-4fc0043/pages/ReportsPage.tsx) têm fallback de exemplo | Reabrir nota e validar lista sem exemplos |
 | API | [Identidade simulada](../.old-archives/mvp/api-25f3814/routes/auth.js), [arquivos JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [eventos gerais](../.old-archives/mvp/api-25f3814/routes/kids.js) | Testar acesso por vínculo, concorrência, reconexão e contrato |
 | Institution | Existe [visão funcional](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md). Não há pacote funcional | Aprovar escopo e testar duas instituições |
 | Site | [Módulos na home](../Apps/site/src/components/organisms/EcosystemSection.tsx) e [aplicações](../Apps/site/src/app/aplicacoes/page.tsx) duplicam percentuais | Revisar as alegações e testar tarefas reais |
@@ -39,11 +39,11 @@ A leitura inicial contou 215 arquivos de JS, TS e Python, incluindo variantes JS
 | [mocapService.ts](../.old-archives/mvp/tutors-706ff81/services/mocapService.ts) | 1.379 | Dados demonstrativos e integrações |
 | [PalavrasGameScreen.tsx](../.old-archives/mvp/kids-4e961bf/screens/PalavrasGameScreen.tsx) | 1.070 | Regra da rodada, efeitos, sincronização e apresentação |
 | [pro.js](../.old-archives/mvp/api-25f3814/routes/pro.js) | 1.068 | Pacientes, agenda, relatórios e parcerias |
-| [PatientDetailsPage.tsx](../Apps/Pro/src/pages/PatientDetailsPage.tsx) | 941 | Visão geral e histórico por responsabilidade |
+| [PatientDetailsPage.tsx](../.old-archives/mvp/pro-4fc0043/pages/PatientDetailsPage.tsx) | 941 | Visão geral e histórico por responsabilidade |
 | [ProgressScreen.tsx](../.old-archives/mvp/tutors-706ff81/screens/ProgressScreen.tsx) | 874 | Troca de criança, carregamento e indicadores |
 | [analise-usabilidade.py](../auto/Usabilidade/analise-usabilidade.py) | 831 | Leitura de dados, cálculo e relatório |
 | [AgendaScreen.tsx](../.old-archives/mvp/tutors-706ff81/screens/AgendaScreen.tsx) | 806 | Datas, confirmação e calendário |
-| [ReportsPage.tsx](../Apps/Pro/src/pages/ReportsPage.tsx) | 798 | Contrato de consulta, estado e exemplos |
+| [ReportsPage.tsx](../.old-archives/mvp/pro-4fc0043/pages/ReportsPage.tsx) | 798 | Contrato de consulta, estado e exemplos |
 
 ## Roteiro original anterior à S01
 

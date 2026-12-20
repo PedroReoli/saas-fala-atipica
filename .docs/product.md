@@ -14,7 +14,7 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 | --- | --- | --- |
 | Criança quer brincar | [Seis jogos](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
 | Responsável consulta o dia | [Progresso](../Apps/Tutors/src/family/Activity.tsx) e [agenda](../Apps/Tutors/src/family/Family.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
-| Profissional registra atendimento | [Rotas do Pro](../Apps/Pro/src/Routes/index.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
+| Profissional registra atendimento | [Atendimento](../Apps/Pro/src/clinical/Patient.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
 | Coordenação acompanha uma turma | [Especificação anterior](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
 
 ## Limites observados na demonstração
@@ -62,3 +62,9 @@ Biblioteca multimídia, relatórios preditivos, rankings, busca semântica e pag
 O Tutors mantém a criança no cabeçalho. Ao trocar, desmonta a tela anterior, consulta vínculos ativos e busca o conjunto do novo perfil. Revalida em foco, por atualização manual, a cada minuto em primeiro plano e ao receber evento de rodada. Falha de leitura oculta o painel. A sessão fica em memória. A revogação no servidor vale em cada consulta, mas uma tela já aberta pode demorar até a próxima leitura para refletir a mudança.
 
 Hoje e os últimos sete dias seguem o fuso do aparelho. O recorte usa até cem rodadas recentes e sinaliza contagens parciais. A média e as conquistas vêm do histórico completo. Só o aparelho do Kids conhece sua fila local. A família vê as rodadas confirmadas. A agenda confirma uma versão específica do horário. Mensagens têm destinatário vinculado e identificador de reenvio. Relatórios só aparecem para a conta selecionada pelo profissional. A família pode criar um perfil ou aceitar um convite existente.
+
+## Atendimento profissional v1
+
+O Pro lista pacientes vinculados e a agenda local. A busca por nome ignora acentos após carregar as páginas autorizadas. Cadastro mínimo e aceite de convite exigem confirmação explícita. A família seleciona o profissional para mensagens. O profissional pode convidar um responsável e encerrar o próprio vínculo. A tela de paciente separa agenda, notas, relatórios, atividade e família.
+
+Após o início do atendimento, uma anotação privada exige retorno e releitura da versão persistida. Em caso de conflito, comparar antes de aplicar alterações. Correções exigem motivo. Só um atendimento concluído admite relatório. Revisar o resumo sem notas privadas e escolher um responsável antes de liberar. Uma correção retira o acesso anterior. Não há exportação de prontuário, prescrição, avaliação clínica automática ou transferência de profissionais. Rascunhos ficam em memória e podem ser perdidos ao expirar a sessão.

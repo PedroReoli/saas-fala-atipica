@@ -7,5 +7,5 @@ export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd(), 'VITE_')
     resolveEndpoints(env.VITE_API_BASE_URL, false)
   }
-  return { plugins: [react()] }
+  return { plugins: [react()], resolve: { dedupe: ['react', 'react-dom'] }, server: { fs: { allow: ['.', '../shared/web'] } } }
 })

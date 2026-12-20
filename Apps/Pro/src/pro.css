@@ -1,0 +1,143 @@
+html {
+  color-scheme: light;
+}
+.wrap {
+  margin: auto;
+  width: min(1140px, 92%);
+  padding-block: 32px 64px;
+}
+.mast {
+  background: white;
+  border-bottom: 1px solid #d1ddea;
+}
+.mast .wrap {
+  padding-block: 14px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  color: var(--fa-navy);
+  font-size: 1.32rem;
+}
+.brand span,
+.tag {
+  color: var(--fa-navy);
+  background: #e1efff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.93rem;
+  font-weight: 700;
+}
+.brand img {
+  object-fit: contain;
+}
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 18px;
+}
+.login form {
+  width: min(100%, 440px);
+  border-top: 6px solid var(--fa-yellow);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.between {
+  justify-content: space-between;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #d1ddea;
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 28px);
+  min-width: 0;
+}
+.entry {
+  padding-block: 16px;
+  border-top: 1px solid #d1ddea;
+}
+.patient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  color: var(--fa-navy);
+  background: #f2f7fd;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.patient:hover {
+  background: #e1efff;
+}
+.muted,
+.eyebrow {
+  color: var(--fa-muted);
+}
+.eyebrow {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.eyebrow:before {
+  display: inline-block;
+  content: '';
+  height: 10px;
+  width: 28px;
+  border-radius: 8px;
+  background: var(--fa-yellow);
+  margin-right: 10px;
+}
+.fa-app :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.fa-app textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+.fa-app :is(input, select, textarea, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wrap {
+    padding-block: 18px 36px;
+  }
+  .mast .wrap {
+    gap: 8px;
+  }
+  .mast .wrap > .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  nav .fa-button {
+    flex-grow: 1;
+  }
+}

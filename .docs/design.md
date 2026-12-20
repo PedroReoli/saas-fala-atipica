@@ -4,7 +4,7 @@
 
 ## O que preservar
 
-Preservar a proposta do FalaAtípica e as cores. A navegação, as telas e os textos serão redesenhados em torno da tarefa que a pessoa veio resolver. Fontes de implementação do MVP em [Kids](../Apps/Kids/src/constants/colors.ts), [Tutors](../Apps/Tutors/src/constants/colors.ts) e [Pro](../Apps/Pro/src/styles/colors.css).
+Preservar a proposta do FalaAtípica e as cores. A navegação, as telas e os textos serão redesenhados em torno da tarefa que a pessoa veio resolver. Fontes de implementação do MVP em [Kids](../Apps/Kids/src/constants/colors.ts), [Tutors](../Apps/Tutors/src/constants/colors.ts) e [Pro](../.old-archives/mvp/pro-4fc0043/styles/colors.css).
 
 | Papel atual | Cor |
 | --- | --- |
