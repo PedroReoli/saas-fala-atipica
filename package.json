@@ -16,8 +16,6 @@
     "institution": "npm --prefix Apps/Institution run dev -- --host 127.0.0.1 --strictPort",
     "candidate": "node scripts/verify-candidate.mjs"
   },
-  "dependencies": {
-    "react-native-gesture-handler": "~2.16.1",
-    "react-native-reanimated": "~3.10.1"
-  }
+  "name": "fala-atipica",
+  "private": true
 }
