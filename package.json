@@ -9,7 +9,8 @@
     "tutors:t": "cd Apps/Tutors && npx expo start --tunnel",
     "pro": "cd Apps/Pro && npm run dev",
     "site": "cd Apps/site && npm run dev",
-    "build:site": "cd Apps/site && npm run build"
+    "build:site": "cd Apps/site && npm run build",
+    "trello": "reoli-central sync"
   },
   "dependencies": {
     "react-native-gesture-handler": "~2.16.1",
