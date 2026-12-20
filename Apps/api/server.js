@@ -30,12 +30,6 @@ app.use(express.urlencoded({ extended: true }));
 const loggerMiddleware = require('./src/middleware/loggerMiddleware');
 app.use(loggerMiddleware);
 
-// Logger customizado (console)
-app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
-  next();
-});
-
 // Setup avançado de WebSocket
 const setupWebSocket = require('./socket');
 const socketHelpers = setupWebSocket(io);
@@ -103,13 +97,13 @@ app.use((req, res) => {
 
 // Iniciar servidor
 const PORT = process.env.PORT || 3001;
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
   console.log('');
   console.log('🚀 ========================================');
   console.log(`🚀 API Local - FalaAtípica`);
-  console.log(`🚀 Rodando em: http://localhost:${PORT}`);
-  console.log(`🚀 WebSocket: ws://localhost:${PORT}`);
-  console.log(`📚 Swagger Docs: http://localhost:${PORT}/api/docs`);
+  console.log(`🚀 Rodando em: http://127.0.0.1:${PORT}`);
+  console.log(`🚀 WebSocket: ws://127.0.0.1:${PORT}`);
+  console.log(`📚 Swagger Docs: http://127.0.0.1:${PORT}/api/docs`);
   console.log(`🚀 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log('🚀 ========================================');
   console.log('');

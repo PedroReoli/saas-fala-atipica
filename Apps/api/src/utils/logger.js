@@ -4,7 +4,7 @@ const path = require('path');
 
 class Logger {
   constructor() {
-    this.logsDir = path.join(__dirname, '../../..', 'Apps', 'logs');
+    this.logsDir = path.join(__dirname, '../../..', 'logs');
     this.ensureLogsDirectory();
   }
 
@@ -275,10 +275,9 @@ class Logger {
       // Salvar arquivo
       fs.writeFileSync(filePath, JSON.stringify(logData, null, 2), 'utf8');
       
-      console.log(`📝 Log registrado: ${filePath}`);
       return true;
     } catch (error) {
-      console.error('❌ Erro ao registrar log:', error);
+      console.error('Falha ao registrar log');
       return false;
     }
   }
