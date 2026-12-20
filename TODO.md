@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S10](.SPRINTS/10-institution.md)
+## EM EXECUÇÃO · [S11](.SPRINTS/11-site.md)
 
-Definir escopo da coordenação, restringir matrículas e testar segregação em duas instituições sintéticas.
+Reformular o site com capturas das jornadas sintéticas, disponibilidade explícita e contato verificável.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/09-pro.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/10-institution.md)
 
 ## Backlog técnico prioritário
 
