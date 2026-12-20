@@ -1,0 +1,11 @@
+{
+  "id": "f00l1x",
+  "name": "F00L1X AgentSkills",
+  "repository": "https://github.com/F00L1X/AgentSkills",
+  "revision": "25f872a94e3bbee85ecacba4041fa52c21cb0e44",
+  "license": "MIT",
+  "trust": "community",
+  "integration": "vendored",
+  "stability": "stable",
+  "autoActivation": true
+}

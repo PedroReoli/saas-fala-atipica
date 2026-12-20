@@ -1,0 +1,11 @@
+{
+  "id": "emilkowalski",
+  "name": "Emil Kowalski",
+  "repository": "https://github.com/emilkowalski/skills",
+  "revision": "2d228630ba1446365f614a108cb8252f1feda202",
+  "license": "MIT",
+  "trust": "author",
+  "integration": "vendored",
+  "stability": "stable",
+  "autoActivation": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "vercel",
+  "name": "Vercel",
+  "repository": "https://github.com/vercel-labs/agent-skills",
+  "revision": null,
+  "license": "MIT declared upstream; full grant must be revalidated before redistribution",
+  "trust": "official",
+  "integration": "adapted",
+  "stability": "stable",
+  "autoActivation": true,
+  "importedAt": "2026-10-20"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "george-rd",
+  "name": "George RD",
+  "repository": "https://github.com/George-RD/rive-rs-cli",
+  "revision": "92968573a3e171ea1ed83026e24f9bc02909271f",
+  "license": "MIT",
+  "trust": "community",
+  "integration": "adapted",
+  "stability": "experimental",
+  "autoActivation": false,
+  "runtimeBundled": false
+}

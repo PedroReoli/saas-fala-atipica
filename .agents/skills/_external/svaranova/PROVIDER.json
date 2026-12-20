@@ -1,0 +1,12 @@
+{
+  "id": "svaranova",
+  "name": "SvaraNova",
+  "repository": "https://github.com/SvaraNova/skills",
+  "revision": null,
+  "license": "MIT",
+  "trust": "community",
+  "integration": "adapted",
+  "stability": "stable",
+  "autoActivation": true,
+  "importedAt": "2026-10-20"
+}

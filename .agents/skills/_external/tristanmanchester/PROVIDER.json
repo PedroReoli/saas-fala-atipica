@@ -1,0 +1,11 @@
+{
+  "id": "tristanmanchester",
+  "name": "Tristan Manchester",
+  "repository": "https://github.com/tristanmanchester/agent-skills",
+  "revision": "3323bc919a80087282efb3d52dc744f7095e748f",
+  "license": "MIT",
+  "trust": "community",
+  "integration": "vendored",
+  "stability": "stable",
+  "autoActivation": true
+}

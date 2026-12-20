@@ -1,0 +1,12 @@
+{
+  "id": "apoorvlathey",
+  "name": "Apoorv Lathey",
+  "repository": "https://github.com/apoorvlathey/motion-canvas-skills",
+  "revision": "5cdaf357753df114bf2c50a99be4b58f05589692",
+  "license": "MIT",
+  "trust": "community",
+  "integration": "vendored",
+  "stability": "experimental",
+  "autoActivation": false,
+  "runtimeBundled": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "morluto",
+  "name": "morluto / REA",
+  "repository": "https://github.com/morluto/rea",
+  "revision": "861e17a3a71626f7af96ad96f189c6e0e12a0e28",
+  "license": "MIT",
+  "trust": "author",
+  "integration": "skills-only",
+  "stability": "experimental",
+  "autoActivation": false,
+  "runtimeBundled": false,
+  "auxiliaryFiles": [
+    {
+      "sourcePath": "THIRD_PARTY_NOTICES.md",
+      "installedPath": "THIRD_PARTY_NOTICES.md"
+    }
+  ],
+  "update": {
+    "mode": "automatic"
+  }
+}

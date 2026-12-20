@@ -1,0 +1,9 @@
+{
+  "name": "Reoli",
+  "version": "2.5.0",
+  "updatedAt": "2026-12-20T18:24:07.621Z",
+  "components": {
+    "rules": true,
+    "skills": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "noklip",
+  "name": "noklip-io",
+  "repository": "https://github.com/Jbmanllr/agent-skills",
+  "revision": "319a0f1aac3b3580e736d457f217d716b356aa35",
+  "license": "MIT",
+  "trust": "community",
+  "integration": "vendored",
+  "stability": "stable",
+  "autoActivation": true
+}

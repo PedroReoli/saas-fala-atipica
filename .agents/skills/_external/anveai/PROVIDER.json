@@ -1,0 +1,14 @@
+{
+  "id": "anveai",
+  "name": "ANVEAI",
+  "repository": "https://github.com/ANVEAI/motion-pack",
+  "revision": "365e4f1da641ce8eb4b160f32a541f9ca5577687",
+  "license": "MIT",
+  "mediaLicense": "CC0",
+  "trust": "community",
+  "integration": "skills-only",
+  "stability": "experimental",
+  "autoActivation": false,
+  "runtimeBundled": false,
+  "runtimeNote": "As skills referenciam o repositório motion-pack completo; templates, renderizadores, áudio e CLI não são distribuídos pelo ReoliOS."
+}

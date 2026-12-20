@@ -1,0 +1,11 @@
+{
+  "id": "greensock",
+  "name": "GreenSock",
+  "repository": "https://github.com/greensock/gsap-skills",
+  "revision": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+  "license": "MIT",
+  "trust": "official",
+  "integration": "vendored",
+  "stability": "stable",
+  "autoActivation": true
+}

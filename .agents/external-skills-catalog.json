@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "generatedAt": "2026-10-22",
+  "policy": "Somente fontes com licença verificável podem ser copiadas para skills/_external. Itens bloqueados permanecem como referência e não entram no roteamento executável.",
+  "providers": {
+    "greensock": { "status": "installed", "stability": "stable", "trust": "official" },
+    "emilkowalski": { "status": "installed", "stability": "stable", "trust": "author" },
+    "lottiefiles": { "status": "installed", "stability": "stable", "trust": "official" },
+    "f00l1x": { "status": "installed", "stability": "stable", "trust": "community" },
+    "tristanmanchester": { "status": "installed", "stability": "stable", "trust": "community" },
+    "noklip": { "status": "installed", "stability": "stable", "trust": "community" },
+    "george-rd": { "status": "installed", "stability": "experimental", "trust": "community" },
+    "apoorvlathey": { "status": "installed", "stability": "experimental", "trust": "community" },
+    "anveai": { "status": "installed-skills-only", "stability": "experimental", "trust": "community" },
+    "svaranova": { "status": "installed-adapted", "stability": "stable", "trust": "community" },
+    "vercel": { "status": "installed-adapted", "stability": "stable", "trust": "official", "licenseReviewRequiredBeforeRedistribution": true },
+    "morluto": {
+      "status": "installed-skills-only",
+      "stability": "experimental",
+      "trust": "author",
+      "repository": "https://github.com/morluto/rea",
+      "reviewedRevision": "861e17a3a71626f7af96ad96f189c6e0e12a0e28",
+      "runtimeBundled": false
+    },
+    "remotion": {
+      "status": "license-blocked",
+      "stability": "candidate",
+      "trust": "official",
+      "repository": "https://github.com/remotion-dev/skills",
+      "reviewedRevision": "6c67adcd9cdbe6eb84d76342da89b225f9161cb2",
+      "reason": "O repositório não possui LICENSE nem declaração de licença em package.json; o conteúdo não foi copiado."
+    },
+    "mainkunalhu-motion-canvas": {
+      "status": "replaced-license-blocked",
+      "repository": "https://github.com/mainkunalhu/motion-canvas-skill",
+      "reviewedRevision": "23c52d240c452a9dda58f44e1702aeebeabdc3c9",
+      "replacement": "apoorvlathey/motion-canvas-skills",
+      "reason": "A fonte inicialmente pesquisada não possui licença verificável."
+    }
+  }
+}
