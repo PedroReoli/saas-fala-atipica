@@ -19,3 +19,7 @@ Os registros em [acesso](../Apps/api/src/access.js), [atividades](../Apps/api/sr
 A sessão dura oito horas. Login limitado por conta e IP. Envie JSON de até 32 KiB e somente campos declarados. Listas têm paginação descrita por operação. Edições de atendimento exigem a versão atual. Em 409, mantenha o rascunho e recarregue a versão salva. Um relatório por sessão concluída. Corrigir o conteúdo retira a liberação anterior. Uma nota privada nunca integra o resumo automaticamente.
 
 Use `npm --prefix Apps/api test` para comparar Express, schemas, exemplos e respostas em base isolada. Os roteadores de demonstração deixaram de ser montados. Não há upload, entrega de anexo ou exportação individual pela API nesta etapa.
+
+## Instituições
+
+O contrato passou a 39 operações. [Gestão](../Apps/api/src/institution.js) concentra as rotas de organizações, equipe, turmas, prévia e aceite de convites e matrículas. [Relatório coletivo](../Apps/api/src/collective.js) aceita somente mês UTC encerrado. Consulte no Swagger os corpos por papel. Recurso de outra instituição retorna 404. A sessão de gestor não permite consultar notas, histórico individual ou lista de crianças. Confira as restrições de [agregação](data.md).

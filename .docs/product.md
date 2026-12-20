@@ -15,7 +15,7 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 | Criança quer brincar | [Seis jogos](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
 | Responsável consulta o dia | [Progresso](../Apps/Tutors/src/family/Activity.tsx) e [agenda](../Apps/Tutors/src/family/Family.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
 | Profissional registra atendimento | [Atendimento](../Apps/Pro/src/clinical/Patient.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
-| Coordenação acompanha uma turma | [Especificação anterior](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
+| Coordenação acompanha uma turma | [Instituição](../Apps/Institution/README.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
 
 ## Limites observados na demonstração
 

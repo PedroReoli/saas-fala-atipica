@@ -9,7 +9,7 @@ Na raiz do clone, abra [FalaAtipica.cmd](../FalaAtipica.cmd) ou execute `npm run
 1. Em **01**, confira dependências, portas e espaço. Se a porta 3001 estiver ocupada, defina PORT como no roteiro abaixo antes de abrir o menu.
 2. Em **02**, escolha um pacote ou Todos. A instalação usa o lockfile e substitui node_modules de cada pacote selecionado.
 3. Antes de abrir a API, entre em **05**, escolha **02** para inicializar o banco local e confirme o destino. A opção **01** confere a base. A carga de demonstração em **03** é opcional e exige uma base vazia.
-4. Use **04** para abrir só a API e **03** para iniciar o conjunto. As portas são 3001 (API), 5173 (Pro), 8081 (Kids), 8082 (Tutors) e 3000 (site). O conjunto precisa de todas livres. Ctrl+C encerra os processos iniciados. Metro roda sem recarga automática.
+4. Use **04** para abrir só a API e **03** para iniciar o conjunto. As portas são 3001 (API), 5173 (Pro), 5174 (Institution), 8081 (Kids), 8082 (Tutors) e 3000 (site). O conjunto precisa de todas livres. Ctrl+C encerra os processos iniciados. Metro roda sem recarga automática.
 5. Em **06**, escolha Repositório para verificar links, comandos, catálogo e operações. A validação de aplicativos exige dependências instaladas e para no primeiro erro.
 6. Em **07**, escolha api, Desenvolvimento e Pacote do servidor. Após confirmar, procure a pasta payload no caminho impresso. **08** reconfere tamanho e SHA-256. **09** mostra as últimas 20 operações registradas em artifacts/operations.jsonl. A lista contém instalações, validações, builds e operações de escrita confirmadas, sem o conteúdo das respostas da API.
 7. Em **10**, crie uma cópia verificada ou escolha pela data e nome uma cópia para restaurar separadamente. **11** mantém a publicação bloqueada. **12** mostra ajuda. Nenhum build publica arquivos.
@@ -123,3 +123,7 @@ git status --short --branch
 ```
 
 O clone inclui regras e skills. Abra `.SPRINTS/context.md`. No Linux, respeite a caixa de `Apps/Pro` e `Apps/api`. O clone não provisiona serviços. Dados privados, segredos e chaves de assinatura devem ser provisionados fora do Git por ambiente. Arquivos legados já rastreados exigem revisão independente. Não abra portas ou inicie o MVP como serviço público.
+
+## Coordenação institucional
+
+O menu detecta [Institution](../Apps/Institution/README.md) em instalação, inicialização, verificação e build. Use `npm run ops -- build Institution dev web`. No servidor de desenvolvimento, só habilite FALA_SYNTHETIC_REPORTS=1 em uma base de demonstração descartável. Sem essa opção o relatório permanece oculto. Uma restauração em arquivo separado também descarta convites institucionais sem aceite.

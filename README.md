@@ -1,10 +1,10 @@
 # FalaAtípica
 
-O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. A próxima versão incluirá uma visão por grupos para escolas e clínicas.
+O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. Escolas e clínicas podem organizar equipes e turmas no módulo institucional.
 
 **Em desenvolvimento · dados sintéticos**
 
-Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e vínculos. As telas do MVP ainda usam exemplos e contratos antigos. Consulte a [transição](.docs/migration.md). Não use prontuários reais.
+Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e vínculos. Os aplicativos usam o contrato local com perfis sintéticos. Consulte a [transição](.docs/migration.md). Não use prontuários reais.
 
 [Retomar o trabalho](.SPRINTS/context.md) · [Plano das 12 etapas](.SPRINTS/README.md) · [Documentação](.docs/README.md) · [Guia para o Maia](.docs/operations.md)
 
@@ -17,7 +17,7 @@ Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e ví
 | [Tutors](Apps/Tutors/README.md) | Expo, React Native, TypeScript | `npm run tutors` |
 | [Pro](Apps/Pro/README.md) | React, Vite, TypeScript | `npm run pro` |
 | [Site](Apps/site/README.md) | Next.js, exportação estática | `npm run site` |
-| [Institution](.SPRINTS/10-institution.md) | Planejado para web | Sem aplicação executável |
+| [Institution](Apps/Institution/README.md) | React, Vite, TypeScript | `npm run institution` |
 
 ## Operações
 
