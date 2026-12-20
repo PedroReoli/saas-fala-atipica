@@ -9,7 +9,9 @@ const report = z.strictObject({
   population: z.string().nullable(),
   participation: z.string().nullable(),
 })
-export function Dashboard({ client, org }: { client: Client; org: Organization }) {
+type Props = { client: Client; org: Organization; open: (section: 'Equipe' | 'Grupos') => void }
+
+export function Dashboard({ client, org, open }: Props) {
   const now = new Date()
   const months = Array.from({ length: 12 }, (_, i) =>
     new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i - 1, 1)).toISOString().slice(0, 7),
@@ -81,19 +83,42 @@ export function Dashboard({ client, org }: { client: Client; org: Organization }
           Consultar novamente
         </Button>
       </section>
-      <aside className="panel stack">
-        <h2>Como ler o relatório</h2>
-        <p>
-          O painel considera as matrículas autorizadas em toda a instituição. Conta cada criança uma vez e usa
-          as rodadas recebidas pelo Kids no período.
-        </p>
-        <p>
-          As faixas descrevem participação. Para reduzir o risco de identificação, o resultado do mês fica
-          fixo após a primeira consulta habilitada. Filtros por turma, prontuários e exportações ficam
-          indisponíveis.
-        </p>
-        <span className="muted">Desenvolvimento com dados fictícios. Política em avaliação.</span>
-      </aside>
+      <div className="stack">
+        <section className="panel stack">
+          <h2>{org.role === 'pro' ? 'Consultar a instituição' : 'Organizar a participação'}</h2>
+          <p>
+            {
+              {
+                owner:
+                  'Confira quem faz parte da equipe e quem pode criar turmas. Depois, escolha o grupo para convidar cada família.',
+                manager:
+                  'Escolha um grupo ou crie uma turma. Gere um código para cada responsável e envie apenas à pessoa convidada.',
+                pro: 'Consulte a equipe e os grupos em atividade. Peça à coordenação para criar uma turma ou convidar uma família.',
+              }[org.role]
+            }
+          </p>
+          <div className="row">
+            <Button onClick={() => open('Grupos')}>
+              {org.role === 'pro' ? 'Consultar grupos' : 'Gerenciar grupos e turmas'}
+            </Button>
+            <Button variant="secondary" onClick={() => open('Equipe')}>
+              Consultar equipe
+            </Button>
+          </div>
+        </section>
+        <aside className="panel stack">
+          <h2>Como ler o relatório</h2>
+          <p>
+            O painel considera as matrículas autorizadas em toda a instituição. Conta cada criança uma vez e usa as
+            rodadas recebidas pelo Kids no período.
+          </p>
+          <p>
+            As faixas descrevem participação. Para reduzir o risco de identificação, o resultado do mês fica fixo
+            após a primeira consulta habilitada. Filtros por turma, prontuários e exportações ficam indisponíveis.
+          </p>
+          <span className="muted">Desenvolvimento com dados fictícios. Política em avaliação.</span>
+        </aside>
+      </div>
     </div>
   )
 }

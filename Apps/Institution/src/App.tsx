@@ -123,7 +123,7 @@ export function App() {
               ))}
             </nav>
             {section === 'Acompanhamento' ? (
-              <Dashboard {...{ client, org }} />
+              <Dashboard {...{ client, org, open }} />
             ) : (
               <Management key={section} {...{ client, org, section }} leave={() => setOrg(undefined)} />
             )}

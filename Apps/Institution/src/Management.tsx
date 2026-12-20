@@ -4,6 +4,7 @@ import { ApiError } from '../../shared/web/http'
 import type { Client, Organization } from './client'
 import {
   createGroup,
+  directoryView,
   groups,
   invite,
   members,
@@ -30,6 +31,7 @@ export function Management(props: Props) {
 
 function Directory({ client, org, section, leave }: Props) {
   const [rows, setRows] = useState<(Group | Member)[]>()
+  const [category, setCategory] = useState('')
   const [filter, setFilter] = useState('')
   const [error, setError] = useState('')
   const [revision, reload] = useState(0)
@@ -64,6 +66,7 @@ function Directory({ client, org, section, leave }: Props) {
     setAction(undefined)
     setRows(undefined)
     setFilter('')
+    setCategory('')
     setNotice(message)
     setError('')
     reload((value) => value + 1)
@@ -77,11 +80,8 @@ function Directory({ client, org, section, leave }: Props) {
     )
   if (!rows) return <Notice state="loading" />
 
-  const counts = new Map<string, number>()
-  for (const row of rows) counts.set(row.name, (counts.get(row.name) ?? 0) + 1)
-  const filtered = rows.filter((item) =>
-    item.name.toLocaleLowerCase('pt-BR').includes(filter.trim().toLocaleLowerCase('pt-BR')),
-  )
+  const { totals, names: counts, matches: filtered } = directoryView(rows, filter, category)
+  const searching = !!(category || filter.trim())
   return (
     <section className="stack panel">
       <div className="row">
@@ -98,14 +98,48 @@ function Directory({ client, org, section, leave }: Props) {
           : 'A família decide se aceita o convite. Os nomes das crianças ficam fora desta lista.'}
       </p>
       {notice && <Notice state="success">{notice}</Notice>}
-      {rows.length > 8 && (
-        <Field label={team ? 'Buscar integrante' : 'Buscar grupo ou turma'}>
-          <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
-        </Field>
+      {rows.length > 0 && (
+        <>
+          <div className="columns">
+            <Field label={team ? 'Buscar integrante' : 'Buscar grupo ou turma'}>
+              <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            </Field>
+            <Field label={team ? 'Filtrar por função' : 'Filtrar por categoria'}>
+              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="">Todas ({rows.length})</option>
+                {Object.entries(team ? labels : kinds).map(([key, label]) => (
+                  <option value={key} key={key}>
+                    {label} ({totals.get(key) ?? 0})
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <div className="row between">
+            <span role="status">
+              {filtered.length} de {rows.length} {team ? 'integrantes da equipe' : 'grupos e turmas em atividade'}
+            </span>
+            {searching && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setFilter('')
+                  setCategory('')
+                }}
+              >
+                Limpar filtros
+              </Button>
+            )}
+          </div>
+        </>
       )}
       {!filtered.length && (
         <Notice state="empty">
-          {filter ? 'Nenhum resultado para essa busca.' : 'Ainda não há grupos ou turmas.'}
+          {searching
+            ? 'Nenhum resultado para esses filtros.'
+            : manage
+              ? 'Crie um grupo ou uma turma para convidar famílias. Cada responsável decide se quer participar.'
+              : 'A coordenação ainda não criou grupos ou turmas.'}
         </Notice>
       )}
       <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>

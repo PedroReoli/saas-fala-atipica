@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Dialog, Field, Notice } from '../../../shared/web'
 import { ApiError, childSchema, type Appointment, type Child, type Client } from './client'
+import { ReportGuide, ReviewedAction } from './ReportGuide'
+import { summaryLimit } from './ReportModels'
 import { readReports, saveReport, type Change, type Draft } from './ReportsData'
 
 type Props = { client: Client; child: Child; appointment: Appointment; dirty: (value: boolean) => void }
@@ -35,6 +37,7 @@ export function Reports(props: Props) {
 function ReportEditor({ client, child, appointment, dirty }: Props) {
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [draft, setDraft] = useState<Draft>()
+  const [pending, setPending] = useState('')
   const [recipient, setRecipient] = useState('')
   const [confirm, setConfirm] = useState<Change>()
   const [error, setError] = useState('')
@@ -95,6 +98,7 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
 
   function edit(value?: Draft) {
     setDraft(value)
+    setPending('')
     dirty(!!value)
     setNotice('')
     setError('')
@@ -164,7 +168,7 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
       </section>
     )
 
-  const valid = draft?.summary.trim() && (!current || draft.reason.trim())
+  const valid = !pending.trim() && draft?.summary.trim() && (!current || draft.reason.trim())
   return (
     <section className="panel stack">
       {context}
@@ -204,13 +208,24 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
               Retomar a edição não altera o relatório.
             </Notice>
           )}
+          <p className="muted">
+            Escreva uma devolutiva para a família com base no que você observou. O modelo não gera diagnósticos nem
+            substitui documentos formais da sua profissão.
+          </p>
+          <ReportGuide
+            summary={draft.summary}
+            pending={pending}
+            setPending={setPending}
+            disabled={!!error || busy || review}
+            append={(summary) => setDraft({ ...draft, summary })}
+          />
           <Field
             label={review ? 'Seu rascunho' : 'Resumo para a família'}
-            hint="Inclua apenas o conteúdo que poderá ser compartilhado."
+            hint={`Inclua apenas o conteúdo que poderá ser compartilhado. ${summaryLimit - draft.summary.length} caracteres disponíveis.`}
           >
             <textarea
               required
-              maxLength={4000}
+              maxLength={summaryLimit}
               rows={5}
               readOnly={!!error || busy || review}
               value={draft.summary}
@@ -363,19 +378,23 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
             ) : (
               <Preview {...('draft' in confirm ? confirm.draft : confirm.current)} />
             )}
-            <Button
-              variant={confirm.action === 'revoke' ? 'danger' : 'primary'}
-              onClick={() => void persist(confirm)}
-            >
-              {
-                {
-                  create: 'Salvar como privado',
-                  correct: 'Salvar correção como privada',
-                  share: 'Confirmar compartilhamento',
-                  revoke: 'Confirmar revogação',
-                }[confirm.action]
-              }
-            </Button>
+            {confirm.action === 'revoke' ? (
+              <Button variant="danger" onClick={() => void persist(confirm)}>
+                Confirmar revogação
+              </Button>
+            ) : (
+              <ReviewedAction
+                sharing={confirm.action === 'share'}
+                label={
+                  {
+                    create: 'Salvar como privado',
+                    correct: 'Salvar correção como privada',
+                    share: 'Confirmar compartilhamento',
+                  }[confirm.action]
+                }
+                submit={() => void persist(confirm)}
+              />
+            )}
           </div>
         )}
       </Dialog>

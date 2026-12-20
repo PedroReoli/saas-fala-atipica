@@ -40,7 +40,11 @@ require('./harness.cjs')(async ({ page, db, password, click, login, capture }) =
     .getByText(/Escolham um livro/)
     .first()
     .waitFor()
+  await page.getByText(/Que palavra do jogo/).waitFor()
   await capture()
+  await click('Ver progresso')
+  await page.getByText('Brincadeiras da semana').waitFor()
+  await page.getByText('1 rodada · 1 min 9 s').waitFor()
   await click('Agenda')
   await page
     .getByRole('button', { name: /Confirmar/ })

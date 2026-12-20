@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Award, CalendarDays, CheckCircle } from 'lucide-react-native'
 import { COLORS } from '../constants/colors'
 import { Action, QueryState } from '../ui'
-import { activityWindow, agenda, appointmentInfo, duration, gameName, latestGuidance, rounds } from './activityRules'
+import { activityWindow, agenda, appointmentInfo, conversation, duration, gameName, latestGuidance, rounds } from './activityRules'
 import type { Appointment, Attempt, Overview } from './types'
 
 type Section = 'Hoje' | 'Progresso' | 'Agenda'
@@ -111,6 +111,21 @@ function Progress({ data, window }: { data: Overview; window: ReturnType<typeof 
         {partialWeek && <Text style={styles.subtle}>O sinal + indica uma contagem parcial. O traço indica um dia fora da lista disponível.</Text>}
         <Text style={styles.subtle}>{syncNote}</Text>
       </View>
+      {window.games.length > 0 && (
+        <View style={styles.paper}>
+          <Heading>Brincadeiras da semana</Heading>
+          <Text style={styles.subtle}>
+            {partialWeek ? 'Resumo parcial das últimas 100 rodadas.' : 'Rodadas sincronizadas nos últimos 7 dias.'}
+            {' '}O tempo indica quanto durou a brincadeira. Cada criança tem seu ritmo.
+          </Text>
+          {window.games.map(({ game, count, seconds }) => (
+            <View style={styles.line} key={game}>
+              <Text style={styles.title}>{gameName(game)}</Text>
+              <Text style={styles.body}>{rounds(count)} · {duration(seconds)}</Text>
+            </View>
+          ))}
+        </View>
+      )}
       <View style={styles.stack}>
         <Heading>Desde o início</Heading>
         <Text style={styles.body}>{rounds(data.total)} no total.</Text>
@@ -157,7 +172,9 @@ export function Activity({ data, section, open, confirm, busy }: Props) {
           {window.today ? (window.partialToday ? 'Pelo menos ' : '') + rounds(window.today) + ' hoje' : 'Sem rodadas sincronizadas hoje'}
         </Text>
         {latest ? <Text style={styles.body}>Última atividade · {gameName(latest.game)}, {when(latest.playedAt)}</Text>
-          : <Text style={styles.body}>Para começar, escolham um jogo no Kids.</Text>}
+          : <Text style={styles.body}>Deixe a criança escolher uma figura no Kids. Vocês podem explorar juntos e parar quando quiserem.</Text>}
+        {latest && <Text style={styles.body}>Para conversar depois do jogo · {conversation(latest.game)}</Text>}
+        {latest && <Text style={styles.subtle}>Um gesto, um olhar ou uma escolha também podem ser uma resposta. Se preferirem, retomem em outro momento.</Text>}
         <Text style={styles.body}>{window.partialWeek ? 'Pelo menos ' : ''}{rounds(window.week)} nos últimos 7 dias.</Text>
         {window.partialWeek && <Text style={styles.subtle}>Contagem limitada às 100 rodadas mais recentes.</Text>}
         {window.today === 0 && <Text style={styles.subtle}>{syncNote}</Text>}
@@ -179,6 +196,9 @@ export function Activity({ data, section, open, confirm, busy }: Props) {
           </>
         ) : (
           <Text style={styles.body}>Ainda não há orientações compartilhadas. No Kids, vocês podem escolher o próximo jogo juntos.</Text>
+        )}
+        {data.contacts.length > 0 && (
+          <Action label="Conversar com o profissional" variant="secondary" onPress={() => open('Mensagens')} />
         )}
       </View>
     </>

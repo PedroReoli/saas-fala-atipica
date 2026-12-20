@@ -73,3 +73,19 @@ export async function remove(client: Client, org: Organization, value: Removal) 
   }
   revoked.parse(await client.request<unknown>(prefix(org) + path, 'DELETE'))
 }
+
+const searchable = (value: string) =>
+  value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR')
+
+export function directoryView(rows: (Member | Group)[], term: string, category: string) {
+  const name = searchable(term)
+  const totals = new Map<string, number>()
+  const names = new Map<string, number>()
+  const matches = rows.filter((row) => {
+    const type = 'role' in row ? row.role : row.kind
+    totals.set(type, (totals.get(type) ?? 0) + 1)
+    names.set(row.name, (names.get(row.name) ?? 0) + 1)
+    return (!category || type === category) && searchable(row.name).includes(name)
+  })
+  return { totals, names, matches }
+}

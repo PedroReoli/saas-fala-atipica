@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  activityWindow, agenda, appointmentInfo, duration, gameName, latestGuidance, rounds,
+  activityWindow, agenda, appointmentInfo, conversation, duration, gameName, latestGuidance, rounds,
 } from '../src/family/activityRules.ts'
 
 const now = new Date(2026, 11, 20, 10)
@@ -92,4 +92,33 @@ test('nomes, duração e pluralização visíveis à família', () => {
   assert.equal(duration(145), '2 min 25 s')
   assert.equal(rounds(1), '1 rodada')
   assert.equal(rounds(0), '0 rodadas')
+})
+
+test('agrega duração por jogo apenas nos últimos sete dias, sem usar notas ou misturar períodos', () => {
+  const play = (day, game, seconds) => ({ playedAt: local(day), game, seconds })
+  const values = [play(13, 'palavras', 800), play(14, 'palavras', 30), play(20, 'adivinha', 20),
+    play(19, 'palavras', 5), play(21, 'adivinha', 70)]
+  assert.deepEqual(activityWindow(values, 5, now).games, [
+    { game: 'adivinha', count: 1, seconds: 20 },
+    { game: 'palavras', count: 2, seconds: 35 },
+  ])
+  assert.deepEqual(activityWindow([], 0, now).games, [])
+  const partial = activityWindow(Array(105).fill(play(20, 'adivinha', 1)), 105, now)
+  assert.deepEqual(partial.games, [{ game: 'adivinha', count: 100, seconds: 100 }])
+  assert.equal(partial.partialWeek, true)
+})
+
+test('novos jogos têm nome e pergunta de conversa sem reproduzir entradas desconhecidas', () => {
+  const catalog = [
+  ['trilha-das-silabas', 'Trilha das Sílabas'],
+  ['casa-das-rimas', 'Casa das Rimas'],
+  ['cesto-das-coisas', 'Cesto das Coisas'],
+  ['antes-e-depois', 'Antes e Depois'],
+  ['mapa-dos-bichos', 'Mapa dos Bichos'],
+  ]
+  for (const [game, label] of catalog) {
+    assert.equal(gameName(game), label)
+    assert.notEqual(conversation(game), conversation('outro'))
+  }
+  assert.ok(!conversation('nome privado').includes('nome privado'))
 })

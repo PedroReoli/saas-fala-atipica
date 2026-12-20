@@ -7,6 +7,14 @@ import { Notes } from './Notes'
 import { Reports } from './Reports'
 import { Family } from './Family'
 
+const activityNames = new Map([
+  ['trilha-das-silabas', 'Trilha das Sílabas'],
+  ['casa-das-rimas', 'Casa das Rimas'],
+  ['cesto-das-coisas', 'Cesto das Coisas'],
+  ['antes-e-depois', 'Antes e Depois'],
+  ['mapa-dos-bichos', 'Mapa dos Bichos'],
+])
+
 const tabs = ['Agenda', 'Notas', 'Relatórios', 'Atividades', 'Família'] as const
 type Tab = (typeof tabs)[number]
 type Props = {
@@ -172,7 +180,7 @@ function Activity({ client, child }: Pick<Props, 'client' | 'child'>) {
       {data.items.map((a) => (
         <article className="entry row between" key={a.id}>
           <strong>
-            {a.game.replaceAll('-', ' ')} · nível {a.level}
+            {activityNames.get(a.game) ?? a.game.replaceAll('-', ' ')} · nível {a.level}
           </strong>
           <span>
             {a.correct} de {a.wrong + a.correct} na primeira tentativa

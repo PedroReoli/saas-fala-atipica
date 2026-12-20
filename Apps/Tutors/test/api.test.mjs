@@ -99,6 +99,15 @@ test('Tutors e servidor v1 em loopback com famílias sintéticas', { timeout: 60
     assert.ok(overview.achievements.includes('Primeira rodada'))
   })
 
+  await t.test('aceita novas atividades sincronizadas junto ao histórico anterior', async () => {
+    const names = ['trilha-das-silabas', 'casa-das-rimas', 'cesto-das-coisas', 'antes-e-depois', 'mapa-dos-bichos']
+    const put = db.prepare(`INSERT INTO attempts VALUES (?,?,'kid-1',?,?,'brincadeira',1,1,0,5,?)`)
+    names.forEach((name, i) => put.run(randomUUID(), id, randomUUID(), name, when(99 - i)))
+    const overview = await api.load(first, id)
+    assert.equal(overview.total, 106)
+    for (const name of names) assert.ok(overview.attempts.some(item => item.game === name))
+  })
+
   await t.test('somente o destinatário vê o relatório e o envio é idempotente', async () => {
     db.prepare("INSERT INTO clinical_reports VALUES ('r','old-0','tutor-1',1,?)").run(when(1))
     db.prepare("INSERT INTO report_revisions VALUES ('r',1,'Resumo','Orientação',NULL,'pro-1',?)").run(

@@ -7,6 +7,11 @@ const games = new Map([
   ['palavras', 'Palavras'],
   ['memoria-auditiva', 'Memória Auditiva'],
   ['monte-a-frase', 'Monte a Frase'],
+  ['trilha-das-silabas', 'Trilha das Sílabas'],
+  ['casa-das-rimas', 'Casa das Rimas'],
+  ['cesto-das-coisas', 'Cesto das Coisas'],
+  ['antes-e-depois', 'Antes e Depois'],
+  ['mapa-dos-bichos', 'Mapa dos Bichos'],
 ])
 
 export function gameName(game: string) {
@@ -30,10 +35,16 @@ function midnight(date: Date, offset = 0) {
 export function activityWindow(attempts: Attempt[], total: number, now: Date) {
   const history = [...attempts].sort((a, b) => Date.parse(b.playedAt) - Date.parse(a.playedAt)).slice(0, 100)
   const days = Array.from({ length: 7 }, (_, i) => ({ date: midnight(now, i - 6), count: 0 }))
+  const weekGames = new Map<string, { game: string; count: number; seconds: number }>()
   for (const attempt of history) {
     const played = midnight(new Date(attempt.playedAt))
     const day = days.find(item => item.date.getTime() === played.getTime())
-    if (day) day.count++
+    if (!day) continue
+    day.count++
+    const item = weekGames.get(attempt.game) ?? { game: attempt.game, count: 0, seconds: 0 }
+    item.count++
+    item.seconds += attempt.seconds
+    weekGames.set(attempt.game, item)
   }
   const oldest = history[history.length - 1]
   const partial = (from: Date) => total > history.length && (!oldest || Date.parse(oldest.playedAt) >= from.getTime())
@@ -41,6 +52,7 @@ export function activityWindow(attempts: Attempt[], total: number, now: Date) {
     ...day, incomplete: partial(day.date),
   }))
   return {
+    games: [...weekGames.values()],
     days: visibleDays, history, today: days[6].count,
     week: days.reduce((sum, day) => sum + day.count, 0),
     partialWeek: partial(days[0].date), partialToday: partial(days[6].date),
@@ -73,4 +85,22 @@ export function agenda(items: Appointment[], next: Appointment | null, now: Date
   const earlier = ordered.filter(item => item.state !== 'started' && (item.state === 'finished' ||
     Date.parse(item.startsAt) <= now.getTime())).reverse()
   return { upcoming, started, cancelled, earlier }
+}
+
+const questions = new Map([
+  ['igual-diferente', 'Que detalhe chamou a atenção quando vocês compararam as figuras?'],
+  ['cena-certa', 'Qual parte da cena vocês gostariam de representar juntos?'],
+  ['adivinha', 'Que pista ajudou a descobrir a figura?'],
+  ['palavras', 'Que palavra do jogo vocês encontraram em casa?'],
+  ['memoria-auditiva', 'Qual som vocês gostariam de ouvir outra vez?'],
+  ['monte-a-frase', 'Que outra história vocês poderiam contar com a mesma cena?'],
+  ['trilha-das-silabas', 'Qual palavra vocês gostariam de dividir em pedacinhos?'],
+  ['casa-das-rimas', 'Que palavras com sons parecidos vocês lembram?'],
+  ['cesto-das-coisas', 'Que objetos da casa vocês colocariam no mesmo cesto?'],
+  ['antes-e-depois', 'O que vocês fizeram antes de brincar? E depois?'],
+  ['mapa-dos-bichos', 'Qual bicho vocês gostariam de procurar de novo?'],
+])
+
+export function conversation(game: string) {
+  return questions.get(game) ?? 'Que parte da brincadeira vocês gostariam de repetir?'
 }
