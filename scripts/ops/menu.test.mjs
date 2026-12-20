@@ -26,13 +26,16 @@ test('menu permite voltar, cancelar, consultar ajuda e sair sem executar build',
   assert.equal(result.stderr, '')
 })
 
-test('operações indisponíveis e entrada desconhecida falham sem criar arquivos', t => {
+test('publicação bloqueada, operações incompletas e entrada desconhecida falham sem criar arquivos', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'Fala Atipica '))
   t.after(() => rmSync(cwd, {recursive: true, force: true}))
-  for (const action of ['publish','backup','database','inexistente']) {
+  for (const [action, expected] of [
+    ['publish', /indisponível/], ['backup', /Argumentos inválidos/],
+    ['database', /Argumentos inválidos/], ['inexistente', /desconhecida/],
+  ]) {
     const result = spawnSync(process.execPath, [entry, action], { cwd, encoding: 'utf8', timeout: 5000 })
     assert.equal(result.status, 1)
-    assert.match(result.stderr, /indisponível|desconhecida/)
+    assert.match(result.stderr, expected)
   }
   assert.equal(existsSync(join(cwd, 'artifacts')), false)
 })

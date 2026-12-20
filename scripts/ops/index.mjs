@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline'
-import { choices, environments, operations, parse, platforms, summary } from './catalog.mjs'
+import { choices, environments, operations, parse, platforms, summary, storageLabels, localBackups } from './catalog.mjs'
 import { run } from './run.mjs'
 
 async function menu() {
@@ -19,7 +19,7 @@ async function menu() {
       const value = await ask('Escolha o número > ')
       if (value === undefined || /^s$/i.test(value)) return null
       if (/^0{1,2}$/.test(value)) return ''
-      if (/^\d{1,2}$/.test(value) && options[Number(value) - 1]) return options[Number(value) - 1]
+      if (/^\d+$/.test(value) && options[Number(value) - 1]) return options[Number(value) - 1]
       console.log('Escolha um número da lista.')
     }
   }
@@ -28,6 +28,34 @@ async function menu() {
       const action = await choose('FalaAtípica | Operações locais', Object.keys(operations), operations, true)
       if (!action) return
       const args = [action]
+      if (Object.hasOwn(storageLabels, action)) {
+        try {
+          const command = await choose(operations[action], choices(action), storageLabels[action])
+          if (command === null) return
+          if (!command) continue
+          args.push(command)
+          if (command === 'restore') {
+            const files = localBackups()
+            if (!files.length) {
+              console.log('Nenhuma cópia local disponível. Use a opção de criar cópia no menu 10.')
+              continue
+            }
+            const labels = Object.fromEntries(files.map(({ name, date, size }) =>
+              [name, date.toLocaleString('pt-BR') + ' · ' + size + ' bytes · ' + name]))
+            const name = await choose('Escolha a cópia para restaurar', files.map(file => file.name), labels)
+            if (name === null) return
+            if (!name) continue
+            args.push(name)
+          }
+          await run(parse(args))
+          if (command !== 'status' && /^s(im)?$/i.test(await ask('Executar? [s/N] '))) {
+            await run(parse([...args, '--confirm']))
+          }
+        } catch (error) {
+          console.error(error.message)
+        }
+        continue
+      }
       if (choices(action).length) {
         const app = await choose('Aplicação', choices(action), labels)
         if (app === null) return

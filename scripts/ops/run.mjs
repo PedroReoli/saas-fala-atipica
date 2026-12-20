@@ -39,6 +39,12 @@ function help() {
   doctor | versions | logs | help
   install <app|all>     Reinstala as dependências usando o lockfile
   start <app> | suite   Inicia em loopback. Ctrl+C para encerrar
+  database status       Consulta integridade e contagens
+  database init [--confirm]  Inicializa ou aplica migrações locais
+  database seed [--confirm]  Carrega exemplos com FALA_DEMO_PASSWORD em uma base vazia
+  backup create [--confirm]  Gera uma cópia local verificada
+  backup restore <nome> [--confirm]  Recupera em arquivo separado
+  Sem --confirm, as operações de escrita acima só mostram uma prévia.
   check <app|repo|all>  Valida um pacote, o repositório ou todos
   build <app> <dev|staging|production> <server|web|apk|aab|ios>
   Exemplo de pacote local sem publicar
@@ -51,6 +57,8 @@ async function execute(job) {
   const { action, app } = job
   switch (action) {
     case 'help': return help()
+    case 'database':
+    case 'backup': return (await import('./storage.mjs')).storage(action, job.args)
     case 'doctor': return (await import('./doctor.mjs')).doctor()
     case 'versions':
       for (const name of apps) console.log(name, manifest(name).version)
@@ -83,7 +91,7 @@ async function execute(job) {
 export async function run(job) {
   const operation = summary(job)
   console.log(operation)
-  if (!['install', 'build', 'check'].includes(job.action)) return execute(job)
+  if (!job.confirmed && !['install', 'build', 'check'].includes(job.action)) return execute(job)
 
   mkdirSync('artifacts', { recursive: true })
   const lock = 'artifacts/operation.lock'
