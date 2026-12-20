@@ -17,3 +17,27 @@ Finalizar uma partida e conferir o resultado do lado da família. Reiniciar o ap
 Na raiz, execute `npm --prefix Apps/Kids test` e `npm --prefix Apps/Kids run typecheck`. Para verificar a fila na web, siga a [S07](../../.SPRINTS/07-kids.md).
 
 [Etapa de evolução](../../.SPRINTS/07-kids.md) · [Índice de documentação](../../.docs/README.md)
+
+## Onze jogos, uma rodada por vez
+
+O [catálogo](src/screens/choices.ts) oferece Igual ou Diferente, Cena Certa, Adivinha, Palavras, Memória Auditiva, Monte a Frase e os cinco jogos abaixo. Em **Área do responsável**, escolha Começar, Explorar ou Desafiar. O nível vale para a sessão. Use **Pausar** para descansar, recomeçar ou sair antes de concluir. A opção **Concluir** guarda uma rodada no aparelho. O contador de rodadas confirmadas só muda após a consulta ao servidor.
+
+| Jogo | Como brincar | O que muda com o nível |
+| --- | --- | --- |
+| Trilha das Sílabas | Toque em **Bater** uma vez por sílaba, como em “ga · to”. Use **Desfazer** para retirar uma batida e **Conferir** para revisar. | O conjunto passa de palavras de duas sílabas a palavras de até quatro. |
+| Casa das Rimas | Veja ou ouça uma palavra e escolha a figura cujo nome termina com o mesmo som, como gato e pato. | Há de duas a quatro opções por desafio. |
+| Cesto das Coisas | Encha o cesto com os animais, alimentos ou móveis pedidos. Toque nas figuras em qualquer ordem. | O cesto pede duas a quatro figuras e a tela mostra também objetos de outros grupos. |
+| Antes e Depois | Escolha as cenas em ordem, como semente, broto e flor. | A primeira cena vem pronta no início. Depois, monte histórias de três ou quatro cenas. |
+| Mapa dos Bichos | Use as setas para levar o pássaro ao ninho. O botão **Ouvir** descreve as posições por linha e coluna. | O mapa cresce de duas para quatro linhas e colunas. Qualquer caminho que chegue ao ninho vale. |
+
+Nos cinco jogos, **Ouvir** repete a tarefa. **Dica** apresenta uma pista e **Mais ajuda** mostra o próximo passo. A voz é opcional. Os desenhos, palavras, números e indicações de posição ficam disponíveis sem áudio. Não há tempo limite nem exigência de arrastar. O aplicativo usa a voz do aparelho e não pede gravação de fala.
+
+Cada desafio registra a primeira resposta ou se foi preciso corrigir uma escolha. Repetir um erro no mesmo desafio não aumenta o total. Consultar dicas, desfazer batidas antes de conferir e explorar o mapa não contam como erro. Os resultados descrevem a partida. A adequação do conteúdo, das pronúncias e da dificuldade ainda precisa de revisão supervisionada em português brasileiro.
+
+[Regras dos cinco jogos](src/games/explore/rules.ts) · [Figuras locais e desenhos SVG](src/games/explore/Picture.tsx) · [Testes de regras e fila](test/explore.test.mjs) · [Roteiro de navegador](../../scripts/browser/kids.cjs)
+
+## Referências de projeto
+
+- O [guia do Institute of Education Sciences, recomendação 2](https://ies.ed.gov/ncee/wwc/PracticeGuide/21) e o [material sobre consciência fonológica](https://ies.ed.gov/ncee/wwc/Intervention/274) orientaram a escolha de separar sílabas e comparar rimas. São materiais de referência em inglês. Não constituem validação clínica destes jogos.
+- O [guia de acessibilidade cognitiva do W3C](https://www.w3.org/TR/coga-usable/) orientou as instruções curtas, o apoio por imagens e a ajuda em etapas. Os critérios das [WCAG 2.2](https://www.w3.org/TR/WCAG22/) orientaram alternativas ao arraste, identificação dos controles e retorno por texto. Ainda é preciso observar o uso com leitores de tela e em aparelhos físicos.
+- O projeto usa [Expo SDK 57 e React Native 0.86](https://expo.dev/changelog/sdk-57). Para conferir a cadeia após uma instalação limpa, siga o [guia de atualização do Expo](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) e rode `npx expo install --check` em cada aplicativo. Verifique a auditoria com `npm --prefix Apps/Kids audit --include=dev --audit-level=high` a partir da raiz. O código de saída desse comando aplica o limite de severidade escolhido. Confira também os alertas moderados do relatório.

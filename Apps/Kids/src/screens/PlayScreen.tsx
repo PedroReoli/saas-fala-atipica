@@ -4,9 +4,11 @@ import * as Speech from 'expo-speech'
 import { randomUUID } from 'expo-crypto'
 import { Action, Header, QueryState, Screen } from '../ui'
 import { ClassicGame } from '../games/classic'
+import { ExploreGame } from '../games/explore'
+import { isExploration } from '../games/explore/rules'
 import { NewGame } from '../games/new'
 import type { GameId } from '../games/types'
-import { choices } from './DashboardScreen'
+import { choices } from './choices'
 import { enqueue, type Session, type Attempt } from '../sync'
 
 interface Props {
@@ -124,7 +126,7 @@ export function PlayScreen({ session, game, level, sound, toggle, home, refresh 
         )}
       </Screen>
     )
-  const Game = game === 'memoria-auditiva' || game === 'monte-a-frase' ? NewGame : ClassicGame
+  const Game = isExploration(game) ? ExploreGame : game === 'memoria-auditiva' || game === 'monte-a-frase' ? NewGame : ClassicGame
   return (
     <Screen>
       {paused && (

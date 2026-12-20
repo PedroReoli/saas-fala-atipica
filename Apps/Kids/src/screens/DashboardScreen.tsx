@@ -2,15 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Volume2, VolumeX } from 'lucide-react-native'
 import { Action, Header, Screen } from '../ui'
 import type { GameId } from '../games/types'
-
-export const choices = {
-  'igual-diferente': ['Igual ou Diferente', require('../assets/images/adivinha/bola.png'), '#e3f2ff'],
-  'cena-certa': ['Cena Certa', require('../assets/images/cena-certa/menina_pula_corda.png'), '#fdf4cc'],
-  adivinha: ['Adivinha', require('../assets/images/adivinha/gato.png'), '#e1f5de'],
-  palavras: ['Palavras', require('../assets/images/adivinha/livro.png'), '#f5e5fb'],
-  'memoria-auditiva': ['Memória Auditiva', require('../assets/images/adivinha/passaro.png'), '#ffebea'],
-  'monte-a-frase': ['Monte a Frase', require('../assets/images/cena-certa/menino_chuta_bola.png'), '#e3f2ff'],
-} as const
+import { choices } from './choices'
 
 type Props = {
   start: (game: GameId) => void

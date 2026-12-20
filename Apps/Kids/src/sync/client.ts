@@ -34,7 +34,10 @@ export class ApiError extends Error {
   }
 }
 
-const games = ['igual-diferente', 'cena-certa', 'adivinha', 'palavras', 'memoria-auditiva', 'monte-a-frase']
+const games = [
+  'igual-diferente', 'cena-certa', 'adivinha', 'palavras', 'memoria-auditiva', 'monte-a-frase',
+  'trilha-das-silabas', 'casa-das-rimas', 'cesto-das-coisas', 'antes-e-depois', 'mapa-dos-bichos',
+]
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[1-8][\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,128}$/.test(v)
 const integer = (v: unknown, max: number): v is number =>

@@ -53,5 +53,50 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
   await page.getByText(/A enviar neste aparelho: 0/).waitFor()
   assert.equal(count(), 1)
   assert.deepEqual(sent, [saved.request_id, saved.request_id, saved.request_id])
-  console.log('Kids OK · pausa, fila, troca, reabertura, recibo perdido e reenvio único')
+  await click('Voltar')
+  await click('Desligar som')
+  const games = [
+    ['Trilha das Sílabas', 'trilha-das-silabas', 3],
+    ['Casa das Rimas', 'casa-das-rimas', 2],
+    ['Cesto das Coisas', 'cesto-das-coisas', 2],
+    ['Antes e Depois', 'antes-e-depois', 1],
+    ['Mapa dos Bichos', 'mapa-dos-bichos', 1],
+  ]
+  async function readHint(pattern) {
+    await click('Dica')
+    await click('Mais ajuda')
+    const hint = await page.getByText(pattern).innerText()
+    return hint.match(pattern)[1]
+  }
+  for (const [name, game, steps] of games) {
+    await click(name)
+    await button('Ouvir').waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name)
+    for (let i = 0; i < steps; i++) {
+      if (game === 'trilha-das-silabas') {
+        await click('Bater')
+        await click('Bater')
+        await click('Conferir')
+      } else if (game === 'casa-das-rimas') {
+        await click(await readHint(/^.+ rima com ([a-záéíóúãç]+)\.$/))
+      } else if (game === 'cesto-das-coisas') {
+        const items = await readHint(/^Escolha (.+)\.$/)
+        for (const item of items.split(' e ')) await click(item)
+      } else if (game === 'antes-e-depois') {
+        for (let j = 0; j < 2; j++) await click(await readHint(/^Agora escolha (.+)\.$/))
+      } else {
+        await click(await readHint(/^Use a seta (.+)\.$/))
+        await click('Baixo')
+      }
+      await click(i + 1 === steps ? 'Concluir' : 'Próximo desafio')
+    }
+    await click('Escolher outro jogo')
+    await click('Área do responsável')
+    await page.getByText('Rodadas confirmadas: ' + (games.findIndex(item => item[1] === game) + 2)).waitFor()
+    const row = db.prepare("SELECT child_id, correct, wrong FROM attempts WHERE game=?").get(game)
+    assert.deepEqual({ ...row }, { child_id: 'child-1', correct: steps, wrong: 0 })
+    await click('Voltar')
+  }
+  assert.equal(count(), 6)
+  console.log('Kids OK · pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio')
 })
