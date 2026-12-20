@@ -16,6 +16,8 @@ export default function Sponsorship() {
         <li><strong>Pesquisa de uso</strong>Revisão de atividades com profissionais e testes de compreensão das instruções.</li>
         <li><strong>Pilotos institucionais</strong>Preparação de materiais e formação de equipes em escolas e clínicas.</li>
       </ul>
+      <h2>Como acompanhar o apoio?</h2>
+      <p>No Institution, abra o Portal do patrocinador com a conta de gestão combinada com a equipe. Cada boletim reúne os materiais entregues e as oficinas realizadas no trimestre para o projeto apoiado.</p>
       <h2>Vamos desenhar uma proposta?</h2>
       <p>Conte a Pedro por e-mail qual organização você representa e que tipo de apoio tem em mente. Objetivos, prazo e prestação de contas serão combinados antes de qualquer parceria.</p>
       <p>O patrocínio não dá acesso a dados das crianças. O site não recebe pagamentos. Evite incluir informações de saúde na mensagem.</p>

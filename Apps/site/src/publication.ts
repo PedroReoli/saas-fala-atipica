@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-export const publicPaths = ['/', '/aplicacoes/', '/sobre/', '/parcerias/', '/profissionais/', '/patrocinio/'] as const
+export const publicPaths = ['/', '/aplicacoes/', '/sobre/', '/parcerias/', '/profissionais/', '/patrocinio/', '/privacidade/'] as const
 
 // A origem aprovada é informada no build. Nunca inferir o domínio do host de teste.
 export function siteOrigin(): string | undefined {

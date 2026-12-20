@@ -7,7 +7,7 @@ const routes = [
   '/',
   '/aplicacoes/',
   '/sobre/',
-  '/parcerias/', '/profissionais/', '/patrocinio/',
+  '/parcerias/', '/profissionais/', '/patrocinio/', '/privacidade/',
   '/doacao/',
   '/apresentacao/',
   '/timeline/',
@@ -15,7 +15,7 @@ const routes = [
   '/usabilidade/analise/',
 ]
 
-const publicRoutes = routes.slice(0, 6)
+const publicRoutes = routes.slice(0, 7)
 
 function verify(directory) {
   const configured = process.env.FALA_SITE_ORIGIN?.trim()

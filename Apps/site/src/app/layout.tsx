@@ -66,7 +66,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div className="wrap bar">
             <Brand />
             <nav aria-label="Rodapé">
-              <Link href="/#privacidade">Privacidade</Link>
+              <Link href="/privacidade/">Privacidade</Link>
               <Link href="/#duvidas">Dúvidas</Link>
               <Link href="/parcerias/">Parcerias</Link>
               <Link href="/patrocinio/">Patrocínio</Link>

@@ -129,7 +129,7 @@ function validateLinks(pages, base, origin, files) {
   const project = pages.get('/sobre/')
   for (const article of pressArticles) assert(project.links.includes(article), 'Matéria ausente')
   assert.match(project.body, /TCC/)
-  for (const [path, topic] of [['/profissionais/', 'Licença FalaAtípica PRO'], ['/patrocinio/', 'Patrocínio do FalaAtípica'], ['/parcerias/', 'Piloto do FalaAtípica']]) {
+  for (const [path, topic] of [['/profissionais/', 'Licença FalaAtípica PRO'], ['/patrocinio/', 'Patrocínio do FalaAtípica'], ['/parcerias/', 'Piloto do FalaAtípica'], ['/privacidade/', 'Privacidade no FalaAtípica']]) {
     const draft = pages.get(path).links.find(link => link.startsWith('mailto:'))
     const url = new URL(draft)
     assert.equal(url.pathname, 'pedrosousa2160@gmail.com')
