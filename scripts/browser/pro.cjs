@@ -77,5 +77,8 @@ require('./harness.cjs')(async ({ page, db, password, login, click, capture }) =
   await click('Descartar rascunho')
   assert.equal(await page.getByText('Apenas um rascunho').count(), 0)
   assert.ok(await page.getByRole('button', { name: 'Encerrar meu vínculo' }).isEnabled())
+  page.once('dialog', (dialog) => dialog.accept())
+  await click('Encerrar meu vínculo')
+  await page.getByText(/Convide um responsável e aguarde o aceite/).waitFor()
   console.log('Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário')
 })
