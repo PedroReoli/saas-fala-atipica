@@ -105,8 +105,9 @@ export async function run(job) {
   let result = 'falhou'
   try {
     appendFileSync(fd, String(process.pid))
-    await execute(job)
+    const output = await execute(job)
     result = 'concluída'
+    return output
   } finally {
     closeSync(fd)
     unlinkSync(lock)

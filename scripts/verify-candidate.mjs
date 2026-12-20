@@ -2,7 +2,8 @@ import { checkServerPackage } from './check-server-package.mjs'
 import { execFileSync } from 'node:child_process'
 import { resolve, join } from 'node:path'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { build, listArtifacts } from './ops/build.mjs'
+import { run as operation } from './ops/run.mjs'
+import { verifyArtifact } from './ops/build.mjs'
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const revision = git('rev-parse', 'HEAD')
@@ -23,7 +24,7 @@ const packages = []
 for (const app of ['api', 'Pro', 'Institution', 'site', 'Kids', 'Tutors']) {
   clean()
   const platform = app === 'api' ? 'server' : 'web'
-  const path = await build({ app, env: 'dev', platform })
+  const path = await operation({ action: 'build', app, env: 'dev', platform })
   const manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf8'))
   if (manifest.revision !== revision) throw Error('A revisão da saída não corresponde à candidata.')
   if (platform === 'server') await checkServerPackage(join(path, 'payload'))
@@ -35,7 +36,7 @@ const paths = ['Kids', 'Tutors', 'Pro'].map((app) =>
 )
 run('scripts/browser/journey.cjs', ...paths)
 clean()
-listArtifacts()
+for (const { path, ...manifest } of packages) verifyArtifact(join('artifacts', path), manifest)
 const filename = resolve('artifacts', 'candidate-' + revision + '-' + Date.now() + '.json')
 writeFileSync(filename, JSON.stringify({ revision, node: process.version, packages }, null, 2) + '\n', {
   flag: 'wx',

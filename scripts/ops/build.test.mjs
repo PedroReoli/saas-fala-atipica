@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import test from 'node:test'
-import { build, listArtifacts } from './build.mjs'
+import { build, listArtifacts, verifyArtifact } from './build.mjs'
 
 function put(file, data) {
   mkdirSync(dirname(file), { recursive: true })
@@ -103,4 +103,18 @@ test('recusa material privado embutido sem imprimir seu conteúdo', async t => {
   put('Apps/api/server.js', "console.log('-----BEGIN PRIVATE KEY-----')")
   await assert.rejects(build({ app: 'api', env: 'dev', platform: 'server' }), /credencial/)
   assert.deepEqual(readdirSync('artifacts'), [])
+})
+
+test('candidata rejeita manifesto alterado e pacote ausente', async t => {
+  setup(t)
+  const path = await build({ app: 'api', env: 'dev', platform: 'server' })
+  const file = join(path, 'manifest.json')
+  const original = JSON.parse(readFileSync(file))
+  verifyArtifact(path, original)
+  put(file, JSON.stringify({ ...original, revision: original.revision.slice(0, 12) + '0'.repeat(28) }))
+  assert.throws(() => verifyArtifact(path, original), /divergente/)
+  put(file, JSON.stringify({ ...original, env: 'production' }))
+  assert.throws(listArtifacts, /alterados/)
+  rmSync(path, { recursive: true })
+  assert.throws(() => verifyArtifact(path, original), /ENOENT/)
 })

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -162,6 +163,22 @@ export async function build({ app, env, platform }) {
   }
 }
 
+export function verifyArtifact(path, expected) {
+  directory(path)
+  const file = join(path, 'manifest.json')
+  if (!lstatSync(file).isFile()) throw new Error('Manifesto inválido.')
+  const manifest = readJSON(file)
+  const { app, version, env, platform, revision } = manifest
+  checkTarget(app, env, platform)
+  const prefix = [app, version, env, platform, revision.slice(0, 12), ''].join('-')
+  if (!basename(path).startsWith(prefix) || (expected && !isDeepStrictEqual(expected, manifest))) {
+    throw new Error('Manifesto divergente do pacote esperado.')
+  }
+  const { bytes, sha256 } = inspect(join(path, 'payload'), platform)
+  if (manifest.sha256 !== sha256 || manifest.bytes !== bytes) throw new Error('Conteúdo alterado.')
+  show(path, manifest)
+}
+
 export function listArtifacts() {
   const root = resolve('artifacts')
   if (existsSync(root)) directory(root)
@@ -171,13 +188,7 @@ export function listArtifacts() {
   for (const name of names) {
     const path = join(root, name)
     try {
-      directory(path)
-      const file = join(path, 'manifest.json')
-      if (!lstatSync(file).isFile()) throw new Error('Manifesto inválido.')
-      const manifest = readJSON(file)
-      const { bytes, sha256 } = inspect(join(path, 'payload'), manifest.platform)
-      if (manifest.sha256 !== sha256 || manifest.bytes !== bytes) invalid.push(name)
-      else show(path, manifest)
+      verifyArtifact(path)
     } catch {
       invalid.push(name)
     }
