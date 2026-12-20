@@ -4,9 +4,9 @@
 
 ## Checkpoint de 20/12/2026
 
-S02 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
+S03 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
 
-[S01 concluída](01-baseline.md) com as falhas de sincronização, notas e builds registradas. Primeiro commit b6507b8 publicado por SSH após 403 no HTTPS. Revisar artefatos antigos e configuração. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback com portas livres e instalação com dependências de desenvolvimento explícitas.
+Última entrega técnica `3cca47b`. [S02](02-foundation.md) EM VALIDAÇÃO. Conferir guias, comandos e links em clone limpo. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
 
 ## Leitura histórica de 20/12/2026
 

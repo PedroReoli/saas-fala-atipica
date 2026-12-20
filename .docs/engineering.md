@@ -27,7 +27,7 @@ O clone inclui o catálogo local, regras, licenças disponíveis e referências 
 | WFL | Conventional Commits em português, um assunto por commit. Revisar segredos, staged diff, evidências e autorização para cada publicação |
 | DOC | README para começar, `.docs` para contratos, `.SPRINTS` para execução, TODO para a próxima ação e `.old-archives` para histórico |
 
-A [regra instalada](../.agents/rules/10-architecture/modularization.md) trata 750 linhas como máximo e a proposta v0.1 exige revisão de coesão. Na S02 alinhar o texto com Pedro. Até lá, revisar cada caso e não ampliar arquivos acima do limite. A pasta `.SPRINTS` foi escolhida expressamente para o plano desta evolução. Evitar duplicá-lo em `.agent-docs`.
+A [regra instalada](../.agents/rules/10-architecture/modularization.md) trata 750 linhas como máximo e a proposta v0.1 exige revisão de coesão. Aplicar o limite a arquivos novos e revisar coesão antes de ampliar os demais. Congelar os oito excedentes do legado até a extração por responsabilidade com regressão descrita na [S02](../.SPRINTS/02-foundation.md). O legado continua fora do limite. A pasta `.SPRINTS` foi escolhida expressamente para o plano desta evolução. Evitar duplicá-lo em `.agent-docs`.
 
 ## Fechamento de uma entrega
 

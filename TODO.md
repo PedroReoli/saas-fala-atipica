@@ -1,17 +1,14 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · S02
+## EM EXECUÇÃO · [S03](.SPRINTS/03-documentation.md)
 
-- [x] Reproduzir a instalação em um clone limpo, registrar versões e conferir o estado do Git.
-- [x] Executar os comandos declarados por pacote. Registrar falha, ausência ou sucesso com evidência.
-- [x] Reproduzir gravação parcial, duplicação e perda de histórico na API em cópia isolada.
-- [x] Reproduzir a jornada Kids → Tutors → Pro com dados sintéticos, incluindo perda de rede.
+Conferir guias, comandos e links em clone limpo.
 
-Seguir [S02 · repositório](.SPRINTS/02-foundation.md). As demais entregas estão no [quadro de sprints](.SPRINTS/README.md).
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/02-foundation.md)
 
 ## Backlog técnico prioritário
 
-- [ ] S02 · Revisar os artefatos locais já presentes no histórico público e as regras do repositório.
+- [x] S02 · Revisar os artefatos locais já presentes no histórico público e as regras do repositório.
 - [ ] S04 · Unificar a operação no CMD e separar os ambientes.
 - [ ] S05 · Fechar o acesso indevido entre contas, separar exemplo de dado real e validar persistência.
 
