@@ -71,7 +71,7 @@ function mount(app, db, events, modules) {
           db.prepare('INSERT INTO audit(actor_id,action,resource_id) VALUES(?,?,?)').run(
             user.id,
             r.id,
-            params.reportId ?? params.appointmentId ?? params.userId ?? value.id ?? params.childId ?? null,
+            context.auditResource ?? params.reportId ?? params.appointmentId ?? params.groupId ?? params.orgId ?? params.userId ?? value.id ?? params.childId ?? null,
           )
           return value
         })

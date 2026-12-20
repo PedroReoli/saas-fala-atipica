@@ -18,6 +18,9 @@ async function seed(db, password) {
   return transaction(db, () => {
     const created = accounts.map((insert) => insert(db))
     for (const n of [1, 2]) {
+      const org = n === 1 ? 'escola-1' : 'clinica-2'
+      db.prepare('INSERT INTO orgs(id,name) VALUES (?,?)').run(org, n === 1 ? 'Escola Ipê' : 'Clínica Horizonte')
+      db.prepare("INSERT INTO org_members(org_id,user_id,role) VALUES (?,?,'owner')").run(org, 'manager-' + n)
       const child = 'child-' + n
       db.prepare('INSERT INTO children(id,name) VALUES (?,?)').run(child, 'Criança ' + n)
       for (const role of ['kid', 'tutor', 'pro']) {

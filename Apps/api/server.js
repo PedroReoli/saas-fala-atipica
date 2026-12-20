@@ -10,7 +10,7 @@ const swagger = require('swagger-ui-express')
 const { mount, fail, handleError } = require('./src/core/http')
 const { connect } = require('./src/core/events')
 const { openDatabase } = require('./src/core/db')
-const modules = [require('./src/access'), require('./src/activity'), require('./src/clinical')]
+const modules = [require('./src/access'), require('./src/activity'), require('./src/clinical'), require('./src/institution'), require('./src/collective')]
 
 function createService(db, origins = []) {
   const app = express()

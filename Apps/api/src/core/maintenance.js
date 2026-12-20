@@ -121,9 +121,11 @@ function invalidateAccess(filename) {
     const revoked = transaction(db, () => ({
       sessions: db.prepare('DELETE FROM auth_sessions').run().changes,
       invitations: db.prepare('DELETE FROM invitations WHERE accepted IS NULL').run().changes,
+      ...(Object.hasOwn(expected.counts, "org_invitations") ? { organizationInvitations: db.prepare("DELETE FROM org_invitations WHERE accepted_at IS NULL").run().changes } : {}),
     }))
     expected.counts.auth_sessions = 0
     expected.counts.invitations -= revoked.invitations
+    if (revoked.organizationInvitations) expected.counts.org_invitations -= revoked.organizationInvitations
     if (!isDeepStrictEqual(inspect(db), expected)) throw new Error('Contagens divergentes na restauração.')
     return { ...expected, revoked }
   } finally {
