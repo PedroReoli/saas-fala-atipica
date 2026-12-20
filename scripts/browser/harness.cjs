@@ -42,6 +42,7 @@ async function run(check) {
     const click = (name) => button(name).click()
     async function login(account) {
       await page.goto('http://127.0.0.1:8081')
+      await require('./images.cjs')(page, account + '-login')
       await page
         .locator('input')
         .first()
@@ -62,6 +63,7 @@ async function run(check) {
           if (process.argv[3]) await page.screenshot({ path: process.argv[3] })
         },
       })
+      await require('./images.cjs').assets(page, dir, 'http://127.0.0.1:8081')
       if (errors.length) throw Error('Erro de execução na página.')
     } catch (error) {
       console.error((await page.locator('body').innerText()).slice(0, 500))

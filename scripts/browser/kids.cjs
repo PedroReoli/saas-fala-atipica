@@ -18,6 +18,7 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
   await login('kid-1')
   await button('Igual ou Diferente').waitFor()
   await page.waitForFunction(() => [...document.images].every((i) => i.complete))
+  await require('./images.cjs')(page, 'kids', 12)
   await capture()
   await click('Igual ou Diferente')
   await click('Pausar')

@@ -25,6 +25,7 @@ require('./harness.cjs')(async ({ page, db, password, click, login, capture }) =
   const code = await page.locator('dialog code').innerText()
   await page.keyboard.press('Escape')
   await page.locator('dialog').waitFor({ state: 'hidden' })
+  await require('./images.cjs')(page, 'institution', 1)
   await capture()
   await login('tutor-1')
   await page.getByLabel('Criança').selectOption('child-1')

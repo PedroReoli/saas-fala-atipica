@@ -41,6 +41,7 @@ require('./harness.cjs')(async ({ db, password, login, page, click, button, capt
   assert.equal(db.prepare('SELECT monthly_cents FROM commercial_licenses').get().monthly_cents, 12550)
   await page.setViewportSize({ width: 1280, height: 800 })
   await inspect()
+  await require('./images.cjs')(page, 'admin', 1)
   await capture()
   const tutor = await require('./fixture.cjs').account('tutor-1', password)
   const other = await require('./fixture.cjs').account('tutor-2', password)

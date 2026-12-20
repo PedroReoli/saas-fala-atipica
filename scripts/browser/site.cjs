@@ -65,6 +65,7 @@ async function metrics(page) {
 
 async function inspect(page, route, width) {
   const label = width + ' ' + route
+  await require('./images.cjs')(page, 'site')
   await page.evaluate(async () => {
     for (const image of document.images) image.loading = 'eager'
     await Promise.all(Array.from(document.images, (image) => image.decode()))
@@ -212,6 +213,9 @@ async function run() {
         if (path === '/') console.log('Home', width, await metrics(page))
         const data = await inspect(page, path, width)
         pages.set(path, data)
+        if (path === '/' && width === 320) await require('./images.cjs').assets(page, root, base)
+        if (path === '/' && process.env.FALA_CAPTURE_DIR)
+          await page.screenshot({ path: join(process.env.FALA_CAPTURE_DIR, 'site-' + width + '.png') })
         if (captures && publicRoutes.includes(path)) {
           const name = path === '/' ? 'inicio' : path.split('/')[1]
           await page.screenshot({ path: join(captures, name + '-' + width + '.png'), fullPage: true })

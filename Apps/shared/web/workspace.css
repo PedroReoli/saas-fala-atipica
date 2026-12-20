@@ -141,3 +141,24 @@ html {
     flex-grow: 1;
   }
 }
+
+.brand {
+  white-space: nowrap;
+}
+@media (max-width: 440px) {
+  .brand {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    font-size: 1.18rem;
+    line-height: 1.25;
+  }
+  .brand img {
+    grid-row: span 2;
+  }
+  .brand span {
+    justify-self: start;
+    font-size: 0.82rem;
+    padding: 2px 7px;
+  }
+}

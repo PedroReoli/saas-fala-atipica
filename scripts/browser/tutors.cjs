@@ -46,6 +46,7 @@ require('./harness.cjs')(async ({ page, db, password, click, login, capture }) =
     .first()
     .waitFor()
   await page.getByText(/Que palavra do jogo/).waitFor()
+  await require('./images.cjs')(page, 'tutors', 1)
   await capture()
   await click('Ver progresso')
   await page.getByText('Brincadeiras da semana').waitFor()

@@ -69,6 +69,7 @@ require('./harness.cjs')(async ({ page, db, password, login, click, capture }) =
   assert.ok(!JSON.stringify(reports).includes(example))
   await click('Todos os pacientes')
   await page.getByText('Perfil de teste', { exact: false }).first().waitFor()
+  await require('./images.cjs')(page, 'pro', 1)
   await capture()
   for (const width of [320, 768, 1366]) {
     await page.setViewportSize({ width, height: 900 })
