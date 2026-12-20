@@ -1,3 +1,4 @@
+import { checkServerPackage } from './check-server-package.mjs'
 import { execFileSync } from 'node:child_process'
 import { resolve, join } from 'node:path'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -25,6 +26,7 @@ for (const app of ['api', 'Pro', 'Institution', 'site', 'Kids', 'Tutors']) {
   const path = await build({ app, env: 'dev', platform })
   const manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf8'))
   if (manifest.revision !== revision) throw Error('A revisão da saída não corresponde à candidata.')
+  if (platform === 'server') await checkServerPackage(join(path, 'payload'))
   if (platform === 'web') run('scripts/browser/' + app.toLowerCase() + '.cjs', join(path, 'payload'))
   packages.push({ ...manifest, path: path.slice(resolve('artifacts').length + 1) })
 }
