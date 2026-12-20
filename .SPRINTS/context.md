@@ -2,7 +2,13 @@
 
 [Quadro das 12 etapas](README.md) · [S01](01-baseline.md) · [Guia de operação](../.docs/operations.md)
 
-## Leitura de 20/12/2026
+## Checkpoint de 20/12/2026
+
+S01 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
+
+[API reproduzida](01-baseline.md) com dados sintéticos. Completar matriz dos clientes e site. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback com portas livres e instalação com dependências de desenvolvimento explícitas.
+
+## Leitura histórica de 20/12/2026
 
 O ponto de partida foi `main` em `02d2850`, de 26/08/2026. Essa revisão alterou três documentos. A revisão `5706f52` tocou um log e um lockfile. A última mudança encontrada no código principal dos apps foi `f88c8b0`, em 10/11/2025, durante a organização em `Apps/`.
 
@@ -39,7 +45,7 @@ A leitura inicial contou 215 arquivos de JS, TS e Python, incluindo variantes JS
 | [AgendaScreen.tsx](../Apps/Tutors/src/screens/AgendaScreen.tsx) | 806 | Datas, confirmação e calendário |
 | [ReportsPage.tsx](../Apps/Pro/src/pages/ReportsPage.tsx) | 798 | Contrato de consulta, estado e exemplos |
 
-## O que fazer na próxima sessão
+## Roteiro original anterior à S01
 
 1. Conferir `git status --short --branch` e `git log -3 --oneline`. No Windows havia uma alteração local de integração Trello em `package.json`. Não depender dela no clone da VPS.
 2. Ler [AGENTS.md](../AGENTS.md), [S01](01-baseline.md) e [operação local](../.docs/operations.md). Reproduzir o MVP sem dados pessoais e sem iniciar formulários externos.

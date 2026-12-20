@@ -1,9 +1,10 @@
 # Trabalho atual
 
-## Próxima entrega · S01
+## EM EXECUÇÃO · S01
 
 - [ ] Reproduzir a instalação em um clone limpo, registrar versões e conferir o estado do Git.
 - [ ] Executar os comandos declarados por pacote. Registrar falha, ausência ou sucesso com evidência.
+- [x] Reproduzir gravação parcial, duplicação e perda de histórico na API em cópia isolada.
 - [ ] Reproduzir a jornada Kids → Tutors → Pro com dados sintéticos, incluindo perda de rede.
 
 Seguir [S01 · diagnóstico](.SPRINTS/01-baseline.md). As demais entregas estão no [quadro de sprints](.SPRINTS/README.md).

@@ -2,13 +2,13 @@
 
 [Onde paramos](context.md) · [Trabalho atual](../TODO.md) · [Documentação](../.docs/README.md)
 
-**Próxima ação** — começar pela [S01.1](01-baseline.md) em um clone descartável. O inventário de código já existe. Faltam medições e testes de execução. A documentação foi antecipada para facilitar a retomada.
+**Em execução** — [S01](01-baseline.md) em clone descartável de `97417ca`. Conferir a matriz por pacote antes de alterar o MVP.
 
 A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão, qualidade, prazo ou percentual de código. Nenhuma das doze etapas de produto recebeu aceite integral. Uma etapa pode exigir mais de uma sprint de execução.
 
 | Etapa | Marco | Estado na retomada | Resultado esperado |
 | --- | --- | --- | --- |
-| [S01 · Diagnóstico reproduzível](01-baseline.md) | 0–5% | Leitura estática | Reproduzir o MVP e capturar falhas antes de alterar comportamento. |
+| [S01 · Diagnóstico reproduzível](01-baseline.md) | 0–5% | EM EXECUÇÃO | Reproduzir o MVP e capturar falhas antes de alterar comportamento. |
 | [S02 · Repositório e ReoliCode](02-foundation.md) | 5–10% | Catálogo preparado | Preparar um clone limpo com regras consistentes e configuração privada separada. |
 | [S03 · Documentação e backlog](03-documentation.md) | 10–15% | Guias escritos | Permitir que outra pessoa encontre a próxima tarefa, execute o projeto e reconheça uma limitação. |
 | [S04 · Menu do Maia e builds](04-operations.md) | 15–25% | Planejada | Executar uma operação pelo CMD ou pela linha de comando na VPS com o mesmo resultado. |
