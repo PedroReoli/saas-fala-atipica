@@ -1,5 +1,11 @@
 # FalaAtípica · Site
 
+## Jornada móvel
+
+Até 710 px, a página inicial abre uma demonstração interativa com três palavras e imagens do próprio Kids. A atividade roda no navegador, sem conta, pontuação, gravação de áudio ou envio de respostas. O visitante pode tentar de novo ou mudar de página. A barra inferior dá acesso ao início, apps, projeto e contato. A tela de aplicativos agrupa as informações por público e mantém links diretos para cada perfil. No computador, a abertura conserva as telas e o passo a passo.
+
+Veja [início](../../.SPRINTS/evidencias/prontidao/inicio-390.png) e [perfis](../../.SPRINTS/evidencias/prontidao/perfis-390.png). O [teste no navegador](../../scripts/browser/site.cjs) verifica os quatro tamanhos, as três palavras, repetição, troca de perfil, contato, teclado e acessibilidade automatizada. O [teste de imagens](../../scripts/browser/images.cjs) exige decodificação dos arquivos e marca legível sem cortar a palavra.
+
 [Início](src/app/page.tsx) · [Conteúdo dos módulos](src/products.ts) · [Metadados](src/publication.ts) · [Guia de operação](../../.docs/operations.md)
 
 A partir da raiz, use `npm run site` para desenvolvimento e `npm run ops -- build site dev web` para exportar em uma pasta isolada. O pacote não consome dados da API. O endereço do aplicativo de e-mail vem do contato de acesso utilizado pelo Kids. Conferir a titularidade e a disponibilidade antes de publicar. Nenhuma mensagem é enviada pelo site.

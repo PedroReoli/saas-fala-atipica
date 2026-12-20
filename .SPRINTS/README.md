@@ -2,7 +2,7 @@
 
 [Onde paramos](context.md) · [Trabalho atual](../TODO.md) · [Documentação](../.docs/README.md)
 
-**Em validação** — [S12](12-release.md). A [expansão](../.docs/expansao.md) inclui sete pacotes. O corte alto da auditoria foi atendido. Continuam pendentes o aceite humano e nativo, a decisão sobre alertas moderados, privacidade e operação real.
+**Em validação** — [S12](12-release.md). [Preparação de produção](../.docs/producao.md) com sete pacotes, site móvel, MFA, recuperação, auditoria e alertas. A revisão humana, aparelhos, credenciais e provisionamento do destino continuam pendentes.
 
 A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão, qualidade, prazo ou percentual de código. O diagnóstico da S01 foi concluído. As demais etapas ainda têm critérios em validação. Uma etapa pode exigir mais de uma sprint de execução.
 

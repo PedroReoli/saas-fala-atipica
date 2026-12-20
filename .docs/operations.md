@@ -1,5 +1,11 @@
 # Operação local para o Maia
 
+## Atalhos no T3
+
+No projeto FalaAtípica, **Preview** inicia o site Next.js com recarga em [127.0.0.1:18600](http://127.0.0.1:18600/). A demonstração de sílabas funciona sem a API. Revise o tamanho do painel ou escolha um aparelho no navegador para ver o modo celular. Pare a tarefa antes de gerar o build do site no mesmo clone. Os dois modos escrevem na pasta .next.
+
+**Push** executa o [script de publicação da branch](../scripts/push-dev.mjs) com --publish. Envia apenas o commit atual por SSH para codex/fala-atipica-product em PedroReoli/saas-fala-atipica. Exige a branch correta e árvore limpa. Não cria commits, tags, deploy ou publicação nas lojas. Requer a credencial Git já autorizada do ambiente. Para simular localmente use `node scripts/push-dev.mjs --check`. Nenhuma das duas tarefas é automática ao criar ou encerrar um ambiente.
+
 [Entrada](../README.md) · [API](api.md) · [Testes do menu](../.SPRINTS/04-operations.md)
 
 ## Menu do Maia
@@ -29,7 +35,7 @@ npm run ops -- versions
 npm run ops -- logs
 ```
 
-Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Institution, Admin, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro, Institution, Admin e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. A API atual é exclusiva de desenvolvimento e testes locais. Uma etiqueta de build não libera seu uso em produção. O site é estático.
+Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Institution, Admin, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro, Institution, Admin e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. O menu inicia a API de desenvolvimento. A [configuração persistente](producao.md) é separada. Uma etiqueta de build não libera seu uso em produção. O site é estático.
 
 Em [Kids](../Apps/Kids/eas.json) e [Tutors](../Apps/Tutors/eas.json) há perfis EAS para development, staging e production. Os dois primeiros selecionam APK, o último AAB. No iOS, development usa simulador. Provisionar EXPO_PUBLIC_API_BASE_URL no ambiente correspondente. O menu bloqueia destinos nativos até integrar os identificadores, SDKs, assinatura e infraestrutura de build. A pasta artifacts é local. Para voltar a uma saída anterior, confira a integridade em 08 antes de selecionar o pacote por revisão. Um manifesto local não comprova autoria.
 
@@ -164,7 +170,7 @@ O menu detecta [Institution](../Apps/Institution/README.md) em instalação, ini
 
 ## Reproduzir a candidata de desenvolvimento
 
-Use um clone limpo da revisão técnica 84f660c indicada no [contrato](api.md), Node 22.23.5 e npm 10.9.9. Reserve 18309, 8081, 8082 e 5173 em loopback. A exportação do site usa outra porta livre. Instale Chromium pelo Playwright em um ambiente com as bibliotecas de sistema disponíveis. Se já existir um executável compatível, defina CHROME com o caminho absoluto e pule a instalação do navegador.
+Use um clone limpo da revisão técnica 654f624 indicada no [contrato](api.md), Node 22.23.5 e npm 10.9.9. Reserve 18309, 8081, 8082 e 5173 em loopback. A exportação do site usa outra porta livre. Instale Chromium pelo Playwright em um ambiente com as bibliotecas de sistema disponíveis. Se já existir um executável compatível, defina CHROME com o caminho absoluto e pule a instalação do navegador.
 
 ```sh
 npm run ops -- install all
@@ -178,12 +184,12 @@ A [verificação local](../scripts/verify-candidate.mjs) exige Git limpo, usa NO
 
 O pacote do servidor contém fontes e lockfile. Para executá-lo como processo é preciso instalar dependências de execução e preparar uma base sintética compatível em .local/fala.sqlite. O [teste da distribuição](../scripts/check-server-package.mjs) abre a API em memória sem copiar a base do operador. Os builds web da candidata apontam para a porta de ensaio. Para usar outra porta, gere novos builds com a configuração correspondente. Abrir index.html diretamente não reproduz o servidor web do ensaio.
 
-A [CI](../.github/workflows/candidate.yml) também exige auditoria sem vulnerabilidades altas ou críticas. Para repetir essa verificação separada em Bash, use o trecho abaixo. Uma falha do registro npm também exige investigação.
+A [CI](../.github/workflows/candidate.yml) também exige auditoria sem vulnerabilidades moderadas, altas ou críticas. Para repetir essa verificação separada em Bash, use o trecho abaixo. Uma falha do registro npm também exige investigação.
 
 ```sh
 failed=0
 for package in Apps/{api,Pro,Institution,Admin,Kids,Tutors,site} scripts/browser; do
-  npm --prefix "$package" audit --include=dev --audit-level=high || failed=1
+  npm --prefix "$package" audit --include=dev --audit-level=moderate || failed=1
 done
 test "$failed" = 0
 ```

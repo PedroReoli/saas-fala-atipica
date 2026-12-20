@@ -38,6 +38,18 @@ Parar a expansão, bloquear a operação comprometida e comunicar o responsável
 
 ## Registro da execução
 
+### 20/12/2026 · 654f624 e operação 26da5bf · EM VALIDAÇÃO
+
+Na [execução local](evidencias/prontidao/execucao.txt), 198 testes passaram na revisão 654f624. Após SIGTERM na compilação do Tutors, retomamos manualmente na mesma revisão limpa, concluímos o Tutors, a jornada Socket.IO e a conferência dos [sete manifestos de desenvolvimento](evidencias/prontidao/candidate.json). Dois builds do site na mesma pasta produziram o mesmo SHA-256. A revisão operacional passou em 31 testes de repositório, incluindo o monitor de saúde.
+
+A [revisão de produção](../.docs/producao.md) inclui os sete [pacotes de homologação](evidencias/prontidao/staging.json), [checksum do arquivo local](evidencias/prontidao/pacote.sha256), [auditoria de dependências](evidencias/prontidao/auditoria.json) e [quatro exportações Hermes](evidencias/prontidao/hermes.json). A equipe dividiu MFA, dispositivos e operação entre subagentes. O trabalho foi limitado a dados sintéticos. Nenhuma unidade systemd foi ativada e nenhum segredo do ensaio integra o pacote.
+
+- Site · [início em 320 px](evidencias/prontidao/inicio-320.png), [390 px](evidencias/prontidao/inicio-390.png) e [perfis](evidencias/prontidao/perfis-390.png). A primeira revisão revelou o nome institucional quebrado e marcas ausentes nos cabeçalhos. Conferidos [Admin](evidencias/prontidao/admin-320.png), [Kids](evidencias/prontidao/kids-320.png), [Tutors](evidencias/prontidao/tutors-320.png), [Pro](evidencias/prontidao/pro-320.png) e [Institution](evidencias/prontidao/institution-320.png). A primeira checagem de favicon esbarrou no tratamento especial do navegador para favicon.ico. Uma consulta explícita com parâmetro permitiu validar a decodificação. A versão móvel passou pelas três palavras, repetição, seleção de perfis e contato. Atalhos Preview e Push conferidos pelo cadastro e menu local, sem automação de envio.
+- API · 12 migrações, contrato v1, TOTP e restauração. O exercício com o pacote extraído validou a sessão após reinício e a invalidação após logout. O ensaio de [compatibilidade](../.docs/compatibilidade.md) detectou que o Tutors antigo rejeita jogos novos. Impedir a distribuição fora da ordem recomendada.
+- Infraestrutura · Os 11 testes de hospedagem, auditoria e recuperação passaram. Caddy validou a configuração e systemd-analyze verificou os modelos de unidades. O segundo volume foi simulado com /dev/shm. A revisão do monitor inclui o cliente administrativo e o teste de saúde em loopback. O plantão foi simulado, sem mensagem externa.
+- Mobile · O ensaio inicial encontrou ausência de __DEV__ no teste do Tutors em Node. A correção passou na tipagem e nos testes dos dois aplicativos. Os ajustes de minimatch e css-what fogem das faixas anteriores e exigem revisão nas próximas atualizações. O ambiente não oferece Android SDK nem macOS com Xcode. Não houve execução em aparelhos.
+- Compilação · Ensaios intermediários foram interrompidos por SIGTERM. O PID foi conferido antes de separar temporários e liberar as travas. A série de homologação foi gerada novamente em revisão limpa. A equipe deve validar as decisões comerciais, jurídicas, clínicas e operacionais do [quadro de pendências](../TODO.md) antes de publicação.
+
 ### 20/12/2026 · 84f660c · expansão em validação
 
 A equipe dividiu API, experiências profissionais e jogos entre subagentes e integrou Administração, operação e privacidade. A [síntese da pesquisa](../.docs/expansao.md) reúne fontes e limites de uso. O [painel](../Apps/Admin/README.md) é separado e a exigência de licença está desativada por padrão.

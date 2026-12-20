@@ -1,5 +1,7 @@
 # Arquitetura e fronteiras
 
+A [operação persistente](producao.md) adiciona uma instância com proxy HTTPS, segundo fator administrativo, conta de serviço, estado fora da aplicação e [trilha em volume separado](auditoria.md). O [ensaio sintético](hosting.md) continua em memória.
+
 [Índice](README.md) · [API local](api.md) · [Evolução dos dados](data.md)
 
 ## Arquitetura da candidata local

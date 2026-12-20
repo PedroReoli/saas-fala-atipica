@@ -1,5 +1,7 @@
 # Expansão do FalaAtípica · 20/12/2026
 
+**Histórico da revisão 84f660c.** Consulte a [atualização de produção](producao.md) para as mudanças de MFA, proteção de fila, cópias agendadas e trilha de auditoria.
+
 [Operação](operations.md) · [Admin](../Apps/Admin/README.md) · [Homologação privada](hosting.md) · [Evidências](../.SPRINTS/evidencias/expansao)
 
 **Decisão de engenharia** — Aprovar testes com perfis sintéticos em uma máquina isolada. Manter o lançamento suspenso. A candidata inclui sete pacotes. A API local é deliberadamente restrita a desenvolvimento e teste. A [avaliação anterior](release.md) retrata seis pacotes em outra revisão.

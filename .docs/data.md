@@ -1,5 +1,7 @@
 # Dados, acesso e privacidade
 
+A [migração 012](../Apps/api/migrations/012-admin-totp.sql) registra um resumo da chave TOTP e o último intervalo usado. A [fila nativa](../Apps/Kids/README.md) protege novas gravações. Confira [backup](backup.md) e [auditoria](auditoria.md) para a custódia dos arquivos e as limitações do modelo.
+
 [Arquitetura](architecture.md) · [Contrato da API](api.md) · [S05](../.SPRINTS/05-api-data.md)
 
 ## Decisão local de engenharia · 20/12/2026

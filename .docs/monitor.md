@@ -1,5 +1,7 @@
 # Monitor local da API
 
+O [serviço de saúde](../deploy/production/fala-health.service) verifica a API local com FALA_LOCAL_PROXY_CHECK=1 e a identidade da máquina local. Esse teste não atravessa o proxy público. Consulte [alertas e limites](producao.md).
+
 O operador que iniciou o ensaio acompanha o terminal e recebe os alertas em stderr. Use uma porta livre, uma base sintética inicializada pelo [guia local](operations.md) e Node 22. O exemplo usa a porta 18301. Para consultar uma instância já iniciada, execute `node scripts/ops/monitor.mjs 18301`. O campo `stats` fica nulo sem logs.
 
 Para acompanhar também as requisições, inicie uma única instância assim no Linux, na raiz do projeto.

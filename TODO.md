@@ -1,18 +1,23 @@
 # Próxima entrega · homologação
 
-**S12 EM VALIDAÇÃO · lançamento BLOQUEADO.** A [candidata 84f660c](.docs/expansao.md) usa dados sintéticos. Ver [quadro](.SPRINTS/README.md), [checkpoint](.SPRINTS/context.md) e [evidências](.SPRINTS/12-release.md).
+**S12 EM VALIDAÇÃO · publicação BLOQUEADA.** A [candidata 654f624](.docs/producao.md) usa dados sintéticos. Ver [quadro](.SPRINTS/README.md), [checkpoint](.SPRINTS/context.md) e [evidências](.SPRINTS/12-release.md).
 
 ## Prioridade técnica
 
-- [ ] Mobile · acompanhar os sete alertas moderados por aplicativo na [auditoria](.SPRINTS/evidencias/expansao/auditoria.json), validar dependências compatíveis, leitores de tela e atualização assinada em Android e iOS.
-- [ ] Administração · homologar o login Google real, MFA e recuperação de identidade. Validar regras comerciais, cobrança e emissão antes de habilitar exigência de licença.
-- [ ] Privacidade · aprovar finalidade, representação, retenção, expurgo e atendimento de direitos, treinar resposta a incidentes e validar a trilha externa de auditoria.
-- [ ] Hospedagem · definir persistência e recuperação externa, custódia das chaves, monitoramento e limites por identidade. Medir concorrência e propagação de revogações entre réplicas antes de escalar.
-- [ ] Engenharia · padronizar o diretório do build web na CI e repetir a comparação de hashes. Testar clientes antigos antes de planejar a adoção da API v1.
-- [ ] Operação · ensaiar Windows com Maia, plantão externo, banco e recuperação com metas aprovadas. Nenhum acesso à infraestrutura real faz parte deste checkpoint.
+- [ ] Mobile · validar em Android e iOS assinados, leitores de tela, reabertura da fila cifrada e atualização sobre registros antigos. Reavaliar as substituições de dependências ao atualizar o Expo. Atualizar o Tutors antes dos jogos.
+- [ ] Administração · validar uma conta real Google e a recuperação sob custódia dupla. Aprovar regras comerciais e escolher provedor de cobrança, conciliação e emissão.
+- [ ] Privacidade · aprovar finalidade, representação, retenção, expurgo e atendimento de direitos. Definir proteção da fila web e das rodadas anteriores. Treinar resposta a incidentes e validar custódia da trilha externa.
+- [ ] Hospedagem · aprovar máquina, domínios, chaves, montagem externa e políticas de recuperação. Medir capacidade e contenção SQLite na carga prevista. Resolver eventos, limites e revogação distribuídos antes de usar múltiplas réplicas.
+- [ ] Engenharia · executar CI remota e validar os [contratos anteriores](.docs/compatibilidade.md) nos aparelhos das versões efetivamente distribuídas. Rever a reprodutibilidade ao trocar caminho ou ambiente de build.
+- [ ] Operação · validar Windows com Maia e entrega ao plantão real. Ativar os serviços em destino aprovado e ensaiar restauração fora do host com metas de tempo e perda acordadas.
 - [ ] Produto e privacidade · validar com os quatro públicos, revisar voz, imagens, caixa de atendimento, consentimento, controle do adulto, dados locais e limites dos indicadores institucionais.
 
 ## Entregas verificadas nesta rodada
+
+- [x] Site móvel com jogo de sílabas, seleção de perfil e navegação inferior. Marca revisada nas seis interfaces. Preview e Push cadastrados no projeto T3.
+- [x] Administração com MFA, recuperação e bloqueio após rotação. Serviço persistente com migração explícita e ensaio de reinício.
+- [x] Exportação de auditoria e cópias verificadas em dois volumes sintéticos. Testes do alerta com receptor simulado.
+- [x] Auditoria npm em oito diretórios e geração dos quatro pacotes JavaScript nativos sem assinatura.
 
 - [x] Expansão · Expo 57, cinco jogos adicionais, cinco modelos profissionais, resumo familiar e filtros institucionais.
 - [x] Operações · Admin, licenças, protocolos, backup cifrado, aumento de versão e homologação privada em HTTPS/WSS.

@@ -1,5 +1,7 @@
 # Documentação do FalaAtípica
 
+[Preparação de produção](producao.md) · [Compatibilidade](compatibilidade.md) · [Backup externo](backup.md) · [Exportação de auditoria](auditoria.md)
+
 [Expansão e privacidade](expansao.md) · [Painel administrativo](../Apps/Admin/README.md) · [Ensaio em VPS ou nuvem](hosting.md)
 
 | Preciso de… | Onde começar |

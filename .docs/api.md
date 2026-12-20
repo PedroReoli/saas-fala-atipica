@@ -1,10 +1,10 @@
 # Contrato local da API v1
 
-A revisão 84f660c registra **54 operações em 42 caminhos** e 11 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
+A revisão 654f624 registra **54 operações em 42 caminhos** e 12 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
 
 [Instalação](operations.md) · [Migração das 42 operações](migration.md) · [Dados](data.md) · [Eventos](events.md)
 
-Com o servidor em desenvolvimento, abra [Swagger UI](http://127.0.0.1:3001/api/docs/) ou [OpenAPI 3.1](http://127.0.0.1:3001/api/docs.json). Ajuste a porta se necessário. Health responde em `GET /api/health`. Acesso à documentação e diagnóstico apenas em ambiente local. O processo recusa inicialização fora de development ou test.
+Com o servidor em desenvolvimento, abra [Swagger UI](http://127.0.0.1:3001/api/docs/) ou [OpenAPI 3.1](http://127.0.0.1:3001/api/docs.json). Ajuste a porta se necessário. Health responde em `GET /api/health`. Acesso à documentação e diagnóstico apenas em ambiente local. No [modo persistente](producao.md) o Swagger é desativado, a origem do painel é exclusiva e o acesso administrativo exige MFA.
 
 ## Uma rodada de ponta a ponta por HTTP
 

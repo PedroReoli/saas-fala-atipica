@@ -1,5 +1,7 @@
 # FalaAtípica
 
+[Site para celular](.SPRINTS/evidencias/prontidao/inicio-390.png) · [Preview e Push no T3](.docs/operations.md#atalhos-no-t3) · [Preparação de produção](.docs/producao.md) · [Pendências](TODO.md)
+
 O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. Escolas e clínicas podem organizar equipes e turmas no módulo institucional.
 
 **Em desenvolvimento · dados sintéticos**
@@ -8,7 +10,7 @@ Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e ví
 
 [Retomar o trabalho](.SPRINTS/context.md) · [Plano das 12 etapas](.SPRINTS/README.md) · [Documentação](.docs/README.md) · [Guia para o Maia](.docs/operations.md)
 
-A [candidata de desenvolvimento](.docs/expansao.md) reúne sete pacotes, incluindo o [painel administrativo](Apps/Admin/README.md). A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
+A [candidata de desenvolvimento](.docs/producao.md) reúne sete pacotes, incluindo o [painel administrativo](Apps/Admin/README.md). A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
 
 ## O que existe hoje
 
