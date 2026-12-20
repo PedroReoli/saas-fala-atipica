@@ -78,8 +78,8 @@ Acesse no navegador: **http://localhost:3001/api/docs**
 4. Cole este JSON:
 ```json
 {
-  "email": "carlos@tutors.com",
-  "senha": "123456",
+  "email": "contato@example.invalid",
+  "senha": "EXEMPLO",
   "appType": "tutors"
 }
 ```

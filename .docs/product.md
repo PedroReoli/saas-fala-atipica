@@ -1,0 +1,54 @@
+# Produto e jornadas
+
+[Abrir índice](README.md) · [Padrões de interface](design.md) · [Modelo de acesso](data.md)
+
+## Direção da próxima versão
+
+Uma criança pratica uma atividade. O responsável consegue entender o que aconteceu e escolher a próxima ação. O profissional acompanha o histórico e compartilha apenas o que autorizou. A instituição organiza grupos e consulta indicadores coletivos.
+
+A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova navegação, texto e composição. Um resultado em um jogo descreve aquela atividade. Qualquer interpretação clínica exige revisão profissional.
+
+## Quatro experiências
+
+| Pessoa e tarefa | Evidência atual | Resultado desejado |
+| --- | --- | --- |
+| Criança quer brincar | [Quatro entradas](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
+| Responsável consulta o dia | [Progresso](../Apps/Tutors/src/screens/ProgressScreen.tsx) e [agenda](../Apps/Tutors/src/screens/AgendaScreen.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
+| Profissional registra atendimento | [Rotas do Pro](../Apps/Pro/src/Routes/index.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
+| Coordenação acompanha uma turma | [Especificação anterior](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
+
+## Fluxos de referência para aceite
+
+### 1. Vínculo
+
+O desenho anterior prevê um responsável e um profissional principal por criança. Antes de impor a regra no banco, validar como uma família inicia sem profissional, como outro responsável entra e como o profissional é substituído. Um cadastro pendente não concede acesso a prontuários.
+
+Convites de parceria devem ter emissor, finalidade, validade e uso único. O plano anterior cita 24 horas. Confirmar o prazo na S05. O aceite deve mostrar quais vínculos serão concedidos. Transferir um paciente requer uma decisão separada e auditável.
+
+### 2. Atividade
+
+Kids oferece **Igual ou Diferente**, **Cena Certa**, **Adivinha** e **Palavras**. Os candidatos seguintes são Memória Auditiva e Monte a Frase. Repetir o áudio e pedir ajuda devem ser ações naturais. Evitar pressão de tempo, punições e competição entre crianças.
+
+Cada tentativa concluída tem identidade própria, categoria, nível, acertos, erros, duração e horário. O histórico identifica dados sincronizados e pendentes. Reconexão não duplica conquistas. Antes da primeira atividade, mostrar um convite para começar. Uma falha de rede exige estado próprio.
+
+### 3. Atendimento e família
+
+Pro agenda o encontro no fuso do serviço. A família vê horário, confirmação e alterações. Caminho proposto da sessão: planejada → em andamento → concluída, com cancelamento registrado quando aplicável. Um conflito de agenda preserva os dados digitados.
+
+Notas privadas ficam no contexto clínico. O profissional revisa o resumo e seleciona o que compartilhar. Correções mantêm a versão anterior, a autoria e o motivo durante a retenção aplicável. Tutores podem enviar uma observação vinculada à criança. Definir quem recebe e como dar retorno antes de habilitar mensagens.
+
+### 4. Instituição
+
+Escolas, clínicas e ONGs podem precisar de vários grupos por período. A coordenação administra seus grupos e a equipe autorizada. O relatório mostra período, população considerada, atividade e limitações. Suprimir recortes que identifiquem participantes, inclusive por diferença entre filtros. Uma eventual função clínica do coordenador exige vínculo clínico próprio.
+
+## Decisões ainda abertas
+
+| Decisão | Validar com | Antes de |
+| --- | --- | --- |
+| Entrada sem profissional e autorização de responsáveis | Produto, famílias e equipe de privacidade | Restrições finais do cadastro |
+| Regras de especialidade, prescrição e campos clínicos | Profissionais habilitados e responsáveis pela revisão | Liberar funções clínicas |
+| Áudios, faixa etária e acessibilidade dos jogos | Famílias, equipe especializada e testes supervisionados | Distribuição do Kids |
+| Critério mínimo de agregação e exportações | Privacidade e instituição piloto | Mostrar dados coletivos |
+| Licenças, boletos e contratação | Produto e operação | Cobrança ou oferta pública |
+
+Biblioteca multimídia, relatórios preditivos, rankings, busca semântica e pagamentos ficam em descoberta. Só entram em uma entrega com objetivo, riscos e aceite definidos.

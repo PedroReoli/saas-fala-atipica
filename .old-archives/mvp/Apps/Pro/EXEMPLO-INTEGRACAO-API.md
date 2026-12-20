@@ -296,7 +296,7 @@ npm run dev
 ```
 
 ### **3. Fazer Login**
-- Email: `fono@teste.com`
+- Email: `contato@example.invalid`
 - Tipo: Fonoaudiólogo
 
 ### **4. Ver Dashboard**

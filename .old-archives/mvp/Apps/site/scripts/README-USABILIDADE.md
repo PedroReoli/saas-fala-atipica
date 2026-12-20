@@ -60,7 +60,7 @@ O script utiliza os seguintes nomes aleatoriamente:
 
 Cada nome gera um email único seguindo o padrão:
 ```
-nomealeatorio123@gmail.com
+contato@example.invalid
 ```
 
 Domínios utilizados:

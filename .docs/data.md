@@ -1,0 +1,44 @@
+# Dados, acesso e privacidade
+
+[Arquitetura](architecture.md) · [Contrato da API](api.md) · [S05](../.SPRINTS/05-api-data.md)
+
+## Estado e destino
+
+Hoje, [jsonService](../Apps/api/services/jsonService.js) usa `Apps/Mockup`. Existem também cópias em `Apps/Kids/mockup-data` e `Apps/Tutors/mockup-data`. Não há migração SQL versionada na base examinada. O [estudo de Supabase](../.old-archives/mvp/docs/%5BMIGRACAO-SUPABASE%5D.md) é uma proposta. PostgreSQL com Supabase é o candidato inicial. Confirmar provedor, custos, residência dos dados, backups e papéis antes de adotar.
+
+## Esboço lógico para revisão
+
+| Domínio | Entidades propostas | Garantia a testar |
+| --- | --- | --- |
+| Acesso | Identidades, perfis, crianças, vínculos de responsáveis e profissionais | Vínculo com finalidade, início, revogação e autor. Identidade vem do servidor |
+| Atividades | Jogos, versões, tentativas e conquistas | Chave única por criança e tentativa. Duração em segundos e horário em UTC. Reenvio sem duplicar |
+| Atendimento | Agenda, sessões, notas e versões de relatórios | Transações, controle de edição concorrente, conteúdo privado separado do resumo compartilhado |
+| Compartilhamento | Autorizações, destinatários e convites | Escopo por recurso, validade, revogação e uso único |
+| Instituições | Instituições, equipe, grupos e matrículas | Integridade entre grupo e instituição. Agregados só para a população autorizada |
+| Operação | Auditoria de acesso e entrega de eventos | Identificador de correlação, ator, ação, resultado e data, sem conteúdo clínico |
+
+### Matriz desejada de acesso
+
+| Recurso | Kids | Tutor vinculado | Pro vinculado | Gestor institucional |
+| --- | --- | --- | --- | --- |
+| Atividade | Jogar no próprio perfil | Consultar resumo | Consultar o permitido | Somente agregado aprovado |
+| Agenda | Lembrete permitido | Consultar e confirmar | Criar e administrar no próprio escopo | Sem agenda clínica privada |
+| Anotação clínica | Negado | Negado | Segundo atribuição clínica | Negado |
+| Relatório liberado | Negado | Ler se destinatário ativo | Criar e compartilhar no próprio escopo | Sem relatório individual |
+| Grupo | Negado | Negado por padrão | Apenas atribuições explícitas | Administrar os da própria instituição |
+
+Cada operação verifica identidade, ação, vínculo ativo, recurso e campos no servidor. Funções em mais de uma instituição exigem contexto validado. Testar leitura e escrita por ID, listagem, anexos, exportação, cache e eventos. Se adotado Supabase com acesso direto, testar também políticas de linha e armazenamento com os papéis reais previstos. Chaves administrativas ficam fora dos clientes.
+
+## Roteiro proposto de migração
+
+1. Inventariar dicionário, finalidade e origem de cada campo. Separar dados sintéticos, exemplos, respostas sem origem confirmada e dados identificáveis. Não importar automaticamente o acervo do MVP.
+2. Construir migrações versionadas para banco vazio. Aplicar em base descartável com duas famílias e duas instituições sintéticas. Criar chaves estrangeiras, restrições de domínio e unicidade. Testar vínculos revogados e tentativas concorrentes.
+3. Mapear identificadores e datas. Simular a conversão em lote, conferir contagens por vínculo, detectar órfãos e registrar rejeições sem conteúdo privado. Repetir a carga e verificar idempotência.
+4. Migrar um fluxo por vez. Comparar leituras e resumos com valores sintéticos conhecidos. Só habilitar o consumidor após verificar a autorização e desativar respostas fictícias.
+5. Antes de qualquer operação real, aprovar janela, responsáveis, cópia protegida e destino de restauração. Ensaiar restauração em outro ambiente, medir tempo e verificar integridade. Se falhar, suspender a mudança. Reverter código não restaura dados.
+
+## Revisão obrigatória antes do piloto
+
+Registrar finalidades, dados mínimos por tela, base de tratamento a validar, participação do responsável, acesso, correção, retenção, descarte e canal de atendimento. Definir o que fazer ao encerrar um vínculo e como reconciliar histórico clínico com obrigações de retenção. Validar com responsáveis qualificados antes de aceitar dados reais.
+
+Mascarar logs e métricas, manter acesso restrito a backups e definir responsáveis por incidentes. Auditar ações sensíveis separadamente dos logs técnicos. Não registrar texto de prontuário, respostas livres de pesquisa, senhas ou credenciais em evidências e chamados. Este documento descreve controles a construir e testar.

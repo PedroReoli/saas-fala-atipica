@@ -1,0 +1,49 @@
+# Retomada · do MVP ao produto
+
+[Quadro das 12 etapas](README.md) · [S01](01-baseline.md) · [Guia de operação](../.docs/operations.md)
+
+## Leitura de 20/12/2026
+
+O ponto de partida foi `main` em `02d2850`, de 26/08/2026. Essa revisão alterou três documentos. A revisão `5706f52` tocou um log e um lockfile. A última mudança encontrada no código principal dos apps foi `f88c8b0`, em 10/11/2025, durante a organização em `Apps/`.
+
+**Nesta rodada** foram preparados o planejamento, os guias consolidados, o acervo histórico e o catálogo local de agentes. Não houve implementação dos produtos, criação de banco, execução de builds, publicação de aplicativos ou alteração da VPS. O trabalho seguinte começa com a reprodução do estado atual. As mudanças locais preexistentes não são evidência de código publicado.
+
+**Direção solicitada** — preservar a ideia e a paleta. Refazer as experiências em torno de tarefas simples, com operação acessível ao Maia pelo CMD. Priorizar a jornada criança → família → profissional e acrescentar Institution com acesso agregado.
+
+## O que sabemos e o que falta medir
+
+A revisão estática anterior estimou **40% de aderência ao ReoliCode v0.1** e **20% de prontidão para produção**. São impressões históricas sem pontuação auditável. As porcentagens divulgadas no MVP divergiam entre o README, o TODO e o site. Não usar essas estimativas como base de aceite ou publicidade.
+
+| Área | Achado verificável na revisão inicial | Próxima prova |
+| --- | --- | --- |
+| Kids | [Quatro jogos](../Apps/Kids/src/screens/DashboardScreen.tsx), [gravação local incompleta](../Apps/Kids/src/services/progressService.ts) e ausência de áudio versionado nos formatos verificados | Completar partida, reiniciar offline e sincronizar uma vez |
+| Tutors | [Consulta e dados de exemplo](../Apps/Tutors/src/screens/ProgressScreen.tsx) no mesmo fluxo | Trocar criança, interromper rede e verificar isolamento |
+| Pro | [Salvar nota](../Apps/Pro/src/pages/SessionNotesPage.tsx) exibe alerta e navega. [Relatórios](../Apps/Pro/src/pages/ReportsPage.tsx) têm fallback de exemplo | Reabrir nota e validar lista sem exemplos |
+| API | [Identidade simulada](../Apps/api/routes/auth.js), [arquivos JSON](../Apps/api/services/jsonService.js) e [eventos gerais](../Apps/api/routes/kids.js) | Testar acesso por vínculo, concorrência, reconexão e contrato |
+| Institution | Existe [visão funcional](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md). Não há pacote funcional | Aprovar escopo e testar duas instituições |
+| Site | [Módulos na home](../Apps/site/src/components/organisms/EcosystemSection.tsx) e [aplicações](../Apps/site/src/app/aplicacoes/page.tsx) duplicam percentuais | Revisar as alegações e testar tarefas reais |
+| Operação | [Scripts de raiz](../package.json) e lockfiles por pacote. Sem menu unificado nem suíte de regressão estabelecida | Instalar em clone limpo e guardar resultados por pacote |
+
+## Inventário de modularização
+
+A leitura inicial contou 215 arquivos de JS, TS e Python, incluindo variantes JSX, TSX e MJS, excluindo declarações env.d.ts. Foram 41.829 linhas nesse recorte. A tabela é fixa na revisão inicial, antes da inclusão das skills. O tamanho aciona revisão. A extração deve proteger contratos e respeitar responsabilidades reais.
+
+| Arquivo | Linhas | Primeira fronteira a investigar |
+| --- | ---: | --- |
+| [mocapService.ts](../Apps/Tutors/src/services/mocapService.ts) | 1.379 | Dados demonstrativos e integrações |
+| [PalavrasGameScreen.tsx](../Apps/Kids/src/screens/PalavrasGameScreen.tsx) | 1.070 | Regra da rodada, efeitos, sincronização e apresentação |
+| [pro.js](../Apps/api/routes/pro.js) | 1.068 | Pacientes, agenda, relatórios e parcerias |
+| [PatientDetailsPage.tsx](../Apps/Pro/src/pages/PatientDetailsPage.tsx) | 941 | Visão geral e histórico por responsabilidade |
+| [ProgressScreen.tsx](../Apps/Tutors/src/screens/ProgressScreen.tsx) | 874 | Troca de criança, carregamento e indicadores |
+| [analise-usabilidade.py](../auto/Usabilidade/analise-usabilidade.py) | 831 | Leitura de dados, cálculo e relatório |
+| [AgendaScreen.tsx](../Apps/Tutors/src/screens/AgendaScreen.tsx) | 806 | Datas, confirmação e calendário |
+| [ReportsPage.tsx](../Apps/Pro/src/pages/ReportsPage.tsx) | 798 | Contrato de consulta, estado e exemplos |
+
+## O que fazer na próxima sessão
+
+1. Conferir `git status --short --branch` e `git log -3 --oneline`. No Windows havia uma alteração local de integração Trello em `package.json`. Não depender dela no clone da VPS.
+2. Ler [AGENTS.md](../AGENTS.md), [S01](01-baseline.md) e [operação local](../.docs/operations.md). Reproduzir o MVP sem dados pessoais e sem iniciar formulários externos.
+3. Registrar a matriz dos cinco pacotes e o primeiro defeito reproduzido na ficha S01. Se encontrar dados privados, interromper a divulgação do material afetado e registrar apenas localização e impacto.
+4. Nas etapas S02 e S03 revisar o que já foi adiantado, incluindo os artefatos antigos rastreados em `site/` e `Apps/Apps/logs/`, as regras divergentes e os guias de operação.
+
+**Condição para avançar** — cada verificação inicial tem resultado ou impedimento identificado. A falha do MVP pode ser uma boa evidência de diagnóstico e continua sendo uma pendência de implementação.

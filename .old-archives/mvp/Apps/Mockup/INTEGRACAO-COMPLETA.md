@@ -80,22 +80,22 @@ KIDS (Crianças)
 ### **TUTORS (Pais/Responsáveis)**
 
 #### Tutor 1: Carlos Silva
-- **Email:** `carlos@tutors.com`
-- **Senha:** `123456`
+- **Email:** `contato@example.invalid`
+- **Senha:** [omitida]
 - **Filho:** João Silva (8 anos)
 - **Profissional:** Dra. Maria Silva
 - **Status:** Ativo
 
 #### Tutor 2: Ana Santos
-- **Email:** `ana@tutors.com`
-- **Senha:** `123456`
+- **Email:** `contato@example.invalid`
+- **Senha:** [omitida]
 - **Filha:** Maria Santos (6 anos)
 - **Profissional:** Dra. Maria Silva
 - **Status:** Ativo
 
 #### Tutor 3: Lucia Costa
-- **Email:** `lucia@tutors.com`
-- **Senha:** `123456`
+- **Email:** `contato@example.invalid`
+- **Senha:** [omitida]
 - **Filho:** Pedro Costa (10 anos)
 - **Profissional:** Dr. João Santos
 - **Status:** Ativo
@@ -103,22 +103,22 @@ KIDS (Crianças)
 ### **KIDS (Crianças)**
 
 #### Criança 1: João Silva
-- **Email:** `joao@kids.com`
-- **Senha:** `123456`
+- **Email:** `contato@example.invalid`
+- **Senha:** [omitida]
 - **Idade:** 8 anos
 - **Responsável:** Carlos Silva (Pai)
 - **Diagnóstico:** Atraso no desenvolvimento da linguagem
 
 #### Criança 2: Maria Santos
-- **Email:** `maria@kids.com`
-- **Senha:** `123456`
+- **Email:** `contato@example.invalid`
+- **Senha:** [omitida]
 - **Idade:** 6 anos
 - **Responsável:** Ana Santos (Mãe)
 - **Diagnóstico:** Transtorno fonológico
 
 #### Criança 3: Pedro Costa
-- **Email:** `pedro@kids.com`
-- **Senha:** `123456`
+- **Email:** `contato@example.invalid`
+- **Senha:** [omitida]
 - **Idade:** 10 anos
 - **Responsável:** Lucia Costa (Mãe)
 - **Diagnóstico:** Disfasia do desenvolvimento
@@ -126,13 +126,13 @@ KIDS (Crianças)
 ### **PRO (Profissionais)**
 
 #### Profissional 1: Dra. Maria Silva
-- **Email:** `fono@teste.com`
+- **Email:** `contato@example.invalid`
 - **Tipo:** Fonoaudiólogo
 - **Licença:** CRFa 12345
 - **Pacientes:** João Silva, Maria Santos
 
 #### Profissional 2: Dr. João Santos
-- **Email:** `psico@teste.com`
+- **Email:** `contato@example.invalid`
 - **Tipo:** Psicólogo
 - **Licença:** CRP 67890
 - **Pacientes:** Pedro Costa
