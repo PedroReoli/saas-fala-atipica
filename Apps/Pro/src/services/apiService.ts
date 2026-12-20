@@ -1,5 +1,5 @@
 // Serviço de API para Pro
-const API_URL = 'http://localhost:3001/api';
+import { API_BASE_URL as API_URL } from '../config/api';
 
 export interface SessionData {
   patientId: string;

@@ -4,7 +4,7 @@
  * Implementa fallback automático quando API não está disponível
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+import { API_BASE_URL } from '../config/api';
 
 interface APIResponse<T> {
   success: boolean;
