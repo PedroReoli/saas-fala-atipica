@@ -105,7 +105,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
     <>
       <header>
         <div className="brand">
-          <ShieldCheck /> FalaAtípica
+          <img width="40" height="40" src="/assets/logo/falaatipica-logo.png" alt="" /> FalaAtípica
         </div>
         <span>{session.user.name}</span>
         <button className="light" onClick={exit}>

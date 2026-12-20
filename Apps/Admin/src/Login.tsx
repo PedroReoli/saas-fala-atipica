@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { ShieldCheck } from 'lucide-react'
 import { client, sessionSchema, type Session } from './model'
 import { API_BASE_URL } from './config/api'
 
@@ -23,6 +22,7 @@ export function Login({ enter, notice }: { enter: (s: Session) => void; notice: 
   const [busy, setBusy] = useState(false)
   const [enabled, enable] = useState(false)
   const locked = useRef(false)
+  const code = useRef<HTMLInputElement>(null)
   const area = useRef<HTMLDivElement>(null)
   async function login(path: string, body: object) {
     if (locked.current) return
@@ -30,7 +30,9 @@ export function Login({ enter, notice }: { enter: (s: Session) => void; notice: 
     setBusy(true)
     setError('')
     try {
-      enter(await request(path, sessionSchema, body))
+      const otp = code.current?.value.trim()
+      if (code.current) code.current.value = ''
+      enter(await request(path, sessionSchema, otp ? { ...body, otp } : body))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -78,7 +80,7 @@ export function Login({ enter, notice }: { enter: (s: Session) => void; notice: 
     <main className="login">
       <div className="card">
         <div className="brand">
-          <ShieldCheck size={32} /> FalaAtípica
+          <img width="44" height="44" src="/assets/logo/falaatipica-logo.png" alt="" /> FalaAtípica
         </div>
         <h1>Administração</h1>
         <p>Use uma conta de administrador autorizada.</p>
@@ -96,6 +98,19 @@ export function Login({ enter, notice }: { enter: (s: Session) => void; notice: 
           <label>
             Senha
             <input name="password" type="password" required autoComplete="current-password" />
+          </label>
+          <label>
+            Código do autenticador, se configurado
+            <input
+              ref={code}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              placeholder="6 dígitos"
+              disabled={busy}
+            />
           </label>
           <button disabled={busy}>{busy ? 'Verificando…' : 'Entrar'}</button>
           {error && <p role="alert">{error}</p>}

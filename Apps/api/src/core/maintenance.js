@@ -125,6 +125,9 @@ function invalidateAccess(filename) {
         ).run()
         if (changed.changes !== 1) throw Error('Falta o controle de recuperação de acesso.')
       }
+      if (db.prepare("PRAGMA table_info(admin_accounts)").all().some(col => col.name === 'totp_step')) {
+        db.exec('UPDATE admin_accounts SET totp_step=max(totp_step,unixepoch()/30) WHERE totp_digest IS NOT NULL')
+      }
       const result = {
         sessions: db.prepare('DELETE FROM auth_sessions').run().changes,
         invitations: db.prepare('DELETE FROM invitations WHERE accepted IS NULL').run().changes,

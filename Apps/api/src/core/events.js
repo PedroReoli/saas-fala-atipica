@@ -1,13 +1,19 @@
 const { Server } = require('socket.io')
 const { authenticate } = require('./identity')
 const { linked } = require('./http')
-function connect(server, db, allowed) {
+function connect(server, db, allowed, behindProxy = false) {
   const io = new Server(server, {
     cors: { origin: allowed },
     maxHttpBufferSize: 8192,
     serveClient: false,
     allowRequest: (req, callback) =>
-      callback(null, !req.headers.origin || allowed.includes(req.headers.origin)),
+      callback(
+        null,
+        (!behindProxy ||
+          (req.headers['x-forwarded-proto'] === 'https' &&
+            require('node:net').isIP(req.headers['x-forwarded-for'] || '') > 0)) &&
+          (!req.headers.origin || allowed.includes(req.headers.origin)),
+      ),
   })
   const permitted = (user) => user && ['kid', 'tutor', 'pro'].includes(user.role)
   const audit = (user, action, childId = null) =>

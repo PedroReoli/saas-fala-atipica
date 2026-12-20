@@ -22,6 +22,7 @@ export async function rehearsal(apiRoot, port = 18401) {
   delete process.env.FALA_ADMIN_PASSWORD
   delete process.env.FALA_GOOGLE_CLIENT_ID
   delete process.env.FALA_ADMIN_JWT_SECRET
+  delete process.env.FALA_ADMIN_TOTP_SECRET
   delete process.env.FALA_SYNTHETIC_REPORTS
   delete process.env.FALA_REQUIRE_LICENSE
   process.env.FALA_CORS_ORIGINS = origins.join(',')

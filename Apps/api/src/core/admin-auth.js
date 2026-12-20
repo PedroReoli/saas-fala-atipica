@@ -1,4 +1,5 @@
 const { randomBytes, randomUUID, createHash } = require('node:crypto')
+const { TOTP } = require('otpauth')
 const jwt = require('jsonwebtoken')
 const { OAuth2Client } = require('google-auth-library')
 const { z } = require('zod')
@@ -19,7 +20,46 @@ const config = z.strictObject({
     .optional(),
 })
 
+function factor() {
+  const secret = process.env.FALA_ADMIN_TOTP_SECRET
+  if (secret === undefined) return { fingerprint: null }
+  if (!/^[A-Z2-7]{32}$/.test(secret ?? '')) throw Error('FALA_ADMIN_TOTP_SECRET inválida.')
+  return { fingerprint: digest(secret), totp: new TOTP({ secret, period: 30, digits: 6, algorithm: 'SHA1' }) }
+}
+
+async function recoverAdmin(db, input, otp) {
+  const { fingerprint, totp } = factor()
+  const parsed = config.safeParse(input)
+  if (!parsed.success || !totp || !/^\d{6}$/.test(otp ?? ''))
+    throw Error('Configuração de recuperação inválida.')
+  const { email, password, googleSub } = parsed.data
+  const prior = db.prepare('SELECT password_hash FROM admin_accounts WHERE email=?').get(email)
+  if (await matchesPassword(password, prior?.password_hash)) throw Error('Use uma senha nova.')
+  const hash = await hashPassword(password)
+  return transaction(db, () => {
+    const now = Date.now()
+    const account = db
+      .prepare('SELECT id,totp_digest FROM admin_accounts WHERE email=? AND password_hash=?')
+      .get(email, prior?.password_hash ?? '')
+    if (
+      !account ||
+      account.totp_digest === fingerprint ||
+      totp.validate({ token: otp, timestamp: now, window: 0 }) !== 0
+    )
+      throw Error('Confira a conta, o novo autenticador e o código.')
+    db.prepare(
+      'UPDATE admin_accounts SET password_hash=?,google_sub=?,totp_digest=?,totp_step=? WHERE id=?',
+    ).run(hash, googleSub ?? null, fingerprint, Math.floor(now / 30000), account.id)
+    db.prepare('DELETE FROM admin_sessions WHERE admin_id=?').run(account.id)
+    db.prepare('UPDATE google_recovery SET invalid_through=max(invalid_through,?) WHERE id=1').run(
+      Math.floor(now / 1000),
+    )
+    db.prepare("INSERT INTO audit(admin_id,action) VALUES (?, 'admin.recovered')").run(account.id)
+  })
+}
+
 async function bootstrapAdmin(db, input) {
+  const { fingerprint } = factor()
   const parsed = config.safeParse(input)
   if (!parsed.success) throw Error('Configuração de administrador inválida.')
   const { name, email, password, googleSub } = parsed.data
@@ -30,13 +70,9 @@ async function bootstrapAdmin(db, input) {
       throw Error('Administrador já inicializado.')
     if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email))
       throw Error('Use um e-mail administrativo separado.')
-    db.prepare('INSERT INTO admin_accounts(id,name,email,password_hash,google_sub) VALUES (?,?,?,?,?)').run(
-      id,
-      name,
-      email.toLowerCase(),
-      hash,
-      googleSub ?? null,
-    )
+    db.prepare(
+      'INSERT INTO admin_accounts(id,name,email,password_hash,google_sub,totp_digest) VALUES (?,?,?,?,?,?)',
+    ).run(id, name, email.toLowerCase(), hash, googleSub ?? null, fingerprint)
     db.prepare("INSERT INTO audit(admin_id,action) VALUES (?, 'admin.bootstrap')").run(id)
     return id
   })
@@ -47,6 +83,7 @@ function createAdminAuth() {
   if (configured !== undefined && !/^[\w-]{43}$/.test(configured))
     throw Error('FALA_ADMIN_JWT_SECRET inválida.')
   const secret = configured === undefined ? randomBytes(32) : Buffer.from(configured, 'base64url')
+  const { fingerprint, totp } = factor()
   const clientId = process.env.FALA_GOOGLE_CLIENT_ID?.trim()
   const google = clientId ? new OAuth2Client() : null
 
@@ -62,12 +99,24 @@ function createAdminAuth() {
     return db
       .prepare(
         `SELECT a.id,a.name,a.email,'admin' role FROM admin_accounts a
-      JOIN admin_sessions s ON s.admin_id=a.id WHERE s.jti=? AND a.id=? AND s.expires_at=? AND s.expires_at>?`,
+      JOIN admin_sessions s ON s.admin_id=a.id WHERE s.jti=? AND a.id=? AND s.expires_at=? AND s.expires_at>? AND a.totp_digest IS ?`,
       )
-      .get(claims.jti, claims.sub, claims.exp, Math.floor(Date.now() / 1000))
+      .get(claims.jti, claims.sub, claims.exp, Math.floor(Date.now() / 1000), fingerprint)
   }
 
-  function issue(db, account) {
+  function issue(db, account, otp, fail) {
+    if (account.totp_digest !== fingerprint) denied(fail)
+    if (totp) {
+      const timestamp = Date.now()
+      const step = Math.floor(timestamp / 30000)
+      if (!otp || totp.validate({ token: otp, timestamp, window: 0 }) !== 0) denied(fail)
+      if (
+        !db
+          .prepare('UPDATE admin_accounts SET totp_step=? WHERE id=? AND totp_step<?')
+          .run(step, account.id, step).changes
+      )
+        denied(fail)
+    }
     const user = { id: account.id, name: account.name, email: account.email, role: 'admin' }
     const now = Math.floor(Date.now() / 1000)
     const exp = now + 900
@@ -96,7 +145,7 @@ function createAdminAuth() {
         .get(account.id, account.password_hash)
       if (!current) denied(fail)
       db.prepare('DELETE FROM login_attempts WHERE account_hash=?').run(key)
-      return issue(db, current)
+      return issue(db, current, body.otp, fail)
     }
   }
 
@@ -121,6 +170,8 @@ function createAdminAuth() {
       !Number.isSafeInteger(payload.exp)
     )
       denied(fail)
+    const key = digest('admin:' + payload.email.toLowerCase())
+    if (totp && !reserveAttempt(db, key)) denied(fail)
     return () => {
       const now = Math.floor(Date.now() / 1000)
       const floor = db.prepare('SELECT invalid_through FROM google_recovery WHERE id=1').get()
@@ -137,7 +188,8 @@ function createAdminAuth() {
           .run(digest(body.idToken), payload.exp).changes
       )
         denied(fail)
-      return issue(db, account)
+      if (totp) db.prepare('DELETE FROM login_attempts WHERE account_hash=?').run(key)
+      return issue(db, account, body.otp, fail)
     }
   }
 
@@ -151,4 +203,4 @@ function createAdminAuth() {
   }
   return { authenticate, password, exchange, logout }
 }
-module.exports = { bootstrapAdmin, createAdminAuth }
+module.exports = { bootstrapAdmin, createAdminAuth, recoverAdmin }

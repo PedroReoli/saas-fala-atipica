@@ -19,6 +19,7 @@ delete process.env.FALA_SITE_ORIGIN
 delete process.env.FALA_SYNTHETIC_REPORTS
 delete process.env.FALA_REQUIRE_LICENSE
 delete process.env.FALA_ADMIN_JWT_SECRET
+delete process.env.FALA_ADMIN_TOTP_SECRET
 delete process.env.FALA_GOOGLE_CLIENT_ID
 delete process.env.VITE_GOOGLE_CLIENT_ID
 delete process.env.FALA_CORS_ORIGINS

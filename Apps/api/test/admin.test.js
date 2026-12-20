@@ -6,11 +6,12 @@ const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 const { DatabaseSync } = require('node:sqlite')
 const test = require('node:test')
+const { TOTP, Secret } = require('otpauth')
 const { OAuth2Client } = require('google-auth-library')
 const jwt = require('jsonwebtoken')
 const { io } = require('socket.io-client')
 const { createService } = require('../server')
-const { bootstrapAdmin, createAdminAuth } = require('../src/core/admin-auth')
+const { bootstrapAdmin, createAdminAuth, recoverAdmin } = require('../src/core/admin-auth')
 const { openDatabase } = require('../src/core/db')
 const { createBackup, restoreBackup } = require('../src/core/maintenance')
 
@@ -192,6 +193,11 @@ test('licenças versionadas, paginação e faturamento mensal vigente', async (t
 })
 
 test('Google verifica assinatura em biblioteca oficial e exige vínculo e uso único', async (t) => {
+  const timestamp = Date.now()
+  t.mock.method(Date, 'now', () => timestamp)
+  const secret = new Secret({ size: 20 }).base32
+  env(t, 'FALA_ADMIN_TOTP_SECRET', secret)
+  const otp = new TOTP({ secret }).generate({ timestamp })
   const audience = 'cliente-teste.apps.googleusercontent.com'
   const { call, id, file, dir } = await fixture(t, audience)
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -209,7 +215,7 @@ test('Google verifica assinatura em biblioteca oficial e exige vínculo e uso ú
   function sign(extra = {}) {
     return jwt.sign({ ...valid, ...extra }, privateKey, { algorithm: 'RS256', keyid: 'local' })
   }
-  const exchange = (idToken, status) => call('/admin/google', null, { idToken }, status)
+  const exchange = (idToken, status) => call('/admin/google', null, { idToken, otp }, status)
   for (const change of [
     { email_verified: false },
     { email: 'other@example.invalid' },
@@ -222,17 +228,25 @@ test('Google verifica assinatura em biblioteca oficial e exige vínculo e uso ú
   const saved = await createBackup(file, dir)
   const signed = sign()
   await exchange(signed.slice(0, -8) + 'invalido', 401)
+  await call('/admin/google', null, { idToken: signed }, 401)
   const accepted = await exchange(signed, 200)
+  await exchange(sign({ nonce: randomUUID() }), 401)
   assert.equal(accepted.user.id, id)
-  await exchange(signed, 401)
+  Date.now.mock.mockImplementation(() => timestamp + 30000)
+  const nextOtp = new TOTP({ secret }).generate({ timestamp: timestamp + 30000 })
+  await call('/admin/google', null, { idToken: signed, otp: nextOtp }, 401)
+  Date.now.mock.mockImplementation(() => timestamp)
   await call('/admin/me', accepted.token)
   const restored = await restoreBackup(saved.filename, dir)
   const copy = openDatabase(restored.filename)
   try {
     assert.equal(copy.prepare('SELECT count(*) n FROM google_exchanges').get().n, 0)
+    assert.ok(
+      copy.prepare('SELECT totp_step FROM admin_accounts').get().totp_step >= Math.floor(timestamp / 30000),
+    )
     const redeem = await createAdminAuth().exchange({
       db: copy,
-      body: { idToken: signed },
+      body: { idToken: signed, otp },
       fail(status) {
         throw new Error('Recusado ' + status)
       },
@@ -341,4 +355,57 @@ test('licença opcional restringe expansão e preserva saída, histórico e isol
   await grant(4, 'suspended')
   await call(base + '/members/two', other, undefined, 200, 'DELETE')
   assert.equal((await call(base + '/members', owner)).items.length, 1)
+})
+
+test('TOTP obrigatório nas duas vias, consumo único, troca de chave e bloqueio sem segredo', async (t) => {
+  const timestamp = Date.now()
+  t.mock.method(Date, 'now', () => timestamp)
+  const secret = new Secret({ size: 20 }).base32
+  env(t, 'FALA_ADMIN_TOTP_SECRET', secret)
+  const { db, credentials, call } = await fixture(t)
+  const otp = new TOTP({ secret }).generate({ timestamp })
+  const wrong = ((Number(otp) + 1) % 1000000).toString().padStart(6, '0')
+  const login = (code, status) => call('/admin/login', null, { ...credentials, otp: code }, status)
+  await login(undefined, 401)
+  await login(wrong, 401)
+  await login('12', 400)
+  const { token } = await login(otp, 200)
+  await login(otp, 401)
+  await call('/admin/me', token)
+  assert.equal(db.prepare('SELECT count(*) n FROM admin_sessions').get().n, 1)
+  assert.equal(JSON.stringify(db.prepare('SELECT * FROM admin_accounts').get()).includes(secret), false)
+  delete process.env.FALA_ADMIN_TOTP_SECRET
+  const absent = createAdminAuth()
+  assert.ok(!absent.authenticate(db, token))
+  const deny = () => {
+    throw Error('recusado')
+  }
+  const attempt = await absent.password({ db, body: credentials, fail: deny })
+  assert.throws(attempt, /recusado/)
+  process.env.FALA_ADMIN_TOTP_SECRET = 'invalid'
+  assert.throws(createAdminAuth, /TOTP/)
+  const next = new Secret({ size: 20 }).base32
+  process.env.FALA_ADMIN_TOTP_SECRET = next
+  const nextCode = new TOTP({ secret: next }).generate({ timestamp })
+  const updated = { ...credentials, password: randomUUID() }
+  await assert.rejects(recoverAdmin(db, updated, '123'), /inválida/)
+  await call('/admin/me', token)
+  await recoverAdmin(db, updated, nextCode)
+  await assert.rejects(recoverAdmin(db, updated, nextCode), /senha nova/)
+  await assert.rejects(recoverAdmin(db, credentials, nextCode), /autenticador/)
+  await call('/admin/me', token, undefined, 401)
+  await login(otp, 401)
+  assert.equal(db.prepare("SELECT count(*) n FROM audit WHERE action='admin.recovered'").get().n, 1)
+  const renewed = createAdminAuth()
+  const same = await renewed.password({ db, body: { ...updated, otp: nextCode }, fail: deny })
+  assert.throws(same, /recusado/)
+  const later = timestamp + 30000
+  Date.now.mock.mockImplementation(() => later)
+  db.prepare('DELETE FROM login_attempts').run()
+  const ok = await renewed.password({
+    db,
+    body: { ...updated, otp: new TOTP({ secret: next }).generate({ timestamp: later }) },
+    fail: deny,
+  })
+  assert.ok(renewed.authenticate(db, ok().token))
 })

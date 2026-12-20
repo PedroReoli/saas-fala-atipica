@@ -2,6 +2,10 @@ const { z } = require('zod')
 const { randomUUID } = require('node:crypto')
 const { prepareUser } = require('./core/identity')
 
+const otp = z
+  .string()
+  .regex(/^\d{6}$/)
+  .optional()
 const email = z.email().max(254)
 const name = z
   .string()
@@ -93,10 +97,11 @@ function adminRoutes(register) {
       path: google ? '/google' : '/login',
       roles: [],
       summary: google ? 'Entrar com ID token Google' : 'Entrar como administrador local',
-      description: 'Conta administrativa inicializada fora da API. JWT de 15 minutos, revogável.',
+      description:
+        'Conta administrativa inicializada fora da API. JWT de 15 minutos, revogável. Envie otp de seis dígitos quando o autenticador estiver configurado.',
       body: google
-        ? z.strictObject({ idToken: z.string().min(1).max(8192) })
-        : z.strictObject({ email, password: z.string().min(1).max(256) }),
+        ? z.strictObject({ otp, idToken: z.string().min(1).max(8192) })
+        : z.strictObject({ email, otp, password: z.string().min(1).max(256) }),
       example: google ? { idToken: 'exemplo-invalido' } : { email: demo.email, password: 'exemplo-invalido' },
       output: login,
       sample: { user: demo, token: 'exemplo-invalido', expiresAt: timestamp },

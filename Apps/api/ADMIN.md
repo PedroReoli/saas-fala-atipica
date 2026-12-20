@@ -4,7 +4,7 @@
 
 Para tutor, pro e manager, GET e POST em `/api/v1/privacy` consultam e abrem protocolos da própria conta. O POST recebe kind access, correct, remove ou revoke. O retorno usa received, review e answered. Um pedido em aberto do mesmo tipo é reutilizado.
 
-Este módulo é de desenvolvimento. Use dados sintéticos e mantenha a API em 127.0.0.1. O painel gerencia contas do produto e contratos institucionais. A credencial administrativa não abre prontuários, jogos, agenda ou canais de atividade.
+Em homologação, use dados sintéticos e mantenha a API em 127.0.0.1. O painel gerencia contas do produto e contratos institucionais. A credencial administrativa não abre prontuários, jogos, agenda ou canais de atividade.
 
 ## Primeiro acesso
 
@@ -61,3 +61,16 @@ Execute `node --test Apps/api/test/admin.test.js` na raiz ou `npm --prefix Apps/
 A migração 010 impede alterar, apagar ou substituir eventos de auditoria por comandos comuns do SQLite. Esses controles não protegem contra quem administra o arquivo e pode remover os gatilhos. A trilha contém referências internas potencialmente identificáveis. Antes de receber dados pessoais, definir finalidade, prazo de retenção e descarte autorizado também das cópias, com revisão de privacidade e LGPD. Esta versão não executa expurgo automático.
 
 Uma cópia restaurada pode não conhecer uma troca Google realizada depois do backup. Por isso a recuperação invalida todos os ID tokens emitidos até o segundo da restauração, inclusive. Solicite uma nova autenticação Google após esse instante. Bases antigas 008 e 009 com conta administrativa aplicam a mesma barreira ao receber a migração 010. Confira o relógio local. O procedimento não reconcilia mudanças de senha, bloqueios ou vínculos feitos depois da cópia. Mantenha o acesso suspenso até revisar essas alterações.
+
+## Segundo fator e recuperação administrativa
+
+A migração 012 vincula a conta administrativa única ao resumo da chave do autenticador. Defina FALA_ADMIN_TOTP_SECRET na criação da conta e na API. Use 20 bytes aleatórios gerados em cofre e representados em 32 caracteres Base32 maiúsculos de A a Z e de 2 a 7, sem espaços ou preenchimento. Provisione o aplicativo autenticador por canal seguro separado. Nunca inclua essa chave em VITE, linha de comando, logs ou arquivo versionado. A criação em NODE_ENV=production exige o segredo e usa o banco indicado por FALA_DB_PATH. O exemplo de desenvolvimento sem fator serve somente para testes sintéticos.
+
+A API usa [OTPAuth](https://github.com/hectorm/otpauth) com TOTP, SHA-1, seis dígitos, período de 30 segundos e somente o intervalo atual. Mantenha relógios sincronizados. Envie o campo otp como texto junto das credenciais no POST /login ou /google do Admin. O mesmo intervalo só pode ser usado uma vez entre os dois métodos. Confira a [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238#section-5.2). A retirada de uma chave vinculada ou sua troca direta impede autenticação e uso de sessões. TOTP permanece suscetível a phishing. Avalie autenticação resistente a phishing antes do uso com dados reais.
+
+### Vincular um autenticador a uma conta existente, substituir ou recuperar
+
+1. Exija verificação independente de identidade e autorização operacional. Restrinja o acesso ao host e registre o responsável fora da aplicação. O acesso de escrita ao banco e ao processo é privilegiado. A conta do painel não executa esse comando. Consulte o [guia da OWASP sobre substituição de fatores](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html#changing-mfa-factors).
+2. Suspenda a API e faça uma cópia verificada. Injete no processo local NODE_ENV, FALA_DB_PATH quando em produção, FALA_ADMIN_EMAIL da conta existente, nova FALA_ADMIN_PASSWORD e nova FALA_ADMIN_TOTP_SECRET. Inclua FALA_ADMIN_GOOGLE_SUB previamente verificado para manter ou renovar o vínculo. Omitir essa variável desativa o vínculo Google.
+3. Configure o novo autenticador. Injete em FALA_ADMIN_TOTP_CODE o código recém-gerado e execute na raiz `npm --prefix Apps/api run admin:recover -- --confirm`. Na pasta da distribuição da API use `node src/core/admin-recover.js --confirm`. O comando exige chave diferente da atual e troca de senha. Falhas de verificação preservam as credenciais. A alteração revoga as sessões administrativas, invalida ID tokens Google emitidos até o segundo da troca, consome o código e registra admin.recovered.
+4. Remova as variáveis temporárias, configure a nova chave no serviço e reinicie. Aguarde o próximo código, autentique novamente e confira a auditoria. Se o autenticador estiver indisponível, conserve o acesso suspenso e repita a recuperação com outra chave sob autorização. Restaurar a base exige revisão dos vínculos e das rotações posteriores ao backup. O passo TOTP em curso na recuperação da cópia também é invalidado.

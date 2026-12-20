@@ -20,7 +20,7 @@ function transaction(db, fn) {
   }
 }
 
-function migrate(db) {
+function migrate(db, allowChanges=true) {
   const dir = join(__dirname, '../../migrations')
   const files = readdirSync(dir)
     .filter(name => name.endsWith('.sql'))
@@ -34,7 +34,7 @@ function migrate(db) {
     .sort((a, b) => a.version - b.version)
 
   if (!files.length) throw new Error('Nenhuma migração disponível.')
-  db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
+  if (allowChanges) db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
     version INTEGER PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,
     checksum TEXT NOT NULL,
@@ -47,6 +47,10 @@ function migrate(db) {
       throw new Error('As migrações aplicadas divergem dos arquivos. Verifique a versão antes de continuar.')
     }
   }
+  if (!allowChanges) {
+    if (applied.length !== files.length) throw Error('Migração pendente. Verifique a cópia antes de migrar.')
+    return
+  }
   const record = db.prepare('INSERT INTO schema_migrations (version, name, checksum) VALUES (?, ?, ?)')
   for (const file of files.slice(applied.length)) {
     db.exec(file.sql)
@@ -54,11 +58,11 @@ function migrate(db) {
   }
 }
 
-function openDatabase(filename) {
+function openDatabase(filename, { migrateSchema = true } = {}) {
   const db = new DatabaseSync(filename, { enableForeignKeyConstraints: true })
   try {
     db.exec('PRAGMA busy_timeout = 3000; PRAGMA trusted_schema = OFF')
-    transaction(db, migrate)
+    transaction(db, () => migrate(db, migrateSchema))
     return db
   } catch (error) {
     db.close()

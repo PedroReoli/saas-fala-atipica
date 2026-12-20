@@ -94,8 +94,10 @@ header {
   letter-spacing: -0.04em;
   margin-right: auto;
 }
-header .brand svg {
-  color: #fbc02d;
+header .brand img {
+  background: white;
+  padding: 3px;
+  border-radius: 50%;
 }
 .content {
   width: min(1120px, 92%);

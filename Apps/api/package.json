@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js",
-    "admin:init": "node admin-init.js"
+    "admin:init": "node admin-init.js",
+    "admin:recover": "node src/core/admin-recover.js"
   },
   "keywords": [
     "api",
@@ -26,6 +27,7 @@
     "google-auth-library": "^11.4.1",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
+    "otpauth": "9.6.0",
     "socket.io": "^4.8.4",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
