@@ -147,6 +147,22 @@ export function Family({ client, child, back, dirty }: Props) {
               )}
             </>
           )}
+          {!loading && !to && draft && (
+            <>
+              <p role="status">O destinatário saiu da lista. Descarte o rascunho para iniciar outra conversa.</p>
+              <Button
+                variant="danger"
+                disabled={busy}
+                onClick={() => {
+                  setDraft('')
+                  pending.current = undefined
+                  dirty(false)
+                }}
+              >
+                Descartar rascunho
+              </Button>
+            </>
+          )}
           <Button variant="secondary" disabled={busy} onClick={() => setReload(reload + 1)}>
             Atualizar conversa
           </Button>

@@ -68,5 +68,14 @@ require('./harness.cjs')(async ({ page, db, password, login, click, capture }) =
       'largura ' + width,
     )
   }
+  await click('Criança 1')
+  await click('Família')
+  await page.getByLabel('Responsável', { exact: true }).selectOption('tutor-1')
+  await page.getByLabel('Mensagem', { exact: true }).fill('Apenas um rascunho')
+  await tutor('/children/child-1/links/tutor-1', undefined, 'DELETE')
+  await click('Atualizar conversa')
+  await click('Descartar rascunho')
+  assert.equal(await page.getByText('Apenas um rascunho').count(), 0)
+  assert.ok(await page.getByRole('button', { name: 'Encerrar meu vínculo' }).isEnabled())
   console.log('Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário')
 })
