@@ -7,3 +7,7 @@ if (!/^https?:\/\/(?:[\w.-]+|\[[a-f\d:]+\])(?::\d{1,5})?\/api$/i.test(baseUrl)) 
 
 export const API_BASE_URL = baseUrl;
 export const SOCKET_URL = baseUrl.slice(0, -'/api'.length);
+
+if ((typeof __DEV__ === "undefined" || !__DEV__) && !/^https:\/\//i.test(baseUrl) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\/api$/i.test(baseUrl)) {
+  throw new Error('A API externa exige HTTPS.');
+}

@@ -12,7 +12,7 @@ Em desenvolvimento, o endereço padrão é `http://127.0.0.1:3001/api`. Para mud
 
 ## Verificação local
 
-Finalizar uma partida e conferir o resultado do lado da família. Reiniciar o aplicativo para verificar a persistência. A fila de rodadas concluídas usa AsyncStorage por origem, conta e criança. A sessão nativa usa SecureStore e a web exige novo login após recarregar. A fila não é cifrada. Usar apenas perfis sintéticos em ambiente isolado.
+Finalizar uma partida e conferir o resultado do lado da família. Reiniciar o aplicativo para verificar a persistência. A fila de rodadas concluídas usa AsyncStorage por origem, conta e criança. A sessão nativa usa SecureStore e a web exige novo login após recarregar. Na web, os valores da fila permanecem em claro no perfil local do navegador. Usar apenas perfis sintéticos em ambiente isolado.
 
 Na raiz, execute `npm --prefix Apps/Kids test` e `npm --prefix Apps/Kids run typecheck`. Para verificar a fila na web, siga a [S07](../../.SPRINTS/07-kids.md).
 
@@ -40,4 +40,18 @@ Cada desafio registra a primeira resposta ou se foi preciso corrigir uma escolha
 
 - O [guia do Institute of Education Sciences, recomendação 2](https://ies.ed.gov/ncee/wwc/PracticeGuide/21) e o [material sobre consciência fonológica](https://ies.ed.gov/ncee/wwc/Intervention/274) orientaram a escolha de separar sílabas e comparar rimas. São materiais de referência em inglês. Não constituem validação clínica destes jogos.
 - O [guia de acessibilidade cognitiva do W3C](https://www.w3.org/TR/coga-usable/) orientou as instruções curtas, o apoio por imagens e a ajuda em etapas. Os critérios das [WCAG 2.2](https://www.w3.org/TR/WCAG22/) orientaram alternativas ao arraste, identificação dos controles e retorno por texto. Ainda é preciso observar o uso com leitores de tela e em aparelhos físicos.
-- O projeto usa [Expo SDK 57 e React Native 0.86](https://expo.dev/changelog/sdk-57). Para conferir a cadeia após uma instalação limpa, siga o [guia de atualização do Expo](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) e rode `npx expo install --check` em cada aplicativo. Verifique a auditoria com `npm --prefix Apps/Kids audit --include=dev --audit-level=high` a partir da raiz. O código de saída desse comando aplica o limite de severidade escolhido. Confira também os alertas moderados do relatório.
+- O projeto usa [Expo SDK 57 e React Native 0.86](https://expo.dev/changelog/sdk-57). Para conferir a cadeia após uma instalação limpa, siga o [guia de atualização do Expo](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) e rode `npx expo install --check` em cada aplicativo. Verifique a auditoria com `npm --prefix Apps/Kids audit --include=dev --audit-level=high` a partir da raiz. O código de saída desse comando aplica o limite de severidade escolhido. Confira também o corte moderado descrito abaixo.
+
+## Rodadas nativas pendentes
+
+O [adaptador nativo](src/sync/storage.native.ts) cifra o conteúdo de novas rodadas com AES-GCM do [Expo Crypto](https://docs.expo.dev/versions/latest/sdk/crypto/). A chave local fica no [SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/) com a opção WHEN_UNLOCKED_THIS_DEVICE_ONLY. A identificação da origem, da conta, da criança e da rodada permanece no índice local e vincula o conteúdo cifrado à entrada correspondente. O logout preserva partidas não entregues. O aparelho continua exigindo proteção de acesso.
+
+Registros JSON anteriores continuam legíveis até sincronizar. Antes de atualizar, sincronize e confira a fila. Se houver falha de leitura, mantenha o aparelho e os dados preservados. Perder a chave ou limpar o aplicativo pode tornar irrecuperáveis as rodadas ainda sem recibo. O teste local usa um cofre simulado. Validar com dados sintéticos a reabertura após bloqueio, o modo avião, a atualização da versão anterior e a retomada no aparelho antes do piloto.
+
+## Compatibilidade do aplicativo
+
+Use Node 22.23.5 e instale pelo lock. A [verificação móvel](../../.github/workflows/mobile.yml) executa npm audit incluindo desenvolvimento com corte moderado, a verificação do Expo, a tipagem, os testes e a exportação Android e iOS. Para repetir a exportação na pasta do aplicativo, defina EXPO_PUBLIC_API_BASE_URL como https://ensaio.example.invalid/api e execute `node_modules/.bin/expo export --platform android --platform ios --max-workers 1 --output-dir dist`. O domínio de teste não oferece serviço. A exportação exige HTTPS externo e admite HTTP em loopback para os ensaios. O backup automático Android está desabilitado na configuração.
+
+Os ajustes de [minimatch](https://github.com/advisories/GHSA-g3hv-75wg-m249) e [css-what](https://github.com/advisories/GHSA-4x64-245j-54h4) usam substituições de versão limitadas a @expo/fingerprint 0.20.17 e css-select 5.2.2. Excedem as faixas originalmente declaradas nesses consumidores. Os [testes de compatibilidade](test/mobile.test.mjs) exercitam caminhos ignorados e seletores de SVG. Ao atualizar o Expo ou react-native-svg, reavaliar as duas substituições e removê-las quando a cadeia original passar nos testes e na auditoria.
+
+O pacote JavaScript do Hermes exige validação posterior em um aplicativo assinado. Conferir identificadores aprovados, assinatura, leitura de tela, atualização sobre versão anterior e funcionamento sem rede em aparelhos Android e iOS. A verificação automática não envia pacotes a lojas ou serviços de build.

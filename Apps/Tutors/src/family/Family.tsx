@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -88,6 +89,7 @@ export function Family({ child, session, change, leave, denied }: Props) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#fff' }}>
       <View style={styles.bar}>
+        <Logo showText={false} />
         <Text style={styles.name} accessibilityRole="header">
           {child.name}
         </Text>
@@ -149,7 +151,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 4,
   },
-  name: { color: '#054776', fontSize: 21, fontWeight: '800', flexShrink: 1 },
+  name: { flexGrow: 1, color: '#054776', fontSize: 21, fontWeight: '800', flexShrink: 1 },
   switch: { minHeight: 48, justifyContent: 'center' },
   link: { fontWeight: '700', fontSize: 16, color: '#054776' },
   nav: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

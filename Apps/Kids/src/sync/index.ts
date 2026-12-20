@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import AsyncStorage from './storage'
 import { API_BASE_URL } from '../config/api'
 import { createClient } from './client'
 

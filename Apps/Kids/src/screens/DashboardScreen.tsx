@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Volume2, VolumeX } from 'lucide-react-native'
 import { Action, Header, Screen } from '../ui'
@@ -15,6 +16,7 @@ type Props = {
 export function DashboardScreen({ start, settings, sound, toggle, pending, achievements }: Props) {
   return (
     <Screen>
+      <Logo color="#054776" />
       <Header title="Vamos brincar?" subtitle="Escolha uma figura para começar." />
       <View style={styles.grid}>
         {(Object.keys(choices) as GameId[]).map((id) => {

@@ -134,6 +134,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
     )
   return (
     <Screen>
+      <Logo color="#054776" />
       <Header title="Quem você acompanha?" subtitle={session.user.name} />
       {!!notice && <QueryState state="denied" message={notice} />}
       {!!error && <QueryState state="error" message={error} onRetry={() => void list()} />}
