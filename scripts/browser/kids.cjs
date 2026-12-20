@@ -1,10 +1,20 @@
 const assert = require('node:assert/strict')
-require('./harness.cjs')(async ({ page, db, button, click, login, capture }) => {
-  let offline = true
+require('./harness.cjs')(async ({ page, db, button, click, login, capture, password }) => {
+  let phase = 'offline'
+  const sent = []
   const count = () => db.prepare('SELECT COUNT(*) n FROM attempts').get().n
-  await page.route('**/attempts', (route) =>
-    offline && route.request().method() === 'POST' ? route.abort() : route.fallback(),
-  )
+  await page.route('**/attempts', async (route) => {
+    const request = route.request()
+    if (request.method() !== 'POST') return route.fallback()
+    sent.push(request.postDataJSON().requestId)
+    if (phase === 'offline') return route.abort()
+    if (phase === 'lost') {
+      const response = await route.fetch()
+      assert.equal(response.status(), 200)
+      return route.abort()
+    }
+    return route.fallback()
+  })
   await login('kid-1')
   await button('Igual ou Diferente').waitFor()
   await page.waitForFunction(() => [...document.images].every((i) => i.complete))
@@ -17,19 +27,31 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture }) => 
   await click('Concluir')
   await click('Escolher outro jogo')
   await page.getByText(/enviar depois: 1/).waitFor()
+  await click('Área do responsável')
+  await page.getByText(/Sem conexão com o serviço/).waitFor()
   assert.equal(count(), 0)
-  await login('kid-2')
+  await click('Sair da conta')
+  await page.locator('input').first().fill('kid-2@example.invalid')
+  await page.locator('input[type=password]').fill(password)
+  await click('Entrar')
   await click('Área do responsável')
   await page.getByText('Rodadas confirmadas: 0').waitFor()
   await page.getByText(/A enviar neste aparelho: 0/).waitFor()
-  offline = false
+  await click('Sair da conta')
+  await button('Entrar').waitFor()
+  phase = 'lost'
   await login('kid-1')
   await click('Área do responsável')
+  await page.getByText(/Sem conexão com o serviço/).waitFor()
+  await page.getByText(/A enviar neste aparelho: 1/).waitFor()
+  assert.equal(count(), 1)
+  const saved = db.prepare('SELECT child_id, request_id FROM attempts').get()
+  assert.equal(saved.child_id, 'child-1')
+  phase = 'online'
+  await click('Sincronizar')
   await page.getByText('Rodadas confirmadas: 1').waitFor()
   await page.getByText(/A enviar neste aparelho: 0/).waitFor()
-  await click('Sincronizar')
-  await button('Sincronizar').waitFor()
   assert.equal(count(), 1)
-  assert.equal(db.prepare('SELECT child_id FROM attempts').get().child_id, 'child-1')
-  console.log('Kids OK · pausa, fila, troca, reabertura, reenvio único')
+  assert.deepEqual(sent, [saved.request_id, saved.request_id, saved.request_id])
+  console.log('Kids OK · pausa, fila, troca, reabertura, recibo perdido e reenvio único')
 })

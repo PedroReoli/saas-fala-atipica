@@ -6,6 +6,7 @@ import { SOCKET_URL } from '../config/api'
 import { Action, QueryState, Screen } from '../ui'
 import { Activity } from './Activity'
 import { Sharing } from './Sharing'
+import { createDrafts } from './drafts'
 import { ApiError, confirm, load } from './api'
 import type { Appointment, Child, Overview, Session } from './types'
 
@@ -19,6 +20,7 @@ export function Family({ child, session, change, leave, denied }: Props) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [drafts] = useState(createDrafts)
   const sequence = useRef(0)
   const mounted = useRef(true)
   const deniedRef = useRef(denied)
@@ -29,16 +31,23 @@ export function Family({ child, session, change, leave, denied }: Props) {
     setError('')
     try {
       const result = await load(session, child.id)
-      if (ticket === sequence.current) setData(result)
+      if (ticket !== sequence.current) return
+      drafts.retain(result.contacts)
+      setData(result)
     } catch (e) {
       if (ticket !== sequence.current) return
       setData(undefined)
-      if (e instanceof ApiError && [401, 403, 404].includes(e.status)) deniedRef.current()
-      else setError(e instanceof Error ? e.message : 'Falha ao consultar as atividades.')
+      if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
+        drafts.retain([])
+        deniedRef.current()
+      } else setError(e instanceof Error ? e.message : 'Falha ao consultar as atividades.')
     }
-  }, [session, child.id])
+  }, [session, child.id, drafts])
   useEffect(() => {
     mounted.current = true
+    const invalidateRequests = () => {
+      sequence.current++
+    }
     void refresh()
     const socket = io(SOCKET_URL, { auth: { token: session.token }, transports: ['websocket'] })
     socket.on('activity.changed', (event) => {
@@ -52,7 +61,7 @@ export function Family({ child, session, change, leave, denied }: Props) {
     }, 60000)
     return () => {
       mounted.current = false
-      sequence.current++
+      invalidateRequests()
       clearInterval(timer)
       subscription.remove()
       socket.disconnect()
@@ -116,7 +125,7 @@ export function Family({ child, session, change, leave, denied }: Props) {
           <Activity {...{ section, data, open, busy }} confirm={confirmTime} />
         ) : (
           <Sharing
-            {...{ section, session, child, data, refresh }}
+            {...{ section, session, child, data, refresh, drafts }}
             denied={() => {
               if (mounted.current) denied()
             }}

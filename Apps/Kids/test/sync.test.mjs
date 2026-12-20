@@ -182,3 +182,32 @@ test('resposta truncada e histórico incompleto não se tornam confirmações ou
   await assert.rejects(client.history(session), check(502))
   assert.deepEqual(await client.loadPending(session), [item])
 })
+
+test('contador reflete somente rodadas restantes após uma gravação parcial', async () => {
+  const counts = []
+  const first = round()
+  const last = round('2026-12-02T10:00:00.000Z')
+  const client = createClient(base, memory(), async (_, { body }) =>
+    JSON.parse(body).requestId === first.requestId ? receipt(body) : new Response(null, { status: 503 }))
+  await client.enqueue(session, first)
+  await client.enqueue(session, last)
+  await assert.rejects(client.syncProgress(session, n => counts.push(n)), check(503))
+  assert.deepEqual(counts, [2, 1])
+  assert.deepEqual(await client.loadPending(session), [last])
+})
+
+test('reconta nova rodada salva durante falha de histórico e preserva erro de sessão', async () => {
+  const storage = memory()
+  const counts = []
+  const client = createClient(base, storage, async () => {
+    await client.enqueue(session, round())
+    return new Response(null, { status: 503 })
+  })
+  await assert.rejects(client.syncProgress(session, n => counts.push(n)), check(503))
+  assert.deepEqual(counts, [0, 1])
+  const expired = createClient(base, storage, async () => {
+    storage.getAllKeys = async () => { throw Error('local') }
+    return new Response(null, { status: 401 })
+  })
+  await assert.rejects(expired.syncProgress(session, () => {}), check(401))
+})

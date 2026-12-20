@@ -5,9 +5,11 @@ import { Action, Field, QueryState } from '../ui'
 import { COLORS } from '../constants/colors'
 import { ApiError, invite, revoke, send } from './api'
 import type { Child, Overview, Session } from './types'
+import type { createDrafts } from './drafts'
 
 type Props = {
   data: Overview
+  drafts: ReturnType<typeof createDrafts>
   session: Session
   child: Child
   section: 'Orientações' | 'Mensagens' | 'Vínculos'
@@ -106,10 +108,9 @@ function Reports({ data, child, session }: Props) {
 
 type ConversationProps = Props & { contact: Child; change?: () => void }
 
-function Conversation({ data, session, child, refresh, denied, contact, change }: ConversationProps) {
-  const [draft, setDraft] = useState('')
+function Conversation({ data, session, child, refresh, denied, contact, change, drafts }: ConversationProps) {
+  const [draft, setDraft] = useState(() => drafts.read(contact.id))
   const [sent, setSent] = useState(false)
-  const pending = useRef<{ requestId: string; text: string } | null>(null)
   const { submit, busy, error, reset } = useSubmission(denied)
   const mine = session.user.id
   const messages = data.messages.filter(
@@ -123,11 +124,11 @@ function Conversation({ data, session, child, refresh, denied, contact, change }
     if (!text) return
     void submit(
       async () => {
-        if (pending.current?.text !== text) pending.current = { requestId: randomUUID(), text }
-        return send(session, child.id, contact.id, text, pending.current.requestId)
+        const requestId = drafts.prepare(contact.id, text, randomUUID)
+        return send(session, child.id, contact.id, text, requestId)
       },
       () => {
-        pending.current = null
+        drafts.confirmed(contact.id)
         setDraft('')
         setSent(true)
         refresh()
@@ -158,6 +159,7 @@ function Conversation({ data, session, child, refresh, denied, contact, change }
           style={styles.composer}
           value={draft}
           onChangeText={(value) => {
+            drafts.edit(contact.id, value)
             setDraft(value)
             setSent(false)
             reset()

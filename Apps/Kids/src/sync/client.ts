@@ -217,5 +217,24 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     })
   }
 
-  return { login, logout, loadPending, enqueue, sync, history }
+  async function syncProgress(session: Session, count: (pending: number) => void) {
+    count((await loadPending(session)).length)
+    try {
+      await sync(session)
+      const result = await history(session)
+      count((await loadPending(session)).length)
+      return result
+    } catch (error) {
+      // Pode haver recibos aceitos e novas rodadas na fila mesmo quando a rede falha.
+      // Uma falha na recontagem não deve ocultar a perda de acesso.
+      try {
+        count((await loadPending(session)).length)
+      } catch (localError) {
+        if (!(error instanceof ApiError && [401, 403, 404].includes(error.status))) throw localError
+      }
+      throw error
+    }
+  }
+
+  return { login, logout, loadPending, enqueue, sync, history, syncProgress }
 }

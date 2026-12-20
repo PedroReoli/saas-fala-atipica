@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
-import { history, loadPending, sync, ApiError, type Session } from '../sync'
+import { syncProgress, ApiError, type Session } from '../sync'
 
 export function useProgress(session: Session) {
   const [pending, setPending] = useState(0)
@@ -21,10 +21,7 @@ export function useProgress(session: Session) {
     try {
       do {
         repeat.current = false
-        setPending((await loadPending(session)).length)
-        await sync(session)
-        setPending((await loadPending(session)).length)
-        const data = await history(session)
+        const data = await syncProgress(session, setPending)
         setTotal(data.total)
         setAchievements(data.achievements)
         setError('')
