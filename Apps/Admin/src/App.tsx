@@ -1,0 +1,305 @@
+import { useEffect, useState, useMemo } from 'react'
+import { ShieldCheck, Users, ReceiptText, History, LogOut, RefreshCw, Plus } from 'lucide-react'
+import { z } from 'zod'
+import { API_BASE_URL } from './config/api'
+import { Login } from './Login'
+import { Editor, type Edit } from './Editor'
+import {
+  client,
+  pages,
+  dashboard,
+  pageSize,
+  money,
+  roles,
+  categories,
+  progress,
+  plans,
+  states,
+  type Section,
+  type Session,
+} from './model'
+const tabs = { accounts: 'Contas', licenses: 'Licenças', audit: 'Auditoria', privacy: 'Privacidade' }
+const icons = { accounts: Users, licenses: ReceiptText, audit: History, privacy: ShieldCheck }
+type Result = { stats: z.infer<typeof dashboard>; list: z.infer<(typeof pages)[Section]> }
+const expired = 'Sessão encerrada. Entre novamente.'
+function Panel({ session, leave }: { session: Session; leave: (reason: string) => void }) {
+  const request = useMemo(() => client(API_BASE_URL, () => leave(expired), session.token), [session, leave])
+  const [section, select] = useState<Section>('accounts')
+  const [offset, move] = useState(0)
+  const [cursors, setCursors] = useState<number[]>([])
+  const cursor = section === 'audit' ? cursors.at(-1) : undefined
+  const [reload, refresh] = useState(0)
+  const [result, setResult] = useState<Result>()
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [edit, setEdit] = useState<Edit>()
+  useEffect(() => {
+    const timer = setTimeout(() => leave(expired), Math.max(0, Date.parse(session.expiresAt) - Date.now()))
+    const verify = () => {
+      if (document.visibilityState === 'visible')
+        void request('me', z.object({ role: z.literal('admin') })).catch(() => leave(expired))
+    }
+    const check = setInterval(verify, 60000)
+    document.addEventListener('visibilitychange', verify)
+    return () => {
+      clearTimeout(timer)
+      clearInterval(check)
+      document.removeEventListener('visibilitychange', verify)
+    }
+  }, [session, request, leave])
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      request('dashboard', dashboard),
+      request<Result['list']>(
+        section + '?limit=' + pageSize + (cursor ? '&beforeId=' + cursor : '&offset=' + offset),
+        pages[section],
+      ),
+    ])
+      .then(([stats, list]) => {
+        if (active) setResult({ stats, list })
+      })
+      .catch((e) => {
+        if (active) setError(e.message)
+      })
+    return () => {
+      active = false
+    }
+  }, [request, section, offset, reload, cursor])
+  function open(key: Section, skip = 0, status = '') {
+    setError('')
+    setNotice(status)
+    if (key !== 'audit' || skip === 0) setCursors([])
+    else if (skip < offset) setCursors((list) => list.slice(0, -1))
+    else if (skip > offset) {
+      const last = result?.list.items.at(-1)
+      if (!last || !('action' in last)) return
+      setCursors((list) => [...list, last.id])
+    }
+    setResult(undefined)
+    select(key)
+    move(skip)
+    refresh((n) => n + 1)
+  }
+  const [leaving, setLeaving] = useState(false)
+  async function exit() {
+    setLeaving(true)
+    try {
+      await request('logout', z.object({ revoked: z.literal(true) }), {})
+      leave('')
+    } catch {
+      leave('Sessão local encerrada. A revogação no servidor não foi confirmada.')
+    }
+  }
+  if (leaving)
+    return (
+      <main className="login">
+        <div className="card" role="status">
+          Encerrando sessão…
+        </div>
+      </main>
+    )
+  const stats = result?.stats
+  const total = (result?.list.total ?? 0) + (section === 'audit' ? offset : 0)
+  return (
+    <>
+      <header>
+        <div className="brand">
+          <ShieldCheck /> FalaAtípica
+        </div>
+        <span>{session.user.name}</span>
+        <button className="light" onClick={exit}>
+          <LogOut size={18} /> Sair
+        </button>
+      </header>
+      <main className="content">
+        <div className="actions">
+          <h1>Administração</h1>
+          <button className="light" onClick={() => open(section, offset)}>
+            <RefreshCw size={17} /> Atualizar
+          </button>
+        </div>
+        {stats && (
+          <div className="stats">
+            <article>
+              Contas<strong>{stats.accounts}</strong>
+              <small>{stats.blocked} com acesso bloqueado</small>
+            </article>
+            <article>
+              Licenças ativas<strong>{stats.activeLicenses}</strong>
+              <small>
+                {stats.organizations} organizações · {stats.expiredLicenses} vencidas
+              </small>
+            </article>
+            <article>
+              Mensalidade contratada<strong>{money(stats.monthlyCents)}</strong>
+              <small>Valor previsto · sem conciliação de pagamentos</small>
+            </article>
+          </div>
+        )}
+        <nav aria-label="Administração">
+          {(Object.keys(tabs) as Section[]).map((key) => {
+            const Icon = icons[key]
+            return (
+              <button
+                key={key}
+                className={section === key ? '' : 'light'}
+                aria-current={section === key ? 'page' : undefined}
+                onClick={() => open(key)}
+              >
+                <Icon size={18} />
+                {tabs[key]}
+              </button>
+            )
+          })}
+        </nav>
+        <section className="card">
+          <div className="actions">
+            <h2>{tabs[section]}</h2>
+            {section === 'accounts' && (
+              <button onClick={() => setEdit({ kind: 'create' })}>
+                <Plus size={18} />
+                Nova conta
+              </button>
+            )}
+          </div>
+          {section === 'licenses' && (
+            <p>
+              Registre os contratos por organização. Suspender uma licença comercial mantém os acessos da
+              equipe.
+            </p>
+          )}
+          {section === 'privacy' && (
+            <p>
+              Verifique a identidade e a representação por canal privado antes de responder. Este painel
+              acompanha pedidos, sem acessar ou excluir dados clínicos.
+            </p>
+          )}
+          {section === 'audit' && (
+            <p>
+              Horários locais. A identificação dos atores usa referências internas. Nenhum texto clínico é
+              exibido.
+            </p>
+          )}
+          {notice && <p role="status">{notice}</p>}
+          {error ? (
+            <p role="alert">{error}</p>
+          ) : !result ? (
+            <p role="status">Consultando…</p>
+          ) : (
+            <>
+              {!result.list.items.length && <p>Nenhum registro nesta página.</p>}
+              <ul>
+                {result.list.items.map((row) =>
+                  'kind' in row ? (
+                    <li key={row.id}>
+                      <div>
+                        <b>
+                          {categories[row.kind]} · {progress[row.state]}
+                        </b>
+                        <small>Protocolo {row.id}</small>
+                        <small>Conta {row.accountId}</small>
+                      </div>
+                      <span>Recebido em {new Date(row.createdAt).toLocaleString('pt-BR')}</span>
+                      {row.state !== 'answered' && (
+                        <button className="light" onClick={() => setEdit({ kind: 'privacy', row })}>
+                          {row.state === 'received' ? 'Iniciar análise' : 'Registrar resposta'}
+                        </button>
+                      )}
+                    </li>
+                  ) : 'blocked' in row ? (
+                    <li key={row.id}>
+                      <div>
+                        <b>{row.name}</b>
+                        <small>{row.email}</small>
+                        <small>Ref. {row.id}</small>
+                      </div>
+                      <span>
+                        {roles[row.role]} · {row.blocked ? 'Bloqueada' : 'Ativa'}
+                      </span>
+                      <button className="light" onClick={() => setEdit({ kind: 'block', row })}>
+                        {row.blocked ? 'Desbloquear' : 'Bloquear'}
+                      </button>
+                    </li>
+                  ) : 'orgId' in row ? (
+                    <li key={row.orgId}>
+                      <div>
+                        <b>{row.name}</b>
+                        <small>
+                          {row.expiresAt
+                            ? 'Até ' + row.expiresAt.slice(0, 10).split('-').reverse().join('/') + ' UTC'
+                            : 'Sem vencimento cadastrado'}
+                        </small>
+                      </div>
+                      <span>
+                        {states[row.status]}
+                        {row.status !== 'none' && ' · ' + plans[row.plan] + ' · ' + money(row.monthlyCents)}
+                      </span>
+                      <button className="light" onClick={() => setEdit({ kind: 'license', row })}>
+                        {row.status === 'none' ? 'Conceder licença' : 'Editar licença'}
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={row.id}>
+                      <div>
+                        <b>{row.action}</b>
+                        <small>
+                          Evento {row.id} · {new Date(row.createdAt).toLocaleString('pt-BR')}
+                        </small>
+                      </div>
+                      {row.requestId && <small>Requisição {row.requestId}</small>}
+                      <span>Ator · {row.actorId ?? 'Sem identificação'}</span>
+                    </li>
+                  ),
+                )}
+              </ul>
+              <div className="actions">
+                <small>
+                  {total} registros · página {1 + offset / pageSize}
+                </small>
+                <div className="buttons">
+                  <button
+                    className="light"
+                    disabled={!offset}
+                    onClick={() => open(section, offset - pageSize)}
+                  >
+                    Anterior
+                  </button>
+                  <button
+                    className="light"
+                    disabled={offset + pageSize >= total}
+                    onClick={() => open(section, offset + pageSize)}
+                  >
+                    Próxima
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+        {edit && (
+          <Editor
+            edit={edit}
+            request={request}
+            close={(status) => {
+              setEdit(undefined)
+              if (status) open(section, offset, status)
+            }}
+          />
+        )}
+      </main>
+    </>
+  )
+}
+export function App() {
+  const [session, setSession] = useState<Session>()
+  const [notice, setNotice] = useState('')
+  const leave = useMemo(
+    () => (reason: string) => {
+      setSession(undefined)
+      setNotice(reason)
+    },
+    [],
+  )
+  return session ? <Panel session={session} leave={leave} /> : <Login enter={setSession} notice={notice} />
+}

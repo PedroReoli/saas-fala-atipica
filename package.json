@@ -14,7 +14,8 @@
     "ops": "node scripts/ops/index.mjs",
     "check": "node scripts/ops/index.mjs check repo",
     "institution": "npm --prefix Apps/Institution run dev -- --host 127.0.0.1 --strictPort",
-    "candidate": "node scripts/verify-candidate.mjs"
+    "candidate": "node scripts/verify-candidate.mjs",
+    "admin": "npm --prefix Apps/Admin run dev -- --host 127.0.0.1 --strictPort"
   },
   "name": "fala-atipica",
   "private": true

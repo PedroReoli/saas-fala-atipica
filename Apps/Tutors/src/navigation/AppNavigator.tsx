@@ -1,3 +1,4 @@
+import { Privacy } from '../family/Privacy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { Screen, Action, Field, Header, QueryState } from '../ui'
@@ -175,6 +176,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
           </View>
         </>
       )}
+      <Privacy session={session} />
       <Action label="Sair da conta" disabled={busy} variant="secondary" onPress={leave} />
     </Screen>
   )

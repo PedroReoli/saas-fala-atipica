@@ -304,3 +304,16 @@ export async function createChild(session: Session, name: string): Promise<Child
 export async function revoke(session: Session, childId: string, userId: string) {
   await request('/children/' + segment(childId) + '/links/' + segment(userId), revoked, session, 'DELETE')
 }
+
+const privacyKind = z.enum(['access','correct','remove','revoke'])
+const ticket = z.strictObject({id:z.uuid(), accountId:id,kind:privacyKind,state:z.enum(['received','review','answered']),createdAt:instant,updatedAt:instant})
+export type Ticket=z.infer<typeof ticket>
+export async function privacy(session:Session,kind?:Ticket['kind']){
+ if(kind){
+  const receipt=await request('/privacy',ticket,session,'POST',{kind})
+  if(receipt.accountId!==session.user.id||receipt.kind!==kind)throw new ApiError(502)
+ }
+ const result=await request('/privacy?limit=25',z.strictObject({items:z.array(ticket),limit:z.int(),offset:z.int(),total:z.int()}),session)
+ if(result.items.some(row=>row.accountId!==session.user.id))throw new ApiError(502)
+ return result.items
+}

@@ -28,6 +28,11 @@ require('./harness.cjs')(async ({ page, db, password, click, login, capture }) =
     }),
   ])
   await click('Trocar criança')
+  await click('Minha privacidade')
+  await click('Acesso aos meus dados')
+  await click('Confirmar pedido')
+  await page.getByText(/Acesso aos meus dados · Recebido/).waitFor()
+  await click('Fechar privacidade')
   await click('Criança 2')
   await page.getByRole('button', { name: 'Progresso', exact: true }).waitFor()
   release()
