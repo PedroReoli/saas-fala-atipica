@@ -28,6 +28,10 @@ for (const app of ['api', 'Pro', 'Institution', 'site', 'Kids', 'Tutors']) {
   if (platform === 'web') run('scripts/browser/' + app.toLowerCase() + '.cjs', join(path, 'payload'))
   packages.push({ ...manifest, path: path.slice(resolve('artifacts').length + 1) })
 }
+const paths = ['Kids', 'Tutors', 'Pro'].map((app) =>
+  join('artifacts', packages.find((item) => item.app === app).path, 'payload'),
+)
+run('scripts/browser/journey.cjs', ...paths)
 clean()
 listArtifacts()
 const filename = resolve('artifacts', 'candidate-' + revision + '-' + Date.now() + '.json')
