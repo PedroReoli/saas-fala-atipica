@@ -1,0 +1,301 @@
+const assert = require('node:assert/strict')
+const { randomBytes, randomUUID, generateKeyPairSync } = require('node:crypto')
+const { once } = require('node:events')
+const { mkdtempSync, rmSync, readFileSync } = require('node:fs')
+const { tmpdir } = require('node:os')
+const { join } = require('node:path')
+const { DatabaseSync } = require('node:sqlite')
+const test = require('node:test')
+const { OAuth2Client } = require('google-auth-library')
+const jwt = require('jsonwebtoken')
+const { io } = require('socket.io-client')
+const { createService } = require('../server')
+const { bootstrapAdmin, createAdminAuth } = require('../src/core/admin-auth')
+const { openDatabase } = require('../src/core/db')
+const { createBackup, restoreBackup } = require('../src/core/maintenance')
+
+function env(t, key, value) {
+  const old = process.env[key]
+  t.after(() => {
+    if (old === undefined) delete process.env[key]
+    else process.env[key] = old
+  })
+  if (value === undefined) delete process.env[key]
+  else process.env[key] = value
+}
+
+async function fixture(t, clientId) {
+  env(t, 'FALA_GOOGLE_CLIENT_ID', clientId)
+  env(t, 'FALA_CORS_ORIGINS', 'https://admin.example.invalid')
+  env(t, 'FALA_ADMIN_JWT_SECRET', randomBytes(32).toString('base64url'))
+  const dir = mkdtempSync(join(tmpdir(), 'fala-admin-'))
+  const file = join(dir, 'local.sqlite')
+  const db = openDatabase(file)
+  const service = createService(db)
+  const sockets = []
+  t.after(async () => {
+    sockets.forEach((socket) => socket.close())
+    await service.io.close()
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const credentials = { email: 'admin@example.invalid', password: randomUUID() }
+  const id = await bootstrapAdmin(db, { ...credentials, googleSub: clientId ? 'subject-1' : undefined })
+  service.server.listen(0, '127.0.0.1')
+  await once(service.server, 'listening')
+  const origin = 'http://127.0.0.1:' + service.server.address().port
+  async function call(
+    path,
+    token,
+    body,
+    status = 200,
+    method = body ? 'POST' : 'GET',
+    source = 'http://127.0.0.1:5175',
+  ) {
+    const response = await fetch(origin + '/api/v1' + path, {
+      method,
+      headers: {
+        origin: source,
+        'content-type': 'application/json',
+        ...(token ? { authorization: 'Bearer ' + token } : {}),
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
+    })
+    const value = await response.json()
+    assert.equal(response.status, status, path + ' ' + (value.error?.code ?? ''))
+    if (status !== 200) assert.equal(value.data, undefined)
+    return value.data
+  }
+  function socket(token) {
+    const connection = io(origin, {
+      auth: { token },
+      transports: ['websocket'],
+      reconnection: false,
+      forceNew: true,
+    })
+    sockets.push(connection)
+    return connection
+  }
+  return { id, db, dir, file, credentials, call, socket }
+}
+
+test(
+  'sessões administrativas isoladas, bloqueio imediato e auditoria mínima',
+  { timeout: 60000 },
+  async (t) => {
+    const { id, db, dir, file, credentials, call, socket } = await fixture(t)
+    await assert.rejects(bootstrapAdmin(db, credentials), /já inicializado/)
+    await call('/admin/google', null, { idToken: 'indisponivel' }, 503)
+    await call('/admin/login', null, { ...credentials, password: randomUUID() }, 401)
+    const { token, user } = await call('/admin/login', null, credentials)
+    const claims = jwt.decode(token)
+    assert.equal(user.id, id)
+    assert.equal(claims.sub, id)
+    assert.equal(claims.exp - claims.iat, 900)
+    assert.ok(claims.jti && !claims.email)
+    await call('/admin/me', token, undefined, 200, 'GET', 'https://admin.example.invalid')
+    await call('/admin/me', token, undefined, 403, 'GET', 'https://outro.example.invalid')
+    await call('/admin/me', token + 'a', undefined, 401)
+    await call('/children', token, undefined, 401)
+    await once(socket(token), 'connect_error')
+    const form = { email: 'familia@example.invalid', name: 'Família', role: 'tutor', password: randomUUID() }
+    await call('/admin/accounts', token, { ...form, role: 'admin' }, 400)
+    await call('/admin/accounts', token, { ...form, email: credentials.email.toUpperCase() }, 409)
+    const account = await call('/admin/accounts', token, form)
+    assert.equal(account.blocked, false)
+    assert.equal(account.password, undefined)
+    await call('/admin/accounts', token, form, 409)
+    const accountPath = '/admin/accounts/' + account.id
+    const ordinary = { email: form.email, password: form.password }
+    const first = await call('/login', null, ordinary)
+    const second = await call('/login', null, ordinary)
+    await call('/admin/accounts', first.token, undefined, 401)
+    const client = socket(first.token)
+    await once(client, 'connect')
+    const disconnected = once(client, 'disconnect')
+    await call(accountPath, token, { blocked: true, role: 'admin' }, 400, 'PATCH')
+    await call('/admin/accounts/' + id, token, { blocked: true }, 404, 'PATCH')
+    assert.equal((await call(accountPath, token, { blocked: true }, 200, 'PATCH')).blocked, true)
+    await disconnected
+    await call('/me', first.token, undefined, 401)
+    await call('/me', second.token, undefined, 401)
+    await call('/login', null, ordinary, 401)
+    assert.equal((await call('/admin/dashboard', token)).blocked, 1)
+    await call(accountPath, token, { blocked: false }, 200, 'PATCH')
+    await call('/me', first.token, undefined, 401)
+    await call('/login', null, ordinary)
+    const accounts = await call('/admin/accounts?limit=1&offset=0', token)
+    assert.deepEqual(accounts, { items: [account], total: 1, limit: 1, offset: 0 })
+    const audit = await call('/admin/audit?limit=100', token)
+    assert.ok(audit.items.some((row) => row.action.startsWith('denied.401')))
+    assert.ok(audit.items.some((row) => row.action.endsWith('.block') && row.actorId === id))
+    for (const row of audit.items)
+      assert.deepEqual(Object.keys(row).sort(), ['action', 'actorId', 'createdAt', 'id', 'requestId'])
+    for (const secret of [form.email, user.email, form.password, credentials.password, token, first.token])
+      assert.ok(!JSON.stringify(audit).includes(secret))
+    const cursor = audit.items[1].id
+    await call('/admin/dashboard', token)
+    const next = await call('/admin/audit?limit=1&beforeId=' + cursor, token)
+    assert.deepEqual(next.items, [audit.items[2]])
+    await call('/admin/audit?beforeId=0', token, undefined, 400)
+    assert.ok(audit.items.find((row) => row.action.endsWith('.block')).requestId)
+    const saved = await createBackup(file, dir)
+    const restored = await restoreBackup(saved.filename, dir)
+    assert.equal(saved.counts.admin_sessions, 1)
+    assert.equal(restored.counts.admin_sessions, 0)
+    const copy = openDatabase(restored.filename)
+    try {
+      assert.ok(!createAdminAuth().authenticate(copy, token))
+    } finally {
+      copy.close()
+    }
+    await call('/admin/logout', token, {})
+    await call('/admin/me', token, undefined, 401)
+    assert.equal(db.prepare('SELECT count(*) n FROM admin_sessions').get().n, 0)
+  },
+)
+
+test('licenças versionadas, paginação e faturamento mensal vigente', async (t) => {
+  const { db, credentials, call } = await fixture(t)
+  db.exec("INSERT INTO orgs VALUES ('a','Escola A'),('b','Escola B')")
+  const { token } = await call('/admin/login', null, credentials)
+  const first = await call('/admin/licenses?limit=1', token)
+  assert.equal(first.total, 2)
+  assert.equal(first.items[0].status, 'none')
+  assert.equal((await call('/admin/licenses?offset=1', token)).items[0].orgId, 'b')
+  const patch = (id, body, status = 200) => call('/admin/licenses/' + id, token, body, status, 'PATCH')
+  const input = {
+    plan: 'basic',
+    monthlyCents: 10050,
+    status: 'active',
+    expiresAt: '2099-01-01T00:00:00Z',
+    version: 0,
+  }
+  await patch('a', { ...input, monthlyCents: -1 }, 400)
+  await patch('x', input, 404)
+  assert.equal((await patch('a', input)).version, 1)
+  await patch('a', input, 409)
+  assert.equal((await patch('b', { ...input, expiresAt: '2000-01-01T00:00:00Z' })).status, 'expired')
+  assert.deepEqual(await call('/admin/dashboard', token), {
+    accounts: 0,
+    blocked: 0,
+    organizations: 2,
+    activeLicenses: 1,
+    expiredLicenses: 1,
+    monthlyCents: 10050,
+  })
+  await patch('a', { ...input, status: 'suspended', version: 1 })
+  assert.equal((await call('/admin/dashboard', token)).monthlyCents, 0)
+  db.exec('UPDATE admin_sessions SET expires_at=1')
+  await call('/admin/me', token, undefined, 401)
+})
+
+test('Google verifica assinatura em biblioteca oficial e exige vínculo e uso único', async (t) => {
+  const audience = 'cliente-teste.apps.googleusercontent.com'
+  const { call, id, file, dir } = await fixture(t, audience)
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  t.mock.method(OAuth2Client.prototype, 'getFederatedSignonCertsAsync', async () => ({
+    certs: { local: publicKey.export({ format: 'pem', type: 'spki' }) },
+  }))
+  const valid = {
+    email_verified: true,
+    email: 'admin@example.invalid',
+    sub: 'subject-1',
+    aud: audience,
+    iss: 'https://accounts.google.com',
+    exp: Math.floor(Date.now() / 1000) + 300,
+  }
+  function sign(extra = {}) {
+    return jwt.sign({ ...valid, ...extra }, privateKey, { algorithm: 'RS256', keyid: 'local' })
+  }
+  const exchange = (idToken, status) => call('/admin/google', null, { idToken }, status)
+  for (const change of [
+    { email_verified: false },
+    { email: 'other@example.invalid' },
+    { sub: 'unlinked' },
+    { aud: 'outro' },
+    { iss: 'https://other.example.invalid' },
+    { exp: Math.floor(Date.now() / 1000) - 1 },
+  ])
+    await exchange(sign(change), 401)
+  const saved = await createBackup(file, dir)
+  const signed = sign()
+  await exchange(signed.slice(0, -8) + 'invalido', 401)
+  const accepted = await exchange(signed, 200)
+  assert.equal(accepted.user.id, id)
+  await exchange(signed, 401)
+  await call('/admin/me', accepted.token)
+  const restored = await restoreBackup(saved.filename, dir)
+  const copy = openDatabase(restored.filename)
+  try {
+    assert.equal(copy.prepare('SELECT count(*) n FROM google_exchanges').get().n, 0)
+    const redeem = await createAdminAuth().exchange({
+      db: copy,
+      body: { idToken: signed },
+      fail(status) {
+        throw new Error('Recusado ' + status)
+      },
+    })
+    assert.throws(redeem, /Recusado 401/)
+    assert.equal(copy.prepare('SELECT count(*) n FROM admin_sessions').get().n, 0)
+  } finally {
+    copy.close()
+  }
+})
+
+test('configuração recusa origens amplas e chaves inválidas', (t) => {
+  const db = openDatabase(':memory:')
+  t.after(() => db.close())
+  env(t, 'FALA_CORS_ORIGINS', 'https://*.example.invalid')
+  assert.throws(() => createService(db), /HTTPS/)
+  env(t, 'FALA_ADMIN_JWT_SECRET', 'curta')
+  assert.throws(() => createAdminAuth(), /JWT/)
+})
+
+test('migração de jogos preserva histórico, unicidade e índice', () => {
+  const db = new DatabaseSync(':memory:')
+  try {
+    const apply = (file) => db.exec(readFileSync(join(__dirname, '../migrations', file), 'utf8'))
+    apply('001-core.sql')
+    apply('002-activity.sql')
+    db.exec(`INSERT INTO users VALUES('kid','kid@example.invalid','Exemplo','kid','invalid');
+      INSERT INTO children VALUES('child','Criança');
+      INSERT INTO attempts VALUES ('1','child','kid','a','palavras','geral',1,1,0,5,'2026-01-01T00:00:00Z')`)
+    apply('007-games.sql')
+    assert.equal(db.prepare('SELECT game FROM attempts').get().game, 'palavras')
+    const add = db.prepare(
+      "INSERT INTO attempts VALUES (?,'child','kid',?,?,'geral',1,1,0,5,'2026-01-01T00:00:00Z')",
+    )
+    for (const game of [
+      'trilha-das-silabas',
+      'casa-das-rimas',
+      'cesto-das-coisas',
+      'antes-e-depois',
+      'mapa-dos-bichos',
+    ])
+      add.run(randomUUID(), randomUUID(), game)
+    assert.throws(() => add.run('2', 'a', 'palavras'), /UNIQUE/)
+    assert.ok(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='attempts_by_child'").get())
+    assert.equal(db.prepare('PRAGMA foreign_key_check').get(), undefined)
+  } finally {
+    db.close()
+  }
+})
+
+test('auditoria aceita novos eventos e rejeita alteração, remoção e substituição', (t) => {
+  const db = openDatabase(':memory:')
+  t.after(() => db.close())
+  db.exec("INSERT INTO audit(action) VALUES ('primeiro')")
+  assert.throws(() => db.exec("UPDATE audit SET action='outro'"), /append-only/)
+  assert.throws(() => db.exec('DELETE FROM audit'), /append-only/)
+  assert.throws(() => db.exec("INSERT OR REPLACE INTO audit(id,action) VALUES(1,'outro')"), /append-only/)
+  db.exec("INSERT INTO audit(action) VALUES ('segundo')")
+  assert.deepEqual(
+    db
+      .prepare('SELECT action FROM audit ORDER BY id')
+      .all()
+      .map((row) => row.action),
+    ['primeiro', 'segundo'],
+  )
+})

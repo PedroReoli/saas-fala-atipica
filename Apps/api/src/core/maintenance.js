@@ -118,12 +118,25 @@ function invalidateAccess(filename) {
   try {
     db.exec('PRAGMA trusted_schema = OFF')
     const expected = inspect(db)
-    const revoked = transaction(db, () => ({
-      sessions: db.prepare('DELETE FROM auth_sessions').run().changes,
-      invitations: db.prepare('DELETE FROM invitations WHERE accepted IS NULL').run().changes,
-      ...(Object.hasOwn(expected.counts, "org_invitations") ? { organizationInvitations: db.prepare("DELETE FROM org_invitations WHERE accepted_at IS NULL").run().changes } : {}),
-    }))
+    const revoked = transaction(db, () => {
+      if (Object.hasOwn(expected.counts, 'google_recovery')) {
+        const changed = db.prepare(
+          'UPDATE google_recovery SET invalid_through=max(invalid_through,unixepoch()) WHERE id=1',
+        ).run()
+        if (changed.changes !== 1) throw Error('Falta o controle de recuperação de acesso.')
+      }
+      const result = {
+        sessions: db.prepare('DELETE FROM auth_sessions').run().changes,
+        invitations: db.prepare('DELETE FROM invitations WHERE accepted IS NULL').run().changes,
+      }
+      if (Object.hasOwn(expected.counts, 'admin_sessions'))
+        result.sessions += db.prepare('DELETE FROM admin_sessions').run().changes
+      if (Object.hasOwn(expected.counts, 'org_invitations'))
+        result.organizationInvitations = db.prepare('DELETE FROM org_invitations WHERE accepted_at IS NULL').run().changes
+      return result
+    })
     expected.counts.auth_sessions = 0
+    if (Object.hasOwn(expected.counts, 'admin_sessions')) expected.counts.admin_sessions = 0
     expected.counts.invitations -= revoked.invitations
     if (revoked.organizationInvitations) expected.counts.org_invitations -= revoked.organizationInvitations
     if (!isDeepStrictEqual(inspect(db), expected)) throw new Error('Contagens divergentes na restauração.')

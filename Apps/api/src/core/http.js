@@ -1,6 +1,7 @@
 const { z } = require('zod')
 const { transaction } = require('./db')
 const { authenticate } = require('./identity')
+const { createAdminAuth } = require('./admin-auth')
 const { document } = require('../../config/swagger')
 
 class Failure extends Error {
@@ -24,6 +25,7 @@ function linked(db, user, child) {
     .get(user.id, child)
 }
 function mount(app, db, events, modules) {
+  const adminAuth = createAdminAuth()
   const routes = []
   function register(spec) {
     const id = spec.method + spec.path.replace(/[/:]+/g, '_')
@@ -39,8 +41,17 @@ function mount(app, db, events, modules) {
   const contract = document(routes)
   for (const r of routes) {
     app[r.method]('/api/v1' + r.path, async (req, res) => {
-      const token = /^Bearer ([\w-]+)$/.exec(req.get('authorization'))?.[1]
-      const user = r.roles.length ? authenticate(db, token) : null
+      const token = /^Bearer ([\w.-]+)$/.exec(req.get('authorization'))?.[1]
+      const identify = r.admin ? adminAuth.authenticate : authenticate
+      const user = r.roles.length ? identify(db, token) : null
+      req.refusal = (status) => {
+        db.prepare('INSERT INTO audit(actor_id,admin_id,action,request_id) VALUES(?,?,?,?)').run(
+          r.admin ? null : (user?.id ?? null),
+          r.admin ? (user?.id ?? null) : null,
+          'denied.' + status + '.' + r.id,
+          req.id ?? null,
+        )
+      }
       if (r.roles.length && !user) fail(401, 'NO_SESSION', 'Entre novamente.')
       if (user && !r.roles.includes(user.role)) fail(403, 'FORBIDDEN', 'Acesso negado.')
       if (r.body && !req.is('application/json')) fail(415, 'JSON_REQUIRED', 'Envie JSON.')
@@ -53,6 +64,8 @@ function mount(app, db, events, modules) {
         query,
         body,
         db,
+        adminAuth,
+        requestId: req.id ?? null,
         user,
         token,
         fail,
@@ -64,12 +77,15 @@ function mount(app, db, events, modules) {
       if (['/login', '/logout'].includes(r.path)) {
         data = r.output.parse(await r.handle(context))
       } else {
+        if (r.prepare) context.prepared = await r.prepare(context)
         data = transaction(db, () => {
+          if (r.admin && r.roles.length && !identify(db, token)) fail(401, 'NO_SESSION', 'Entre novamente.')
           if (params.childId && !linked(db, user, params.childId))
             fail(404, 'NO_LINK', 'Recurso indisponível.')
           const value = r.output.parse(r.handle(context))
           // PATCH usa ações enumeradas no contrato. Nunca registrar texto livre ou código de convite.
-          const action = r.method === 'patch' && body.action ? r.id + '.' + body.action : r.id
+          const detail = context.auditAction ?? (r.method === 'patch' ? body.action : null)
+          const action = detail ? r.id + '.' + detail : r.id
           const resource =
             context.auditResource ??
             params.reportId ??
@@ -81,17 +97,22 @@ function mount(app, db, events, modules) {
             null
           const target =
             context.auditTarget ?? params.userId ?? (params.orgId ? params.childId : null) ?? null
-          db.prepare('INSERT INTO audit(actor_id,action,resource_id,target_id) VALUES(?,?,?,?)').run(
-            user.id,
+          db.prepare(
+            'INSERT INTO audit(actor_id,admin_id,action,resource_id,target_id,request_id) VALUES(?,?,?,?,?,?)',
+          ).run(
+            r.admin ? null : context.user.id,
+            r.admin ? context.user.id : null,
             action,
             resource,
             target,
+            req.id ?? null,
           )
           return value
         })
       }
       res.json({ data })
-      if (event || r.path === '/logout' || r.method === 'delete') events(params.childId, event)
+      if (event || context.refreshSockets || r.path === '/logout' || r.method === 'delete')
+        events(params.childId, event)
     })
   }
   return { contract, routes }
@@ -115,6 +136,13 @@ function handleError(error, req, res, next) {
     status = 503
     code = 'BUSY'
     message = 'Serviço ocupado. Tente novamente.'
+  }
+  if ([401, 403, 404].includes(status) && req.refusal) {
+    try {
+      req.refusal(status)
+    } catch {
+      console.error(JSON.stringify({ requestId: req.id, code: 'AUDIT_FAILED' }))
+    }
   }
   if (status >= 500) console.error(JSON.stringify({ requestId: req.id, status, code }))
   res.status(status).json({ error: { code, message }, requestId: req.id })

@@ -1,6 +1,6 @@
 const logger = require('../utils/logger');
 
-const clients = new Set(['kids', 'tutors', 'pro', 'institution']);
+const clients = new Set(['kids', 'tutors', 'pro', 'institution', 'admin']);
 
 module.exports = function loggerMiddleware(req, res, next) {
   const start = Date.now();

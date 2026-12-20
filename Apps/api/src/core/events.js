@@ -9,10 +9,22 @@ function connect(server, db, allowed) {
     allowRequest: (req, callback) =>
       callback(null, !req.headers.origin || allowed.includes(req.headers.origin)),
   })
+  const permitted = (user) => user && ['kid', 'tutor', 'pro'].includes(user.role)
+  const audit = (user, action, childId = null) =>
+    db
+      .prepare('INSERT INTO audit(actor_id,action,resource_id) VALUES (?,?,?)')
+      .run(user?.id ?? null, action, childId)
   io.use((socket, next) => {
-    const user = authenticate(db, socket.handshake.auth?.token)
-    if (!user || !['kid', 'tutor', 'pro'].includes(user.role)) return next(new Error('Acesso negado.'))
-    next()
+    try {
+      const user = authenticate(db, socket.handshake.auth?.token)
+      if (!permitted(user)) {
+        audit(user, 'denied.socket')
+        return next(new Error('Acesso negado.'))
+      }
+      next()
+    } catch {
+      next(new Error('Acesso indisponível.'))
+    }
   })
   io.on('connection', (socket) => {
     // O cliente não escolhe salas nem publica eventos de domínio.
@@ -22,8 +34,11 @@ function connect(server, db, allowed) {
     for (const socket of io.sockets.sockets.values()) {
       try {
         const user = authenticate(db, socket.handshake.auth.token)
-        if (!user) socket.disconnect(true)
-        else if (kind && linked(db, user, childId)) socket.emit('activity.changed', { version: 1, childId })
+        if (!permitted(user)) socket.disconnect(true)
+        else if (kind && linked(db, user, childId)) {
+          audit(user, 'socket.activity', childId)
+          socket.emit('activity.changed', { version: 1, childId })
+        }
       } catch {
         socket.disconnect(true)
       }

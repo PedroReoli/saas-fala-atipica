@@ -70,7 +70,7 @@ test('parâmetros, segurança e exemplos respeitam os esquemas publicados em JSO
     const keys = [...path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]).sort()
     const pathParams = operation.parameters.filter(param => param.in === 'path')
     assert.deepEqual(pathParams.map(param => param.name).sort(), keys, name)
-    assert.deepEqual(operation.security, name === 'POST /api/v1/login' ? [] : [{ bearer: [] }], name)
+    assert.deepEqual(operation.security, ['POST /api/v1/login','POST /api/v1/admin/login','POST /api/v1/admin/google'].includes(name) ? [] : [{ bearer: [] }], name)
     for (const param of operation.parameters) {
       if (param.in === 'path') assert.equal(param.required, true, name)
       if (param.in === 'path' || param.example !== undefined || param.schema.default !== undefined) {

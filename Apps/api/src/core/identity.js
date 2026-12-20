@@ -38,8 +38,8 @@ async function matchesPassword(password, stored) {
   return timingSafeEqual(candidate, valid ? Buffer.from(hash, 'hex') : Buffer.alloc(64)) && valid
 }
 
-function audit(db, actor, action, resource = null) {
-  db.prepare('INSERT INTO audit (actor_id, action, resource_id) VALUES (?, ?, ?)').run(actor, action, resource)
+function audit(db, actor, action, resource = null, requestId = null) {
+  db.prepare('INSERT INTO audit (actor_id, action, resource_id, request_id) VALUES (?, ?, ?, ?)').run(actor, action, resource, requestId)
 }
 
 async function prepareUser({ id, name, email, role, password }) {
@@ -74,19 +74,19 @@ function reserveAttempt(db, account) {
   })
 }
 
-async function login(db, email, password) {
+async function login(db, email, password, requestId) {
   email = normalizeEmail(email)
   if (!email || !validPassword(password)) return null
   const account = digest(email)
   if (!reserveAttempt(db, account)) return null
   const row = db.prepare('SELECT id, password_hash FROM users WHERE email = ?').get(email)
   if (!await matchesPassword(password, row?.password_hash)) {
-    audit(db, null, 'login.denied')
+    if(!requestId) audit(db, null, 'login.denied')
     return null
   }
   return transaction(db, () => {
     // O reset pode ter ocorrido enquanto o scrypt estava em execução.
-    const user = db.prepare('SELECT id, name, email, role FROM users WHERE id = ? AND password_hash = ?')
+    const user = db.prepare('SELECT id, name, email, role FROM users WHERE id = ? AND password_hash = ? AND NOT EXISTS (SELECT 1 FROM blocked_accounts WHERE user_id=users.id)')
       .get(row.id, row.password_hash)
     if (!user) return null
     const now = Date.now()
@@ -96,7 +96,7 @@ async function login(db, email, password) {
     db.prepare('DELETE FROM login_attempts WHERE account_hash = ?').run(account)
     db.prepare('INSERT INTO auth_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
       .run(digest(token), user.id, now, expiry)
-    audit(db, user.id, 'login.accepted')
+    audit(db, user.id, 'login.accepted', null, requestId)
     return { token, user: { ...user }, expiresAt: new Date(expiry).toISOString() }
   })
 }
@@ -104,17 +104,17 @@ async function login(db, email, password) {
 function authenticate(db, token) {
   if (!validToken(token)) return null
   const user = db.prepare(`SELECT u.id, u.name, u.email, u.role FROM users u
-    JOIN auth_sessions s ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`)
+    JOIN auth_sessions s ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND NOT EXISTS (SELECT 1 FROM blocked_accounts WHERE user_id=u.id)`)
     .get(digest(token), Date.now())
   return user ? { ...user } : null
 }
 
-function logout(db, token) {
+function logout(db, token, requestId) {
   if (!validToken(token)) return false
   return transaction(db, () => {
     const session = db.prepare('DELETE FROM auth_sessions WHERE token_hash = ? RETURNING user_id').get(digest(token))
     if (!session) return false
-    audit(db, session.user_id, 'logout')
+    audit(db, session.user_id, 'logout', null, requestId)
     return true
   })
 }
@@ -132,4 +132,4 @@ async function resetPassword(db, id, password) {
   })
 }
 
-module.exports = { prepareUser, createUser, login, authenticate, logout, resetPassword }
+module.exports = { reserveAttempt, hashPassword, matchesPassword, prepareUser, createUser, login, authenticate, logout, resetPassword }

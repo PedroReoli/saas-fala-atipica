@@ -10,7 +10,26 @@ const swagger = require('swagger-ui-express')
 const { mount, fail, handleError } = require('./src/core/http')
 const { connect } = require('./src/core/events')
 const { openDatabase } = require('./src/core/db')
-const modules = [require('./src/access'), require('./src/activity'), require('./src/clinical'), require('./src/institution'), require('./src/collective')]
+const modules = [
+  require('./src/admin'),
+  require('./src/privacy'),
+  require('./src/access'),
+  require('./src/activity'),
+  require('./src/clinical'),
+  require('./src/institution'),
+  require('./src/collective'),
+]
+
+function configuredOrigins() {
+  const value = process.env.FALA_CORS_ORIGINS?.trim()
+  if (!value) return []
+  return value.split(',').map((item) => {
+    const origin = item.trim()
+    if (!/^https:\/\/[^/?#@*\\\s]+$/i.test(origin) || new URL(origin).origin !== origin)
+      throw Error('Use origens HTTPS exatas em FALA_CORS_ORIGINS.')
+    return origin
+  })
+}
 
 function createService(db, origins = []) {
   const app = express()
@@ -18,12 +37,13 @@ function createService(db, origins = []) {
   const allowed = [
     ...new Set([
       ...origins,
-      ...[5173, 5174, 8081, 8082].flatMap((port) =>
+      ...configuredOrigins(),
+      ...[5173, 5174, 5175, 8081, 8082].flatMap((port) =>
         ['127.0.0.1', 'localhost'].map((host) => 'http://' + host + ':' + port),
       ),
     ]),
   ]
-  const { io, publish } = connect(server, db, allowed)
+  let publish
   app.disable('x-powered-by')
   app.use(
     helmet({
@@ -31,6 +51,7 @@ function createService(db, origins = []) {
       contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
     }),
   )
+  app.use(require('./src/middleware/loggerMiddleware'))
   app.use((req, res, next) => {
     req.id = randomUUID()
     res.set({ 'X-Request-Id': req.id, 'Cache-Control': 'no-store' })
@@ -40,7 +61,6 @@ function createService(db, origins = []) {
       fail(403, 'ORIGIN', 'Origem não autorizada.')
     next()
   })
-  app.use(require('./src/middleware/loggerMiddleware'))
   app.use(
     cors({
       origin: allowed,
@@ -57,13 +77,16 @@ function createService(db, origins = []) {
       handler: () => fail(429, 'LIMIT', 'Aguarde um minuto antes de repetir.'),
     })
   app.use('/api/v1', limit(180))
-  app.use('/api/v1/login', limit(30))
+  app.use(['/api/v1/login', '/api/v1/admin/login', '/api/v1/admin/google'], limit(30))
   app.use(express.json({ limit: '32kb', inflate: false }))
   app.get('/api/health', (req, res) => {
     db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get()
     res.json({ status: 'online', timestamp: new Date().toISOString(), uptime: process.uptime() })
   })
-  const { contract, routes } = mount(app, db, publish, modules)
+  const { contract, routes } = mount(app, db, (...args) => publish(...args), modules)
+  const sockets = connect(server, db, allowed)
+  publish = sockets.publish
+  const { io } = sockets
   app.get('/api/docs.json', (req, res) => res.json(contract))
   app.use(
     '/api/docs',

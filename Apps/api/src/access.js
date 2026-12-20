@@ -32,9 +32,9 @@ module.exports = function access(register) {
     example: { email: sample.email, password: 'exemplo-nao-utilizavel' },
     output: z.strictObject({ token: z.string().length(43), user: profile, expiresAt: z.iso.datetime() }),
     sample: { token: 'Z'.repeat(43), user: sample, expiresAt: '2026-12-20T16:00:00.000Z' },
-    async handle({ body, db, fail }) {
+    async handle({ body, db, fail, requestId }) {
       return (
-        (await login(db, body.email, body.password)) ??
+        (await login(db, body.email, body.password, requestId)) ??
         fail(401, 'INVALID_LOGIN', 'Confira suas credenciais ou aguarde para tentar novamente.')
       )
     },
@@ -57,8 +57,8 @@ module.exports = function access(register) {
     description: 'Revoga imediatamente este token.',
     output: z.strictObject({ revoked: z.boolean() }),
     sample: { revoked: true },
-    handle({ db, token }) {
-      return { revoked: logout(db, token) }
+    handle({ db, token, requestId }) {
+      return { revoked: logout(db, token, requestId) }
     },
   })
   route({
