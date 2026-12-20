@@ -10,7 +10,7 @@
 
 ## Por onde começar
 
-Manter os atalhos atuais durante a transição. Projetar `FalaAtipica.cmd` e `npm run ops` sobre os mesmos comandos Node. Na VPS, oferecer argumentos não interativos e saída por código de processo.
+Manter os atalhos atuais durante a transição. Projetar `FalaAtipica.cmd` e o script `ops` sobre os mesmos comandos Node. Na VPS, oferecer argumentos não interativos e saída por código de processo.
 
 ## Ordem de execução
 

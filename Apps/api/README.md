@@ -8,6 +8,6 @@ A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e exe
 
 ## Verificação local
 
-Abrir [health](http://localhost:3001/api/health) e [Swagger](http://localhost:3001/api/docs) na porta padrão. As escritas alteram a pasta Apps/Mockup. Não expor a API do MVP na internet.
+Abrir [health](http://127.0.0.1:3001/api/health) e [Swagger](http://127.0.0.1:3001/api/docs) na porta padrão. As escritas alteram a pasta Apps/Mockup. Não expor a API do MVP na internet.
 
 [Etapa de evolução](../../.SPRINTS/05-api-data.md) · [Índice de documentação](../../.docs/README.md)

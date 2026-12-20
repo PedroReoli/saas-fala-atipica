@@ -6,6 +6,12 @@
 
 Hoje, [jsonService](../Apps/api/services/jsonService.js) usa `Apps/Mockup`. Existem também cópias em `Apps/Kids/mockup-data` e `Apps/Tutors/mockup-data`. Não há migração SQL versionada na base examinada. O [estudo de Supabase](../.old-archives/mvp/docs/%5BMIGRACAO-SUPABASE%5D.md) é uma proposta. PostgreSQL com Supabase é o candidato inicial. Confirmar provedor, custos, residência dos dados, backups e papéis antes de adotar.
 
+### Falhas observadas no MVP
+
+A [S01](../.SPRINTS/01-baseline.md) reproduziu dois casos em arquivos sintéticos. Se a leitura dos usuários falha depois da escrita, a rota Kids responde 500 e a tentativa permanece no histórico. Se o JSON do progresso está truncado, a consulta retorna 200 com histórico vazio e o envio seguinte substitui o histórico anterior. Reenviar após erro pode duplicar a atividade. A migração precisa preservar o original, rejeitar arquivos inválidos e conferir a identidade de cada tentativa.
+
+A [S02](../.SPRINTS/02-foundation.md) corrigiu o destino do log HTTP para `Apps/logs` e testou a remoção da query. Os registros de console dos roteadores ainda exigem revisão. Retirar um arquivo do índice não apaga o histórico Git.
+
 ## Esboço lógico para revisão
 
 | Domínio | Entidades propostas | Garantia a testar |

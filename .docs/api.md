@@ -4,18 +4,18 @@
 
 ## Hoje · demonstração isolada
 
-A raiz do serviço é [Apps/api](../Apps/api/README.md). Execute `npm run api` na raiz do projeto. A porta padrão é 3001, configurável por `PORT`. O [servidor](../Apps/api/server.js) publica a [interface Swagger](http://localhost:3001/api/docs), o [documento OpenAPI](http://localhost:3001/api/docs.json) e [health](http://localhost:3001/api/health).
+A raiz do serviço é [Apps/api](../Apps/api/README.md). Execute `npm run api` na raiz do projeto. O processo escuta somente em `127.0.0.1`. A porta padrão é 3001. Se estiver ocupada, escolha uma porta livre em `PORT` e ajuste as URLs dos clientes e testes. A [S02](../.SPRINTS/02-foundation.md) confirmou o endereço de escuta na porta 18306. O [servidor](../Apps/api/server.js) publica a [interface Swagger](http://127.0.0.1:3001/api/docs), o [documento OpenAPI](http://127.0.0.1:3001/api/docs.json) e [health](http://127.0.0.1:3001/api/health).
 
 ```cmd
-curl.exe -i http://localhost:3001/api/health
-curl.exe -i http://localhost:3001/api/docs.json
+curl.exe -i http://127.0.0.1:3001/api/health
+curl.exe -i http://127.0.0.1:3001/api/docs.json
 ```
 
 Health informa status, timestamp e tempo ativo. Não verifica que o histórico foi gravado, que um usuário está autorizado ou que os eventos chegaram ao destino.
 
 ## Inventário de rotas do MVP
 
-Leitura estática de `02d2850`. Prefixar cada grupo com `/api`. Foram contadas 42 operações Express nos roteadores abaixo, excluindo health e documentação. A [configuração OpenAPI 3.0.0](../Apps/api/config/swagger.js) lê comentários dos roteadores. Sete caminhos aparecem anotados. Gerar e comparar o documento em execução permanece pendente.
+Medição da [S01](../.SPRINTS/01-baseline.md) em `97417ca`. Prefixar cada grupo com `/api`. Foram contadas 42 operações Express nos roteadores abaixo, excluindo health e documentação. A [configuração OpenAPI 3.0.0](../Apps/api/config/swagger.js) lê comentários dos roteadores. O [ensaio do MVP](../.SPRINTS/evidencias/api-mvp.mjs) comparou o documento servido com as declarações dos roteadores e encontrou 7 dos 42 pares de método e caminho. A comparação ainda não verifica os schemas das respostas.
 
 | Grupo | Operações | O que contém |
 | --- | ---: | --- |
@@ -46,9 +46,13 @@ O envelope comum em [helpers.js](../Apps/api/utils/helpers.js) traz `success` e 
 
 No caminho de sucesso, o servidor responde HTTP 201 com `progressId`, `newAchievements`, `nextLevel` e `totalGames` dentro de `data`. A falta de `score` segue o caminho HTTP 400 com `MISSING_FIELDS`. O valor zero precisa permanecer válido. O contrato futuro deve declarar unidade de tempo, faixa e fórmula do score e vínculo com a identidade autenticada. Confirmar o identificador gravado em uma consulta posterior. Na versão futura, usar o evento apenas como aviso para recarregar dados autorizados.
 
+### Resultado do ensaio HTTP em 97417ca
+
+Sem login, o envio repetido da mesma tentativa gerou dois registros. Ambos os identificadores apareceram em `GET /api/tutors/progress/demo-child-01` e `GET /api/pro/reports/demo-child-01`. Após reiniciar o serviço, o relatório também continha a nota enviada por `POST /api/pro/session`. A [tela de notas](../Apps/Pro/src/pages/SessionNotesPage.tsx) não chamou essa operação ao salvar. A integração pela interface continua pendente.
+
 ### Incompatibilidade que merece regressão
 
-A [lista do Pro](../Apps/Pro/src/pages/ReportsPage.tsx) pede `loadReports('all')` e espera `relatorios`. A rota `GET /api/pro/reports/:patientId` monta um objeto individual. O [cliente](../Apps/Pro/src/services/mockDataService.ts) ainda pode devolver `reports`. Definir consultas de lista e detalhe, testar os três estados de lista (itens, vazia, erro) e proibir a substituição por pacientes fictícios em ambiente real.
+A [lista do Pro](../Apps/Pro/src/pages/ReportsPage.tsx) pede `loadReports('all')` e espera `relatorios`. A rota `GET /api/pro/reports/:patientId` monta um objeto individual. No ensaio, `all` foi interpretado como identificador de paciente e retornou HTTP 200 com histórico vazio. O [cliente](../Apps/Pro/src/services/mockDataService.ts) ainda pode devolver `reports`. Definir consultas de lista e detalhe, testar os três estados de lista (itens, vazia, erro) e proibir a substituição por pacientes fictícios em ambiente real.
 
 ## Entrega proposta de Swagger
 

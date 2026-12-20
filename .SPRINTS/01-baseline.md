@@ -42,7 +42,7 @@ Clone local descartável, Linux, Node 22.23.5 e npm 10.9.9, 2 CPUs, 7,8 GiB de R
 
 #### API
 
-Em `Apps/api` do clone original, `npm ci --no-fund --no-audit` instalou 152 pacotes em 3,05 s (0). `npm test` falhou por definição (1). Sem scripts de lint, tipos ou build. Executar `node /caminho/absoluto/api-mvp.mjs` com [o script desta ficha](evidencias/api-mvp.mjs) a partir desse diretório. O script cria cópia temporária com família sintética e escuta somente em 127.0.0.1:18301. Encerrar e descartar o clone desfaz o ensaio.
+Em `Apps/api` do clone original, `npm ci --no-fund --no-audit` instalou 152 pacotes em 3,05 s (0). `npm --prefix Apps/api test` falhou por definição (1). Sem scripts de lint, tipos ou build. Executar `node /caminho/absoluto/api-mvp.mjs` com [o script desta ficha](evidencias/api-mvp.mjs) a partir desse diretório. O script cria cópia temporária com família sintética e escuta somente em 127.0.0.1:18301. Encerrar e descartar o clone desfaz o ensaio.
 
 Duas execuções pelo agente e uma revisão pelo coordenador terminaram com código 0, reproduzindo os defeitos abaixo. Os tempos dos dois ciclos POST Kids → GET Tutors → GET Pro foram 52/45 ms, 70/57 ms e 150/80 ms. São três requisições locais por ciclo, sem interação humana.
 
@@ -56,8 +56,8 @@ Comandos em cada pacote com `npm ci --no-audit --no-fund`. A VPS herda `NODE_ENV
 
 | Pacote | Instalação | Lint e tipos | Build e artefato |
 | --- | --- | --- | --- |
-| Pro | 0 em 5,007 s. Após lint e build 127, repetir com `--include=dev` deu 0 em 20,850 s | `npm run lint` 1 em 9,167 s, 136 erros e 5 avisos. Primeiro uso de any em ProfessionalTypeSelector.tsx linha 10 | `npm run build` 2 em 33,911 s. 111 erros de TypeScript, primeiro em common/ProfessionalTypeSelector.tsx linha 31. Sem dist |
-| Site | 0 em 36 s. Next instalou TypeScript ao executar lint e alterou manifest e lockfile só na cópia | `npm run lint` 1 em 58 s por opções incompatíveis do ESLint. `node_modules/.bin/tsc --noEmit` 0 em 16 s | `npm run build` 1 em 62 s. Next corrigiu entradas SWC no lock e falhou na pré-renderização de /usabilidade/analise por acesso antes da inicialização. `npm run verify-build` 1, sem out |
+| Pro | 0 em 5,007 s. Após lint e build 127, repetir com `--include=dev` deu 0 em 20,850 s | `npm --prefix Apps/Pro run lint` 1 em 9,167 s, 136 erros e 5 avisos. Primeiro uso de any em ProfessionalTypeSelector.tsx linha 10 | `npm --prefix Apps/Pro run build` 2 em 33,911 s. 111 erros de TypeScript, primeiro em common/ProfessionalTypeSelector.tsx linha 31. Sem dist |
+| Site | 0 em 36 s. Next instalou TypeScript ao executar lint e alterou manifest e lockfile só na cópia | `npm --prefix Apps/site run lint` 1 em 58 s por opções incompatíveis do ESLint. `node_modules/.bin/tsc --noEmit` 0 em 16 s | `npm --prefix Apps/site run build` 1 em 62 s. Next corrigiu entradas SWC no lock e falhou na pré-renderização de /usabilidade/analise por acesso antes da inicialização. `npm --prefix Apps/site run verify-build` 1, sem out |
 
 Pro em Vite 7.1.3, 127.0.0.1:18304, Chromium em 320×740 e 1440×900. Bloquear conexões externas ao Vite, abrir /login e acessar /sessions/synthetic-01/notes diretamente. Preencher uma nota, adicionar e salvar. O alerta indicou sucesso sem qualquer escrita HTTP. Ao reabrir, a nota sumiu nos dois tamanhos. Até adicionar, 1,796 e 1,356 s com automação. A primeira carga excedeu 8 s e foi repetida com limite de 45 s. Em /reports, a falha da consulta /api/pro/reports/all exibiu um exemplo. Para a S09 exigir confirmação após recarga e erro quando a consulta falhar.
 

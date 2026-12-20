@@ -21,28 +21,25 @@ Use dados fictícios e uma rede local isolada. A autenticação é simulada, há
 
 ## Primeiro uso local
 
-Com Git, Node.js e npm disponíveis, abra o terminal na raiz do clone. As versões compatíveis ainda precisam ser confirmadas em instalação limpa. Use uma pasta descartável para experimentar o MVP.
+Use um clone descartável e uma porta livre. A [matriz de execução](.SPRINTS/01-baseline.md) usou Node 22.23.5 e npm 10.9.9 no Linux. Comece pela API na raiz do projeto.
 
-```cmd
+```sh
 node --version
 npm --version
-npm run install:all
+npm --prefix Apps/api ci --include=dev
 npm run api
 ```
 
-Com a API ativa, abra a [verificação de saúde](http://localhost:3001/api/health) e o [Swagger](http://localhost:3001/api/docs). Em outro terminal na raiz, execute `npm run pro`. Para os aplicativos móveis, confira o [endereço da API por dispositivo](.docs/operations.md) antes do teste. A instalação atual usa `npm install` e pode alterar lockfiles.
+Confira o endereço impresso no terminal. Na porta padrão, abra [health](http://127.0.0.1:3001/api/health) e [Swagger](http://127.0.0.1:3001/api/docs). Se a porta estiver ocupada, siga o [guia de operação](.docs/operations.md) antes de abrir o endereço. Use Ctrl+C para encerrar.
 
-## Validação disponível
+## Validação
 
-```cmd
-npm --prefix Apps/Pro run lint
-npm --prefix Apps/Pro run build
-npm --prefix Apps/site run lint
-npm run build:site
-npm --prefix Apps/site run verify-build
+```sh
+node scripts/check-repository.mjs
+node --test Apps/api/test/logging.test.js Apps/Pro/tests/endpoints.test.mjs scripts/mobile-config.test.mjs
 ```
 
-São comandos declarados no projeto. O teste da API ainda é um placeholder que falha. O menu `npm run ops`, pacotes móveis assinados e publicação automatizada fazem parte do [plano de operações](.SPRINTS/04-operations.md).
+Consulte [falhas conhecidas e capturas](.SPRINTS/01-baseline.md) e [comandos por pacote](.docs/operations.md). O menu de operações faz parte da [S04](.SPRINTS/04-operations.md).
 
 ## Contribuir
 
