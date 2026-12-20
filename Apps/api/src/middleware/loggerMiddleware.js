@@ -11,6 +11,7 @@ module.exports = function loggerMiddleware(req, res, next) {
     // Somente o padrão declarado pelo roteador, sem parâmetros nem query string.
     const endpoint = typeof req.route?.path === 'string' ? req.route.path : 'unknown';
     logger.logRequest({
+      requestId: req.id,
       app: clients.has(app) ? app : 'unknown',
       method: req.method,
       endpoint,

@@ -30,8 +30,8 @@ module.exports = function access(register) {
       'Credenciais individuais. Até cinco tentativas por conta em um minuto. O token expira em oito horas.',
     body: z.strictObject({ email: z.email().max(254), password: z.string().min(1).max(256) }),
     example: { email: sample.email, password: 'exemplo-nao-utilizavel' },
-    output: z.strictObject({ token: z.string(), user: profile, expiresAt: z.iso.datetime() }),
-    sample: { token: 'exemplo-invalido', user: sample, expiresAt: '2026-12-20T16:00:00.000Z' },
+    output: z.strictObject({ token: z.string().length(43), user: profile, expiresAt: z.iso.datetime() }),
+    sample: { token: 'Z'.repeat(43), user: sample, expiresAt: '2026-12-20T16:00:00.000Z' },
     async handle({ body, db, fail }) {
       return (
         (await login(db, body.email, body.password)) ??
@@ -107,8 +107,8 @@ module.exports = function access(register) {
       'Convite pessoal de uso único por 24 horas. Um profissional convida apenas tutor. O tutor pode vincular um perfil infantil ou um adulto.',
     body: z.strictObject({ email: z.email().max(254), role: z.enum(['tutor', 'pro', 'kid']) }),
     example: { email: sample.email, role: 'tutor' },
-    output: z.strictObject({ code: z.string(), expiresAt: z.iso.datetime() }),
-    sample: { code: 'exemplo', expiresAt: '2026-12-21T12:00:00.000Z' },
+    output: z.strictObject({ code: z.string().length(43), expiresAt: z.iso.datetime() }),
+    sample: { code: 'A'.repeat(43), expiresAt: '2026-12-21T12:00:00.000Z' },
     handle({ db, user, body, params: { childId }, fail }) {
       if (user.role === 'pro' && body.role !== 'tutor') fail(403, 'ROLE', 'Convite não permitido.')
       const recipient = db

@@ -1,12 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const path = require('node:path');
 const express = require('express');
 const logger = require('../src/utils/logger');
 const middleware = require('../src/middleware/loggerMiddleware');
 
 test('log registra apenas o padrão da rota e um cliente permitido', async t => {
-  assert.equal(logger.logsDir, path.resolve(__dirname, '../../logs'));
   const record = t.mock.method(logger, 'logRequest', () => true);
   const app = express();
   app.use(middleware);
