@@ -1,5 +1,7 @@
 # Produto e jornadas
 
+Veja os [onze jogos, as melhorias para famílias e instituições, os cinco modelos de relatório e a administração](expansao.md). O Admin é uma área de operação separada das quatro experiências do produto.
+
 [Abrir índice](README.md) · [Padrões de interface](design.md) · [Modelo de acesso](data.md)
 
 ## Direção da próxima versão

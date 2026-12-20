@@ -1,5 +1,7 @@
 # FalaAtípica · relatório de prontidão
 
+**Histórico da primeira avaliação.** Consulte a [revisão com sete pacotes](expansao.md) e a [ficha atual da S12](../.SPRINTS/12-release.md). Os números e bloqueios abaixo correspondem à revisão e143462.
+
 **20/12/2026 · Adiar o lançamento dos seis pacotes.** A revisão técnica [e143462](https://github.com/PedroReoli/saas-fala-atipica/commit/e143462c34a7f2c1895781916213a3494ec57dec) destina-se à avaliação em desenvolvimento isolado com perfis fictícios. Não usar dados de pacientes. Não houve deploy, migração de produção ou distribuição em loja.
 
 A [branch de desenvolvimento](https://github.com/PedroReoli/saas-fala-atipica/tree/codex/fala-atipica-product) partiu de 97417ca. O [histórico até a candidata](../.SPRINTS/evidencias/release/commits.txt) lista os 51 commits enviados nesse intervalo. Os documentos de fechamento vêm depois da revisão congelada. Consulte o [quadro](../.SPRINTS/README.md) para recuperar a execução de cada etapa e o [guia do Maia](operations.md) para reproduzi-la.

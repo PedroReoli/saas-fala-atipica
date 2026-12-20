@@ -1,5 +1,7 @@
 # Documentação do FalaAtípica
 
+[Expansão e privacidade](expansao.md) · [Painel administrativo](../Apps/Admin/README.md) · [Ensaio em VPS ou nuvem](hosting.md)
+
 | Preciso de… | Onde começar |
 | --- | --- |
 | Entender a proposta, as pessoas e suas permissões | [Produto](product.md) |

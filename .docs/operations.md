@@ -9,10 +9,10 @@ Na raiz do clone, abra [FalaAtipica.cmd](../FalaAtipica.cmd) ou execute `npm run
 1. Em **01**, confira dependências, portas e espaço. Se a porta 3001 estiver ocupada, defina PORT como no roteiro abaixo antes de abrir o menu.
 2. Em **02**, escolha um pacote ou Todos. A instalação usa o lockfile e substitui node_modules de cada pacote selecionado.
 3. Antes de abrir a API, entre em **05**, escolha **02** para inicializar o banco local e confirme o destino. A opção **01** confere a base. A carga de demonstração em **03** é opcional e exige uma base vazia.
-4. Use **04** para abrir só a API e **03** para iniciar o conjunto. As portas são 3001 (API), 5173 (Pro), 5174 (Institution), 8081 (Kids), 8082 (Tutors) e 3000 (site). O conjunto precisa de todas livres. Ctrl+C encerra os processos iniciados. Metro roda sem recarga automática.
+4. Use **04** para abrir só a API e **03** para iniciar o conjunto. As portas são 3001 (API), 5173 (Pro), 5174 (Institution), 5175 (Admin), 8081 (Kids), 8082 (Tutors) e 3000 (site). O conjunto precisa de todas livres. Ctrl+C encerra os processos iniciados. Metro roda sem recarga automática.
 5. Em **06**, escolha Repositório para verificar links, comandos, catálogo e operações. A validação de aplicativos exige dependências instaladas e para no primeiro erro.
 6. Em **07**, escolha api, Desenvolvimento e Pacote do servidor. Após confirmar, procure a pasta payload no caminho impresso. **08** reconfere tamanho e SHA-256. **09** mostra as últimas 20 operações registradas em artifacts/operations.jsonl. A lista contém instalações, validações, builds e operações de escrita confirmadas, sem o conteúdo das respostas da API.
-7. Em **10**, crie uma cópia verificada ou escolha pela data e nome uma cópia para restaurar separadamente. **11** mantém a publicação bloqueada. **12** mostra ajuda. Nenhum build publica arquivos.
+7. Em **10**, crie uma cópia verificada ou escolha pela data e nome uma cópia para restaurar separadamente. **11** mantém a publicação bloqueada. **12** mostra ajuda. **13** atualiza versões. Nenhum build publica arquivos.
 
 ### Automação
 
@@ -29,7 +29,7 @@ npm run ops -- versions
 npm run ops -- logs
 ```
 
-Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Institution, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro, Institution e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. A API atual é exclusiva de desenvolvimento e testes locais. Uma etiqueta de build não libera seu uso em produção. O site é estático.
+Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Institution, Admin, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro, Institution, Admin e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. A API atual é exclusiva de desenvolvimento e testes locais. Uma etiqueta de build não libera seu uso em produção. O site é estático.
 
 Em [Kids](../Apps/Kids/eas.json) e [Tutors](../Apps/Tutors/eas.json) há perfis EAS para development, staging e production. Os dois primeiros selecionam APK, o último AAB. No iOS, development usa simulador. Provisionar EXPO_PUBLIC_API_BASE_URL no ambiente correspondente. O menu bloqueia destinos nativos até integrar os identificadores, SDKs, assinatura e infraestrutura de build. A pasta artifacts é local. Para voltar a uma saída anterior, confira a integridade em 08 antes de selecionar o pacote por revisão. Um manifesto local não comprova autoria.
 
@@ -59,7 +59,39 @@ npm run ops -- backup restore NOME_DO_ARQUIVO --confirm
 
 A recuperação confere o SHA-256, valida a estrutura, invalida as sessões e os convites pendentes e reconcilia as contagens na cópia. O resultado fica em `Apps/api/.local/restaurado-<UUID>.sqlite`. Um destino existente bloqueia a operação. A API continua apontando para `fala.sqlite`. Se a base original estiver danificada, suspenda as escritas, preserve o arquivo e verifique a cópia em ambiente isolado antes de decidir a troca. A ferramenta não promove a cópia automaticamente.
 
-O procedimento exige um sistema de arquivos com suporte a links físicos. As cópias locais não têm criptografia própria. Restrinja o acesso ao diretório. O resumo SHA-256 ajuda a detectar corrupção acidental. Para dados reais, continuam pendentes a proteção das cópias, a verificação de origem, a retenção e a revisão dos acessos revogados desde a cópia.
+O procedimento exige um sistema de arquivos com suporte a links físicos. As cópias de backup create ficam em claro. Restrinja o acesso ao diretório. O resumo SHA-256 ajuda a detectar corrupção acidental. Para dados reais, continuam pendentes a proteção das cópias, a verificação de origem, a retenção e a revisão dos acessos revogados desde a cópia.
+
+## Backup cifrado e ensaio de recuperação
+
+Em 10, prefira a cópia criptografada. No terminal, a variável FALA_BACKUP_KEY_FILE aponta para um arquivo privado de 32 bytes binários em caminho absoluto fora do repositório. Exemplo para criar uma chave nova em ambiente isolado com Bash, sem imprimir seu conteúdo. O comando recusa sobrescrita.
+
+```bash
+export FALA_BACKUP_KEY_FILE="$HOME/fala-backup.key"
+node -e "require('node:fs').writeFileSync(process.argv[1],require('node:crypto').randomBytes(32),{flag:'wx',mode:0o600})" "$FALA_BACKUP_KEY_FILE"
+npm run ops -- backup seal --confirm
+```
+
+Mantenha a chave recuperável separadamente da cópia. Se ela se perder, não será possível recuperar o arquivo cifrado. Use o nome completo de saída com extensão .enc no lugar de ARQUIVO.enc. A operação verify faz uma recuperação descartável. Restore preserva a base ativa e cria outra para inspeção.
+
+```sh
+npm run ops -- backup verify ARQUIVO.enc --confirm
+npm run ops -- backup restore ARQUIVO.enc --confirm
+```
+
+O [script](../scripts/ops/vault.mjs) usa AES-256-GCM e autentica o nome original. Não renomeie a cópia. A operação usa temporários em claro. Proteja o volume e inspecione resíduos após uma interrupção abrupta. A recuperação revoga sessões administrativas e de produto, invalida convites pendentes e recusa tokens Google antigos. Confira bloqueios, vínculos, senhas e pedidos de remoção posteriores à cópia antes de reabrir o acesso.
+
+As operações são manuais. Para continuidade real, definir frequência conforme perda tolerável, tempo máximo de recuperação, cópias externas com acesso restrito, custódia e rotação de chaves, expiração, monitoramento de falhas e ensaio periódico em outra máquina. Os dados locais dos aplicativos e as partidas ainda sem sincronização ficam fora da cópia do servidor.
+
+## Versões dos aplicativos
+
+A opção 13 oferece patch, minor ou major por aplicativo. A primeira linha mostra a prévia. A segunda grava a alteração local. Execute a segunda apenas se decidir mudar de versão.
+
+```sh
+npm run ops -- bump Kids patch
+npm run ops -- bump Kids patch --confirm
+```
+
+Revise package.json e package-lock.json. Em Kids e Tutors, confira também a versão Expo, android.versionCode e ios.buildNumber no app.json. Compare os contadores com o último envio às lojas antes de assinar. O [comando](../scripts/ops/bump.mjs) não cria commit ou tag. Após registrar a alteração e conferir o Git limpo, use `npm run ops -- build Kids dev web` e `npm run ops -- versions`. Para todos os pacotes, siga o roteiro abaixo. A [homologação HTTPS](hosting.md) usa outros endereços e exige novas saídas.
 
 ## Abertura manual
 
@@ -89,6 +121,7 @@ A API escuta somente em 127.0.0.1. Em dispositivo físico, loopback aponta para 
 | Pro | `npm run pro` | URL do Vite, login e carregamento de pacientes sintéticos |
 | Kids ou Tutors | `npm run kids` ou `npm run tutors` | Selecionar destino no Expo. Abrir um por vez se houver conflito de porta |
 | Aplicativo móvel no navegador | `npm --prefix Apps/Kids run web` ou `npm --prefix Apps/Tutors run web` | Verificar interações novamente no dispositivo |
+| [Admin](../Apps/Admin/README.md) | `npm run ops -- start Admin` | Login administrativo em 5175 |
 | Institution | `npm run ops -- start Institution` | Equipe da organização selecionada em 5174 |
 | Site | `npm run site` | URL informada pelo Next.js, página inicial e /aplicacoes/ |
 
@@ -131,7 +164,7 @@ O menu detecta [Institution](../Apps/Institution/README.md) em instalação, ini
 
 ## Reproduzir a candidata de desenvolvimento
 
-Use um clone limpo da revisão indicada no [relatório](release.md), Node 22.23.5 e npm 10.9.9. Reserve 18309, 8081, 8082 e 5173 em loopback. A exportação do site usa outra porta livre. Instale Chromium pelo Playwright em um ambiente com as bibliotecas de sistema disponíveis. Se já existir um executável compatível, defina CHROME com o caminho absoluto e pule a instalação do navegador.
+Use um clone limpo da revisão técnica 84f660c indicada no [contrato](api.md), Node 22.23.5 e npm 10.9.9. Reserve 18309, 8081, 8082 e 5173 em loopback. A exportação do site usa outra porta livre. Instale Chromium pelo Playwright em um ambiente com as bibliotecas de sistema disponíveis. Se já existir um executável compatível, defina CHROME com o caminho absoluto e pule a instalação do navegador.
 
 ```sh
 npm run ops -- install all
@@ -141,7 +174,7 @@ npm run candidate
 npm run ops -- versions
 ```
 
-A [verificação local](../scripts/verify-candidate.mjs) exige Git limpo, usa NODE_ENV=test para os testes, fixa FALA_API_URL_DEV em http://127.0.0.1:18309/api e desativa a origem pública do site e a opção geral de relatórios sintéticos. Ela confere o repositório, executa os scripts por pacote, testa o protótipo, gera seis saídas, instala uma cópia da API em diretório temporário, abre as telas no Chromium e reconfere os seis manifestos. Os bancos dos roteiros são descartáveis. Não abra o menu em paralelo. Uma falha pode deixar pacotes individuais sem o arquivo final artifacts/candidate-*.json.
+A [verificação local](../scripts/verify-candidate.mjs) exige Git limpo, usa NODE_ENV=test para os testes, fixa FALA_API_URL_DEV em http://127.0.0.1:18309/api e desativa a origem pública do site e a opção geral de relatórios sintéticos. Ela confere o repositório, executa os scripts por pacote, testa o protótipo, testa concorrência e auditoria, gera sete saídas, instala uma cópia da API em diretório temporário, abre as telas no Chromium e reconfere os sete manifestos. Os bancos dos roteiros são descartáveis. Não abra o menu em paralelo. Uma falha pode deixar pacotes individuais sem o arquivo final artifacts/candidate-*.json.
 
 O pacote do servidor contém fontes e lockfile. Para executá-lo como processo é preciso instalar dependências de execução e preparar uma base sintética compatível em .local/fala.sqlite. O [teste da distribuição](../scripts/check-server-package.mjs) abre a API em memória sem copiar a base do operador. Os builds web da candidata apontam para a porta de ensaio. Para usar outra porta, gere novos builds com a configuração correspondente. Abrir index.html diretamente não reproduz o servidor web do ensaio.
 
@@ -149,7 +182,7 @@ A [CI](../.github/workflows/candidate.yml) também exige auditoria sem vulnerabi
 
 ```sh
 failed=0
-for package in Apps/{api,Pro,Institution,Kids,Tutors,site} scripts/browser; do
+for package in Apps/{api,Pro,Institution,Admin,Kids,Tutors,site} scripts/browser; do
   npm --prefix "$package" audit --include=dev --audit-level=high || failed=1
 done
 test "$failed" = 0

@@ -1,5 +1,7 @@
 # Contrato local da API v1
 
+A revisão 84f660c registra **54 operações em 42 caminhos** e 11 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
+
 [Instalação](operations.md) · [Migração das 42 operações](migration.md) · [Dados](data.md) · [Eventos](events.md)
 
 Com o servidor em desenvolvimento, abra [Swagger UI](http://127.0.0.1:3001/api/docs/) ou [OpenAPI 3.1](http://127.0.0.1:3001/api/docs.json). Ajuste a porta se necessário. Health responde em `GET /api/health`. Acesso à documentação e diagnóstico apenas em ambiente local. O processo recusa inicialização fora de development ou test.
@@ -22,7 +24,7 @@ Use `npm --prefix Apps/api test` para comparar Express, schemas, exemplos e resp
 
 ## Instituições
 
-O contrato passou a 39 operações. [Gestão](../Apps/api/src/institution.js) concentra as rotas de organizações, equipe, turmas, prévia e aceite de convites e matrículas. [Relatório coletivo](../Apps/api/src/collective.js) aceita somente mês UTC encerrado. Consulte no Swagger os corpos por papel. Recurso de outra instituição retorna 404. A sessão de gestor não permite consultar notas, histórico individual ou lista de crianças. Confira as restrições de [agregação](data.md).
+[Gestão](../Apps/api/src/institution.js) concentra as rotas de organizações, equipe, turmas, prévia e aceite de convites e matrículas. [Relatório coletivo](../Apps/api/src/collective.js) aceita somente mês UTC encerrado. Consulte no Swagger os corpos por papel. Recurso de outra instituição retorna 404. A sessão de gestor não permite consultar notas, histórico individual ou lista de crianças. Confira as restrições de [agregação](data.md).
 
 ## Encerramento de vínculo
 

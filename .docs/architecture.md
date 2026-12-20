@@ -10,11 +10,12 @@
 | Tutors · Expo | A [tela da família](../Apps/Tutors/src/family/Family.tsx) atualiza o perfil por HTTP após aviso Socket.IO, retorno ao primeiro plano ou intervalo de 60 segundos |
 | Pro · Vite | [Prontuário](../Apps/Pro/src/clinical) por vínculo profissional. Agenda e versões privadas permanecem separadas dos resumos liberados |
 | Institution · Vite | [Aplicação própria](../Apps/Institution/src) para membros e turmas. O aceite da família controla a matrícula. Pertencer à equipe não concede acesso clínico |
+| Admin · Vite | [Painel](../Apps/Admin/README.md) separado em 5175. JWT verificado no banco, suporte a identidade Google vinculada e acesso restrito à administração |
 | Web compartilhada | [Componentes e transporte](../Apps/shared/web) validam erros comuns. Cada aplicação valida o conteúdo do seu domínio |
 | Site · Next.js | Exportação estática separada das contas, com imagens sintéticas e contato por e-mail |
 | API · Express | Módulos de acesso, atividade, atendimento, gestão e indicadores compartilham um processo e um escritor SQLite local |
 
-O [guia de dados](data.md) documenta a escolha do banco e suas limitações. A família e o profissional leem o histórico confirmado pelo servidor. A fila do Kids conserva apenas partidas concluídas. O [relatório](release.md) identifica quais integrações foram exercitadas.
+O [guia de dados](data.md) documenta a escolha do banco e suas limitações. A família e o profissional leem o histórico confirmado pelo servidor. A fila do Kids conserva apenas partidas concluídas. O [relatório](expansao.md) identifica quais integrações foram exercitadas.
 
 ## Servidor local
 

@@ -1,5 +1,9 @@
 # Administração local do FalaAtípica
 
+[Abrir a interface web](../Admin/README.md) · [Procedimento de privacidade](../../.docs/expansao.md#como-atender-um-pedido)
+
+Para tutor, pro e manager, GET e POST em `/api/v1/privacy` consultam e abrem protocolos da própria conta. O POST recebe kind access, correct, remove ou revoke. O retorno usa received, review e answered. Um pedido em aberto do mesmo tipo é reutilizado.
+
 Este módulo é de desenvolvimento. Use dados sintéticos e mantenha a API em 127.0.0.1. O painel gerencia contas do produto e contratos institucionais. A credencial administrativa não abre prontuários, jogos, agenda ou canais de atividade.
 
 ## Primeiro acesso
@@ -23,7 +27,7 @@ As origens de desenvolvimento em localhost e 127.0.0.1 usam 5173, 5174, 5175, 80
 
 ## Contrato HTTP
 
-As rotas abaixo usam o prefixo `/api/v1/admin`, JSON e resposta de sucesso em `data`. O cliente guarda o token em memória e envia `Authorization: Bearer <token>`. As três listagens aceitam `limit` de 1 a 100 e `offset` de 0 a 100000. Retornam `items`, `total`, `limit` e `offset`.
+As rotas abaixo usam o prefixo `/api/v1/admin`, JSON e resposta de sucesso em `data`. O cliente guarda o token em memória e envia `Authorization: Bearer <token>`. As listagens aceitam `limit` de 1 a 100 e `offset` de 0 a 100000. Retornam `items`, `total`, `limit` e `offset`.
 
 | Operação | Uso |
 | --- | --- |
@@ -35,6 +39,7 @@ As rotas abaixo usam o prefixo `/api/v1/admin`, JSON e resposta de sucesso em `d
 | GET /licenses | Mostra todas as organizações. Uma organização sem contrato aparece com estado none, plano básico padrão, valor zero, validade nula e versão zero. |
 | PATCH /licenses/:orgId | Recebe `plan` basic, plus ou enterprise, `status` active ou suspended, `monthlyCents` de 0 a 100000000, `expiresAt` UTC e `version`. Use versão zero para criar e a versão lida para alterar. Conflitos retornam 409. |
 | GET /dashboard | Contas, bloqueios, organizações e licenças ativas e vencidas. O total mensal em centavos de real considera apenas licenças ativas vigentes. |
+| GET /privacy e PATCH /privacy/:id | Fila de protocolos e avanço por action review ou answered, nesta ordem. Confirmar a resposta externa antes de encerrar. |
 | GET /audit | Ordem decrescente. Para continuar, use `beforeId` igual ao último identificador lido e `offset=0`. O total considera somente registros anteriores ao cursor. |
 
 O vencimento prevalece sobre o estado armazenado e aparece como expired. Por padrão o contrato é informativo. Com FALA_REQUIRE_LICENSE=1 no servidor, criar grupos, emitir convites institucionais ou aceitá-los exige licença ativa e vigente da organização. A leitura, o encerramento de vínculos, a saída da equipe e o acesso clínico permanecem independentes do plano. A checagem acontece dentro da transação e não consome o convite quando o contrato impede o aceite. A equipe pode testar a renovação e repetir o aceite enquanto o código estiver válido. Não há cobrança ou emissão de faturas.

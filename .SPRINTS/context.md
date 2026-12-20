@@ -4,9 +4,9 @@
 
 ## Checkpoint de 20/12/2026
 
-**S12 EM VALIDAÇÃO. Lançamento BLOQUEADO.** A revisão técnica e143462 na branch codex/fala-atipica-product parte de main 97417ca. O registro de homologação vem em seguida. Confirmar a ponta com `git log -1 --oneline` e `git status -sb`. O push por SSH funcionou após 403 por HTTPS. O repositório é público. A autorização cobriu commits de desenvolvimento, testes isolados e este relatório. Nenhum deploy, acesso a dados reais ou alteração de infraestrutura.
+**S12 EM VALIDAÇÃO. Lançamento BLOQUEADO.** Revisão técnica 84f660c em codex/fala-atipica-product. A documentação e as evidências vêm em seguida. A base main permanece em 97417ca. Ambiente local isolado com dados sintéticos. Sem deploy público, uso de dados reais ou modificação da infraestrutura.
 
-Última atividade — [homologação local](12-release.md) e [decisão de adiar os seis pacotes](../.docs/release.md). Os 148 testes Node passaram. A [auditoria](evidencias/release/auditoria.json) bloqueia Kids e Tutors. Próxima tarefa técnica — validar uma atualização compatível da cadeia Expo e Metro. As pendências de aceite humano, de ambiente e de lançamento estão no [TODO](../TODO.md). Não repetir o diagnóstico do MVP para iniciar essa revisão.
+Última atividade — [expansão](../.docs/expansao.md), [sete pacotes](evidencias/expansao/candidate.json) e [homologação HTTPS](../.docs/hosting.md). Os 185 testes da candidata e os quatro testes adicionais de hospedagem passaram. A [auditoria](evidencias/expansao/auditoria.json) passou no corte alto. Continuam sete alertas moderados em cada app Expo. Ver [próximos passos](../TODO.md).
 
 Na VPS a porta 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. Para reproduzir, seguir o [roteiro do clone](../.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento). Os pacotes de desenvolvimento em artifacts são locais e os resultados sanitizados ficam no Git.
 

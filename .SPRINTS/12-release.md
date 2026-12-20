@@ -38,6 +38,16 @@ Parar a expansão, bloquear a operação comprometida e comunicar o responsável
 
 ## Registro da execução
 
+### 20/12/2026 · 84f660c · expansão em validação
+
+A equipe dividiu API, experiências profissionais e jogos entre subagentes e integrou Administração, operação e privacidade. A [síntese da pesquisa](../.docs/expansao.md) reúne fontes e limites de uso. O [painel](../Apps/Admin/README.md) é separado e a exigência de licença está desativada por padrão.
+
+- [Execução](evidencias/expansao/execucao.txt) em clone limpo com dados sintéticos. A primeira passagem c54c0d3 passou com 184 testes. A revisão final adicionou o teste de licença. Os 185 testes da candidata, os quatro de hospedagem e as jornadas em Chromium passaram. Onze migrações, 54 operações e 42 caminhos. A conexão por Socket.IO atualizou o histórico da família. Verificados isolamento entre contas, expiração, ferramentas do Admin e conferência de reenvios sob concorrência.
+- [Desenvolvimento](evidencias/expansao/candidate.json) e [homologação](evidencias/expansao/staging.json) têm sete pacotes cada. A primeira configuração do Caddy aceitava um parâmetro de raiz sem expandi-lo na versão 2.6.2. Corrigida com raízes explícitas. O ensaio final verificou seis interfaces, origens recusadas, login HTTPS e WSS. O [checksum](evidencias/expansao/pacote.sha256) identifica o pacote local extraído e comparado com os sete builds. A receita usa memória e uma única instância.
+- [Auditoria npm](evidencias/expansao/auditoria.json) com corte alto passou nos oito diretórios. Os dois aplicativos Expo 57 registram sete entradas moderadas cada nas cadeias de minimatch e css-what. Evitou-se forçar versões incompatíveis. A revisão de dependências continua necessária.
+- CLI em diretório descartável com perfis sintéticos. Verificadas criação cifrada, recuperação de teste e restauração separada. A versão do Kids subiu apenas na cópia. O login Google foi ensaiado com certificados sintéticos e o provedor real continua pendente. O limite de licença foi testado ligado e desligado.
+- A publicação permanece bloqueada. Não houve uso de dados reais, implantação pública ou execução do fluxo remoto de CI nesta verificação. Consultar [pendências](../TODO.md) e [guia de recuperação](../.docs/operations.md).
+
 ### 20/12/2026 · e143462 · EM VALIDAÇÃO
 
 Codex executou a homologação local em Linux com dados sintéticos. Os subagentes revisaram API, clientes e empacotamento. Skills aplicadas na etapa — subagentes, testar, ci-cd, security, changelog-release-notes e documentacao-checklists. Revisão humana permanece pendente. [Relatório consolidado](../.docs/release.md) · [commits](evidencias/release/commits.txt) · [testes](evidencias/release/testes.json) · [auditoria](evidencias/release/auditoria.json).

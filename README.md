@@ -8,13 +8,14 @@ Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e ví
 
 [Retomar o trabalho](.SPRINTS/context.md) · [Plano das 12 etapas](.SPRINTS/README.md) · [Documentação](.docs/README.md) · [Guia para o Maia](.docs/operations.md)
 
-A [candidata de desenvolvimento](.docs/release.md) reúne os seis pacotes. A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
+A [candidata de desenvolvimento](.docs/expansao.md) reúne sete pacotes, incluindo o [painel administrativo](Apps/Admin/README.md). A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
 
 ## O que existe hoje
 
 | Componente | Tecnologia | Entrada a partir da raiz |
 | --- | --- | --- |
 | [API local](Apps/api/README.md) | Node.js, Express, Socket.IO, Swagger | `npm run api` |
+| [Admin](Apps/Admin/README.md) | React, Vite, TypeScript | `npm run ops -- start Admin` |
 | [Kids](Apps/Kids/README.md) | Expo, React Native, TypeScript | `npm run kids` |
 | [Tutors](Apps/Tutors/README.md) | Expo, React Native, TypeScript | `npm run tutors` |
 | [Pro](Apps/Pro/README.md) | React, Vite, TypeScript | `npm run pro` |
