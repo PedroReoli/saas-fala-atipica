@@ -2,9 +2,9 @@
 
 O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. A próxima versão incluirá uma visão por grupos para escolas e clínicas.
 
-**Em desenvolvimento · MVP de demonstração**
+**Em desenvolvimento · dados sintéticos**
 
-Use dados fictícios e uma rede local isolada. A autenticação é simulada, há gravações em JSON e algumas telas exibem exemplos quando uma consulta falha. Não use prontuários reais.
+Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e vínculos. As telas do MVP ainda usam exemplos e contratos antigos. Consulte a [transição](.docs/migration.md). Não use prontuários reais.
 
 [Retomar o trabalho](.SPRINTS/context.md) · [Plano das 12 etapas](.SPRINTS/README.md) · [Documentação](.docs/README.md) · [Guia para o Maia](.docs/operations.md)
 
@@ -31,7 +31,9 @@ Use um clone descartável e uma porta livre. A [matriz de execução](.SPRINTS/0
 node --version
 npm --version
 npm --prefix Apps/api ci --include=dev
-npm run api
+npm run ops -- database init
+npm run ops -- database init --confirm
+npm run ops -- start api
 ```
 
 Confira o endereço impresso no terminal. Na porta padrão, abra [health](http://127.0.0.1:3001/api/health) e [Swagger](http://127.0.0.1:3001/api/docs). Se a porta estiver ocupada, siga o [guia de operação](.docs/operations.md) antes de abrir o endereço. Use Ctrl+C para encerrar.
@@ -40,7 +42,8 @@ Confira o endereço impresso no terminal. Na porta padrão, abra [health](http:/
 
 ```sh
 node scripts/check-repository.mjs
-node --test Apps/api/test/logging.test.js Apps/Pro/tests/endpoints.test.mjs scripts/mobile-config.test.mjs
+npm run check
+npm --prefix Apps/api test
 ```
 
 Consulte [falhas conhecidas e capturas](.SPRINTS/01-baseline.md) e [comandos por pacote](.docs/operations.md). Consulte [limites e testes do menu](.SPRINTS/04-operations.md).

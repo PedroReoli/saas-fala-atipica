@@ -2,7 +2,11 @@
 
 [Índice](README.md) · [API local](api.md) · [Evolução dos dados](data.md)
 
-## Estado observado no MVP
+## S05 · servidor local
+
+Express monta os módulos de negócio em um processo. A camada HTTP lê a identidade da sessão, valida os parâmetros e consulta o vínculo dentro da transação. Os handlers usam declarações preparadas. Uma falha de validação do resultado ou de auditoria desfaz a escrita. [Eventos](events.md) são emitidos depois do commit. O [contrato v1](api.md) e a [matriz de transição](migration.md) distinguem as capacidades da API das telas ainda dependentes de demonstrações.
+
+## Estado histórico observado no MVP
 
 ```mermaid
 flowchart LR
@@ -24,18 +28,18 @@ O desenho representa dependências no código. A entrega de eventos entre dispos
 | Navegação e jogos | [Navegador Kids](../Apps/Kids/src/navigation/AppNavigator.tsx) e [integração](../Apps/Kids/src/hooks/useAPIIntegration.ts) | A tentativa offline pode ficar sem sincronização |
 | Agenda e progresso | [Navegador Tutors](../Apps/Tutors/src/navigation/AppNavigator.tsx) e [serviço local](../Apps/Tutors/src/services/mocapService.ts) | Respostas locais podem esconder falhas |
 | Pacientes e sessões | [Rotas Pro](../Apps/Pro/src/Routes/index.tsx) e [serviço de dados](../Apps/Pro/src/services/mockDataService.ts) | Apesar do nome, o serviço faz chamadas HTTP |
-| Persistência | [Servidor](../Apps/api/server.js), [JSON](../Apps/api/services/jsonService.js) e [sockets](../Apps/api/socket/index.js) | Leitura, alteração e escrita em arquivo não formam uma transação |
+| Persistência | [Servidor](../Apps/api/server.js), [JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [sockets](../.old-archives/mvp/api-25f3814/socket/index.js) | Leitura, alteração e escrita em arquivo não formam uma transação |
 | Site | [Página](../Apps/site/src/app/page.tsx) e [composição](../Apps/site/src/components/templates/LandingPageTemplate.tsx) | Conteúdo de módulos também aparece em /aplicacoes/ |
 
 ## Configuração local validada na S02
 
 A API escuta em `127.0.0.1`. Kids e Tutors usam `EXPO_PUBLIC_API_BASE_URL`. O build do Pro requer `VITE_API_BASE_URL`. Para a porta padrão, a base HTTP é `http://127.0.0.1:3001/api` e o Socket.IO usa a mesma origem sem o caminho `/api`. Em aparelho físico, o endereço aponta para o próprio aparelho. A [validação web](../.SPRINTS/02-foundation.md) confirmou a configuração dos clientes e ainda falta demonstrar a entrega de eventos autorizados entre dispositivos.
 
-## Percurso da rodada
+## Percurso da rodada no MVP
 
-O [jogo Palavras](../Apps/Kids/src/screens/PalavrasGameScreen.tsx) chama `sendProgress`. A [rota Kids](../Apps/api/routes/kids.js) registra a tentativa no arquivo compartilhado. A [rota Tutors](../Apps/api/routes/tutors.js) filtra os registros por criança. O [Pro](../Apps/api/routes/pro.js) também usa histórico. A [regra atual](../Apps/api/utils/helpers.js) arredonda a média simples dos scores e devolve zero para um histórico vazio. Na reformulação distinguir ausência de tentativa de uma tentativa com zero acertos.
+O [jogo Palavras](../Apps/Kids/src/screens/PalavrasGameScreen.tsx) chama `sendProgress`. A [rota Kids](../.old-archives/mvp/api-25f3814/routes/kids.js) registra a tentativa no arquivo compartilhado. A [rota Tutors](../.old-archives/mvp/api-25f3814/routes/tutors.js) filtra os registros por criança. O [Pro](../.old-archives/mvp/api-25f3814/routes/pro.js) também usa histórico. A [regra atual](../.old-archives/mvp/api-25f3814/utils/helpers.js) arredonda a média simples dos scores e devolve zero para um histórico vazio. Na reformulação distinguir ausência de tentativa de uma tentativa com zero acertos.
 
-## Evolução proposta
+## Proposta original
 
 Manter um repositório com pacotes independentes. Começar pela API existente em `Apps/api` e separar rotas, validação, regras, persistência e emissão de eventos por domínio. Uma única operação deve autorizar o vínculo, gravar a tentativa e devolver o identificador confirmado. Enviar a atualização apenas após confirmação. Ao reconectar, os clientes consultam o histórico autorizado.
 

@@ -4,9 +4,9 @@
 
 ## Checkpoint de 20/12/2026
 
-S05 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
+S06 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
 
-Última entrega técnica `65b2b1b`. [S04](04-operations.md) EM VALIDAÇÃO. Implementar a primeira rodada com identidade, persistência e consulta autorizada. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
+Última entrega técnica `f356037`. [S05](05-api-data.md) EM VALIDAÇÃO. Prototipar as quatro jornadas e validar tokens e estados antes de migrar telas. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
 
 ## Leitura histórica de 20/12/2026
 
@@ -25,7 +25,7 @@ A revisão estática anterior estimou **40% de aderência ao ReoliCode v0.1** e 
 | Kids | [Quatro jogos](../Apps/Kids/src/screens/DashboardScreen.tsx), [gravação local incompleta](../Apps/Kids/src/services/progressService.ts) e ausência de áudio versionado nos formatos verificados | Completar partida, reiniciar offline e sincronizar uma vez |
 | Tutors | [Consulta e dados de exemplo](../Apps/Tutors/src/screens/ProgressScreen.tsx) no mesmo fluxo | Trocar criança, interromper rede e verificar isolamento |
 | Pro | [Salvar nota](../Apps/Pro/src/pages/SessionNotesPage.tsx) exibe alerta e navega. [Relatórios](../Apps/Pro/src/pages/ReportsPage.tsx) têm fallback de exemplo | Reabrir nota e validar lista sem exemplos |
-| API | [Identidade simulada](../Apps/api/routes/auth.js), [arquivos JSON](../Apps/api/services/jsonService.js) e [eventos gerais](../Apps/api/routes/kids.js) | Testar acesso por vínculo, concorrência, reconexão e contrato |
+| API | [Identidade simulada](../.old-archives/mvp/api-25f3814/routes/auth.js), [arquivos JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [eventos gerais](../.old-archives/mvp/api-25f3814/routes/kids.js) | Testar acesso por vínculo, concorrência, reconexão e contrato |
 | Institution | Existe [visão funcional](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md). Não há pacote funcional | Aprovar escopo e testar duas instituições |
 | Site | [Módulos na home](../Apps/site/src/components/organisms/EcosystemSection.tsx) e [aplicações](../Apps/site/src/app/aplicacoes/page.tsx) duplicam percentuais | Revisar as alegações e testar tarefas reais |
 | Operação | [Scripts de raiz](../package.json) e lockfiles por pacote. Sem menu unificado nem suíte de regressão estabelecida | Instalar em clone limpo e guardar resultados por pacote |
@@ -38,7 +38,7 @@ A leitura inicial contou 215 arquivos de JS, TS e Python, incluindo variantes JS
 | --- | ---: | --- |
 | [mocapService.ts](../Apps/Tutors/src/services/mocapService.ts) | 1.379 | Dados demonstrativos e integrações |
 | [PalavrasGameScreen.tsx](../Apps/Kids/src/screens/PalavrasGameScreen.tsx) | 1.070 | Regra da rodada, efeitos, sincronização e apresentação |
-| [pro.js](../Apps/api/routes/pro.js) | 1.068 | Pacientes, agenda, relatórios e parcerias |
+| [pro.js](../.old-archives/mvp/api-25f3814/routes/pro.js) | 1.068 | Pacientes, agenda, relatórios e parcerias |
 | [PatientDetailsPage.tsx](../Apps/Pro/src/pages/PatientDetailsPage.tsx) | 941 | Visão geral e histórico por responsabilidade |
 | [ProgressScreen.tsx](../Apps/Tutors/src/screens/ProgressScreen.tsx) | 874 | Troca de criança, carregamento e indicadores |
 | [analise-usabilidade.py](../auto/Usabilidade/analise-usabilidade.py) | 831 | Leitura de dados, cálculo e relatório |

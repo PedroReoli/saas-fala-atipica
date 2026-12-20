@@ -2,9 +2,17 @@
 
 [Arquitetura](architecture.md) · [Contrato da API](api.md) · [S05](../.SPRINTS/05-api-data.md)
 
-## Estado e destino
+## Decisão local de engenharia · 20/12/2026
 
-Hoje, [jsonService](../Apps/api/services/jsonService.js) usa `Apps/Mockup`. Existem também cópias em `Apps/Kids/mockup-data` e `Apps/Tutors/mockup-data`. Não há migração SQL versionada na base examinada. O [estudo de Supabase](../.old-archives/mvp/docs/%5BMIGRACAO-SUPABASE%5D.md) é uma proposta. PostgreSQL com Supabase é o candidato inicial. Confirmar provedor, custos, residência dos dados, backups e papéis antes de adotar.
+Codex escolheu SQLite via node:sqlite para desenvolvimento isolado em Node 22.23.5. O módulo emite aviso experimental. A VPS não dispõe de PostgreSQL instalado nem de acesso ao daemon Docker pelo usuário atual. O arquivo local permite testar integridade, disputa entre conexões e restauração sem alterar serviços. O escritor é serializado. Não extrapolar o desempenho para múltiplas instâncias. PostgreSQL e Supabase seguem candidatos para produção, sujeitos a revisão de concorrência, custos, residência, autenticação e operação.
+
+As [migrações](../Apps/api/migrations) têm número e checksum. Aplicação transacional, sem importar JSON. [Identidade](../Apps/api/src/core/identity.js) usa scrypt com salt individual, token opaco aleatório e apenas seu digest no banco. Recuperação administrativa por resetPassword revoga sessões. Não há recuperação pública. Os convites vinculam contas já existentes por 24 horas e uso único. Um responsável pode criar uma criança sem profissional. Reavaliar o modelo com famílias e privacidade antes do piloto.
+
+Os logs HTTP vão para stdout com rota parametrizada, duração, resultado e correlação. Auditoria interna separada registra operações de domínio confirmadas e eventos de identidade. O [procedimento de cópia](operations.md) confere integridade, chaves e contagens. A cópia restaurada invalida sessões e convites pendentes e não substitui a base ativa. Os arquivos locais não são criptografados pela aplicação. Usar somente dados sintéticos. Definir criptografia, chaves, retenção e recuperação de desastre antes de qualquer dado real.
+
+## Estado anterior à S05
+
+No MVP, [jsonService](../.old-archives/mvp/api-25f3814/services/jsonService.js) usa `Apps/Mockup`. Existem também cópias em `Apps/Kids/mockup-data` e `Apps/Tutors/mockup-data`. Não havia migração SQL nessa revisão. O [estudo de Supabase](../.old-archives/mvp/docs/%5BMIGRACAO-SUPABASE%5D.md) é uma proposta. PostgreSQL com Supabase é o candidato inicial. Confirmar provedor, custos, residência dos dados, backups e papéis antes de adotar.
 
 ### Falhas observadas no MVP
 

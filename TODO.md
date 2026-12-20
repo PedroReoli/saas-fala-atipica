@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S05](.SPRINTS/05-api-data.md)
+## EM EXECUÇÃO · [S06](.SPRINTS/06-design.md)
 
-Implementar a primeira rodada com identidade, persistência e consulta autorizada.
+Prototipar as quatro jornadas e validar tokens e estados antes de migrar telas.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/04-operations.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/05-api-data.md)
 
 ## Backlog técnico prioritário
 
