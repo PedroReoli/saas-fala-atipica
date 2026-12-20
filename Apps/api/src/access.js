@@ -1,4 +1,5 @@
 const { requireLicense } = require('./pro-licenses')
+const continuity = require('./continuity')
 const { z } = require('zod')
 const { randomUUID, randomBytes, createHash } = require('node:crypto')
 const { login, logout } = require('./core/identity')
@@ -22,6 +23,7 @@ const page = z.strictObject({
 
 module.exports = function access(register) {
   const route = (spec) => register({ tag: 'Acesso', ...spec })
+  continuity.routes(route)
   route({
     method: 'post',
     path: '/login',
@@ -140,10 +142,12 @@ module.exports = function access(register) {
     example: { code: 'A'.repeat(43) },
     output: child,
     sample: demo,
-    handle({ db, user, body, fail }) {
+    handle(ctx) {
+      const { db, user, body, fail } = ctx
       if (user.role === 'pro') requireLicense(db, user.id, fail)
       const hash = digest(body.code)
-      const row = db
+      const transfer = user.role === 'pro' && continuity.accept(ctx, hash)
+      const row = transfer || db
         .prepare(
           `SELECT c.id,c.name FROM invitations i JOIN children c ON c.id=i.child_id
         JOIN care_links l ON l.user_id=i.creator AND l.child_id=c.id WHERE l.revoked_at IS NULL
@@ -161,7 +165,7 @@ module.exports = function access(register) {
         JOIN users u ON u.id=l.user_id WHERE u.role='pro' AND l.child_id=?
         AND l.revoked_at IS NULL AND u.id<>?`).get(row.id, user.id).total >= 5)
         fail(409, 'TEAM_FULL', 'A equipe já tem cinco profissionais.')
-      db.prepare('UPDATE invitations SET accepted=? WHERE digest=?').run(Date.now(), hash)
+      if (!transfer) db.prepare('UPDATE invitations SET accepted=? WHERE digest=?').run(Date.now(), hash)
       db.prepare(
         `INSERT INTO links(user_id,child_id) VALUES (?,?)
         ON CONFLICT(user_id,child_id) DO UPDATE SET revoked_at=NULL`,

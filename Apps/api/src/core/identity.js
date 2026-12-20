@@ -132,4 +132,9 @@ async function resetPassword(db, id, password) {
   })
 }
 
-module.exports = { reserveAttempt, hashPassword, matchesPassword, prepareUser, createUser, login, authenticate, logout, resetPassword }
+function revokeOthers(db, userId, token) {
+  return db.prepare('DELETE FROM auth_sessions WHERE user_id=? AND token_hash<>? AND expires_at>?')
+    .run(userId, digest(token), Date.now()).changes
+}
+
+module.exports = { revokeOthers, reserveAttempt, hashPassword, matchesPassword, prepareUser, createUser, login, authenticate, logout, resetPassword }

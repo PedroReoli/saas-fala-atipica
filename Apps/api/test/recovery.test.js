@@ -95,6 +95,9 @@ test(
     const tutor = await login('tutor-1')
     const owner = await login('manager-1')
     const recipient = { email: 'pro-2@example.invalid', role: 'pro' }
+    const transfer = await service.api('/continuity', tutor, {
+      childId: 'child-1', outgoing: 'pro-1', email: recipient.email, consent: true,
+    })
     const family = await service.api('/children/child-1/invitations', tutor, recipient)
     const org = await service.api('/organizations/escola-1/invitations', owner, recipient)
     const path = '/children/child-1/attempts'
@@ -142,12 +145,13 @@ test(
 
     const restored = await restoreBackup(backup.filename, target)
     assert.equal(restored.version, backup.version)
-    assert.deepEqual(restored.revoked, { sessions: 3, invitations: 1, organizationInvitations: 1 })
+    assert.deepEqual(restored.revoked, { sessions: 3, invitations: 1, organizationInvitations: 1, transfers: 1 })
     assert.deepEqual(restored.counts, {
       ...backup.counts,
       auth_sessions: 0,
       invitations: 0,
       org_invitations: 0,
+      care_transfers: 0,
     })
     service = await start(restored.filename)
     await service.health()
@@ -159,6 +163,7 @@ test(
     assert.equal(recovered.total, 1)
     const readMs = Math.ceil(performance.now() - stoppedAt)
     const pro = await login('pro-2')
+    await service.api('/invitations/accept', pro, { code: transfer.code }, 404)
     await service.api('/invitations/accept', pro, { code: family.code }, 404)
     await service.api('/organization-invitations/accept', pro, { code: org.code }, 404)
     await service.api(path, pro, undefined, 404)

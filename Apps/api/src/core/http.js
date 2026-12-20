@@ -141,7 +141,7 @@ function handleError(error, req, res, next) {
     code = 'BUSY'
     message = 'Serviço ocupado. Tente novamente.'
   }
-  if ([401, 403, 404].includes(status) && req.refusal) {
+  if ([400, 401, 403, 404, 409, 415].includes(status) && req.refusal) {
     try {
       req.refusal(status)
     } catch {

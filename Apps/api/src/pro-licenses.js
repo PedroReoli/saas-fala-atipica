@@ -2,23 +2,33 @@ const { z } = require('zod')
 
 const version = z.int().nonnegative()
 const timestamp = z.iso.datetime()
+const verification = z.enum(['registry','education'])
+const monthlyCents = z.int().min(0).max(999999999)
 const license = z.strictObject({
   proId: z.string(),
   name: z.string(),
   email: z.email(),
   version,
+  verification: verification.nullable(),
+  monthlyCents: monthlyCents.nullable(),
+  checkedAt: timestamp.nullable(),
+  overdueCents: z.int().nonnegative(),
   status: z.enum(['none', 'pending', 'active', 'expired', 'suspended']),
   expiresAt: timestamp.nullable(),
 })
 const sample = {
   proId: 'pro-1', name: 'Profissional', email: 'pro-1@example.invalid',
+  verification: null, monthlyCents: null, checkedAt: null, overdueCents: 0,
   status: 'pending', version: 1, expiresAt: null,
 }
-const approval = { status: 'active', version: 1, expiresAt: '2028-01-01T00:00:00.000Z' }
+const approval = { verification: 'registry', monthlyCents: 12000, status: 'active', version: 1, expiresAt: '2028-01-01T00:00:00.000Z' }
 const select = `SELECT u.id proId,u.name,u.email,coalesce(l.version,0) version,l.expires_at expiresAt,
+  t.monthly_cents monthlyCents,t.verification,t.checked_at checkedAt,
+  coalesce((SELECT sum(v.monthly_cents) FROM pro_invoices i JOIN pro_terms v USING(pro_id,version)
+    WHERE i.pro_id=u.id AND i.state='open' AND i.due<date('now')),0) overdueCents,
   CASE WHEN l.expires_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN 'expired'
   ELSE coalesce(l.status,'none') END status
-  FROM users u LEFT JOIN pro_licenses l ON l.pro_id=u.id WHERE u.role='pro'`
+  FROM users u LEFT JOIN pro_licenses l ON l.pro_id=u.id LEFT JOIN pro_terms t ON t.pro_id=l.pro_id AND t.version=l.version WHERE u.role='pro'`
 const current = (db, id) => db.prepare(select + ' AND u.id=?').get(id)
 const pro = { path: '/pro/license', roles: ['pro'], output: license, sample, tag: 'Acesso' }
 const admin = { roles: ['admin'], admin: true, tag: 'Administração' }
@@ -29,6 +39,7 @@ function requireLicense(db, id, fail) {
 }
 
 function routes(register) {
+  require('./pro-commerce').routes(register)
   register({
     ...pro, method: 'get', summary: 'Consultar licença profissional',
     description: 'Somente o titular. A expiração é calculada no servidor.',
@@ -64,9 +75,12 @@ function routes(register) {
   })
   register({
     ...admin, method: 'put', path: '/admin/pro-licenses/:proId', summary: 'Decidir sobre licença profissional',
-    description: 'Exige pedido anterior. Ativação exige data futura, suspensão exige data nula. Versão divergente retorna 409.',
-    body: z.strictObject({ status: z.enum(['active','suspended']), version, expiresAt: timestamp.nullable() }),
-    example: approval, output: license, sample: { ...sample, ...approval, version: 2 },
+    description: 'Exige pedido anterior. Ativação exige conferência manual, mensalidade e data futura, suspensão exige data nula. Versão divergente retorna 409.',
+    body: z.union([
+      z.strictObject({ status: z.literal('active'), version, expiresAt: timestamp, verification, monthlyCents }),
+      z.strictObject({ status: z.literal('suspended'), version, expiresAt: z.null() }),
+    ]),
+    example: approval, output: license, sample: { ...sample, ...approval, checkedAt: '2027-01-01T00:00:00.000Z', version: 2 },
     handle(ctx) {
       const { db, params: { proId }, body, fail } = ctx
       const active = body.status === 'active'
@@ -78,6 +92,10 @@ function routes(register) {
       if (row.version !== body.version) fail(409, 'CONFLICT', 'Atualize a lista antes de decidir.')
       db.prepare('UPDATE pro_licenses SET status=?,expires_at=?,version=version+1 WHERE pro_id=?')
         .run(body.status, expires, proId)
+      if (active) {
+        db.prepare(`INSERT INTO pro_terms(pro_id,version,verification,reviewer,monthly_cents,expires_at)
+          VALUES (?,?,?,?,?,?)`).run(proId, row.version+1, body.verification, ctx.user.id, body.monthlyCents, expires)
+      }
       ctx.auditAction = body.status
       ctx.auditResource = proId
       ctx.refreshSockets = true

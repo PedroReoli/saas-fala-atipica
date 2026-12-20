@@ -425,7 +425,7 @@ test('licença individual, autorização da família e cinco vagas por criança'
   const decision = list + '/pro-1'
   const attempts = '/children/child-1/attempts'
   const child = { name: 'Teste' }
-  const approve = { status: 'active', expiresAt: '2099-01-01T00:00:00.000Z', version: 1 }
+  const approve = { verification: 'registry', monthlyCents: 12000, status: 'active', expiresAt: '2099-01-01T00:00:00.000Z', version: 1 }
   await call(mine, null, undefined, 401)
   await call(mine, tutor, {}, 403)
   await call(list, pro, undefined, 401)
@@ -493,6 +493,71 @@ test('migração 013 exige reconciliação de equipes legadas e não aprova por 
     apply('013-pro-licenses.sql')
     assert.equal(db.prepare('SELECT count(*) n FROM links').get().n, 6)
     assert.equal(db.prepare('SELECT count(*) n FROM pro_licenses').get().n, 0)
+  } finally {
+    db.close()
+  }
+})
+
+test('verificação, competência, isolamento e baixa manual de faturas', { timeout: 90000 }, async (t) => {
+  const { db, credentials, call } = await fixture(t)
+  const admin = (await call('/admin/login', null, credentials)).token
+  const password = randomUUID()
+  await require('../src/seed').seed(db, password)
+  const login = async id => (await call('/login', null, { email: id + '@example.invalid', password })).token
+  const pro = await login('pro-1')
+  const other = await login('pro-2')
+  const path = '/admin/pro-licenses/pro-1'
+  const invoices = path + '/invoices'
+  const proposal = { status: 'active', version: 1, expiresAt: '2099-12-31T23:59:59.999Z', monthlyCents: 12345 }
+  await call(path, admin, proposal, 400, 'PUT')
+  const body = { ...proposal, verification: 'education' }
+  await call(path, admin, { ...body, monthlyCents: 1.5 }, 400, 'PUT')
+  await call(path, admin, { ...body, verification: 'unverified' }, 400, 'PUT')
+  const saved = await call(path, admin, body, 200, 'PUT')
+  assert.equal(saved.verification, 'education')
+  assert.ok(saved.checkedAt)
+  const issue = { version: 2, due: '2099-01-01' }
+  await call(invoices, pro, issue, 401)
+  await call(invoices, admin, { ...issue, cents: 1 }, 400)
+  await call(invoices, admin, { ...issue, due: '2000-01-01' }, 400)
+  await call(invoices, admin, { ...issue, version: 1 }, 409)
+  const receipt = await call(invoices, admin, issue)
+  assert.equal(receipt.cents, 12345)
+  await call(invoices, admin, { ...issue, due: '2099-01-21' }, 409)
+  assert.equal((await call('/pro/invoices', other)).items.length, 0)
+  await call('/pro/invoices?proId=pro-1', other, undefined, 400)
+  assert.deepEqual((await call('/pro/invoices', pro)).items, [receipt])
+  const pay = { action: 'paid' }
+  const uri = invoices + '/' + receipt.id
+  await call(uri.replace('pro-1', 'pro-2'), admin, pay, 409, 'PATCH')
+  assert.equal((await call(uri, admin, pay, 200, 'PATCH')).state, 'paid')
+  await call(uri, admin, pay, 409, 'PATCH')
+  await call(path, admin, { ...body, monthlyCents: 135, version: 2 }, 200, 'PUT')
+  assert.equal((await call('/pro/invoices', pro)).items[0].cents, 12345)
+  const next = await call(invoices, admin, { version: 3, due: '2099-02-01' })
+  db.prepare("UPDATE pro_invoices SET due='2000-02-01' WHERE id=?").run(next.id)
+  assert.equal((await call('/pro/license', pro)).overdueCents, 135)
+  assert.equal((await call(invoices + '?limit=1&offset=1', admin)).items[0].state, 'overdue')
+  await call(invoices + '/' + next.id, admin, { action: 'void' }, 200, 'PATCH')
+  assert.equal((await call('/pro/license', pro)).overdueCents, 0)
+  assert.equal(db.prepare("SELECT count(*) n FROM audit WHERE resource_id=? AND target_id='pro-1' AND action LIKE '%.paid'").get(receipt.id).n, 1)
+})
+
+test('migração comercial suspende concessão antiga sem inventar verificação', () => {
+  const db = new DatabaseSync(':memory:')
+  try {
+    const apply = file => db.exec(readFileSync(join(__dirname, '../migrations', file), 'utf8'))
+    apply('001-core.sql')
+    apply('008-admin.sql')
+    apply('013-pro-licenses.sql')
+    db.exec(`INSERT INTO users VALUES ('p','p@example.invalid','Teste','pro','invalid');
+      INSERT INTO pro_licenses VALUES ('p','active','2099-01-01T00:00:00.000Z',3)`)
+    assert.equal(db.prepare('SELECT count(*) n FROM licensed_pros').get().n, 1)
+    apply('014-commerce.sql')
+    assert.equal(db.prepare('SELECT count(*) n FROM licensed_pros').get().n, 0)
+    assert.equal(db.prepare('SELECT count(*) n FROM pro_terms').get().n, 0)
+    const row = db.prepare('SELECT * FROM pro_licenses').get()
+    assert.deepEqual({ ...row }, { pro_id: 'p', status: 'suspended', version: 4, expires_at: null })
   } finally {
     db.close()
   }

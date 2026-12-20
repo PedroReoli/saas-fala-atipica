@@ -136,8 +136,11 @@ function invalidateAccess(filename) {
         result.sessions += db.prepare('DELETE FROM admin_sessions').run().changes
       if (Object.hasOwn(expected.counts, 'org_invitations'))
         result.organizationInvitations = db.prepare('DELETE FROM org_invitations WHERE accepted_at IS NULL').run().changes
+      if (expected.counts.care_transfers)
+        result.transfers = db.prepare('DELETE FROM care_transfers').run().changes
       return result
     })
+    if (revoked.transfers) expected.counts.care_transfers = 0
     expected.counts.auth_sessions = 0
     if (Object.hasOwn(expected.counts, 'admin_sessions')) expected.counts.admin_sessions = 0
     expected.counts.invitations -= revoked.invitations

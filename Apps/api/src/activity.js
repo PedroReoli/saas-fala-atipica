@@ -1,10 +1,7 @@
 const { z } = require('zod')
 const { randomUUID } = require('node:crypto')
 
-const games = [
-  'igual-diferente', 'cena-certa', 'adivinha', 'palavras', 'memoria-auditiva', 'monte-a-frase',
-  'trilha-das-silabas', 'casa-das-rimas', 'cesto-das-coisas', 'antes-e-depois', 'mapa-dos-bichos',
-]
+const games = require('./games')
 const input = z.strictObject({
   requestId: z.uuid(),
   game: z.enum(games),
