@@ -1,4 +1,6 @@
 import { metadata as describe } from '@/publication'
+import Link from 'next/link'
+import { contact } from '@/contact'
 import { Secondary } from '@/Secondary'
 
 export const metadata = describe(
@@ -25,7 +27,8 @@ export default function Partnerships() {
         Deixe de fora nomes, fotos, laudos e outros dados das crianças e de suas famílias.
       </p>
       <p>A mensagem serve para iniciar uma conversa. Um piloto depende de acordo prévio e não há contratação pelo site.</p>
-      <a className="button" href="#contato">Ver e-mail de contato</a>
+      <a className="button" href={contact('pilot')}>Propor piloto ↗</a>
+      <Link className="text-link" href="/patrocinio/">Prefiro patrocinar o projeto →</Link>
     </Secondary>
   )
 }

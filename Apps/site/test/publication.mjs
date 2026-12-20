@@ -27,7 +27,7 @@ after(() => {
   rmSync(out, { recursive: true, force: true })
 })
 
-const eligible = ['/', '/aplicacoes/', '/sobre/', '/parcerias/']
+const eligible = ['/', '/aplicacoes/', '/sobre/', '/parcerias/', '/profissionais/', '/patrocinio/']
 const historical = ['/apresentacao/', '/doacao/', '/timeline/', '/usabilidade/', '/usabilidade/analise/']
 const origin = 'https://projeto.example.invalid'
 
@@ -57,7 +57,7 @@ test('origem inválida não publica endereços nem dados de acesso', () => {
   }
 })
 
-test('sitemap contém apenas as quatro canônicas, sem datas inventadas', () => {
+test('sitemap contém apenas as seis canônicas, sem datas inventadas', () => {
   process.env.FALA_SITE_ORIGIN = origin + '/'
   assert.deepEqual(sitemap.default(), eligible.map(path => ({ url: origin + path })))
   assert.equal(robots.default().sitemap, origin + '/sitemap.xml')

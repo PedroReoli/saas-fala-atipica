@@ -2,6 +2,12 @@
 
 **S12 EM VALIDAÇÃO · publicação BLOQUEADA.** A [candidata 654f624](.docs/producao.md) usa dados sintéticos. Ver [quadro](.SPRINTS/README.md), [checkpoint](.SPRINTS/context.md) e [evidências](.SPRINTS/12-release.md).
 
+## Acesso profissional
+
+- [ ] Antes de migrar, conciliar os vínculos legados, verificar habilitação de profissionais e definir um procedimento autorizado para substituir o último profissional ou remover um vínculo suspenso sem expor dados. Consulte [compatibilidade](.docs/compatibilidade.md).
+- [ ] Definir preço, renovação, tratamento de cancelamentos e canal de suporte. Os contratos institucionais do painel comercial não contabilizam licenças individuais. O e-mail abre no aparelho e depende de envio manual.
+- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior à migração 013 e ao site comercial.
+
 ## Prioridade técnica
 
 - [ ] Mobile · validar em Android e iOS assinados, leitores de tela, reabertura da fila cifrada e atualização sobre registros antigos. Reavaliar as substituições de dependências ao atualizar o Expo. Atualizar o Tutors antes dos jogos.

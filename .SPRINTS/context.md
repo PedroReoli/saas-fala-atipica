@@ -4,9 +4,9 @@
 
 ## Checkpoint de 20/12/2026
 
-**S12 EM VALIDAÇÃO. Publicação BLOQUEADA.** Revisão de aplicativos 654f624 e operação 26da5bf em codex/fala-atipica-product. O registro de testes vem depois. Sem implantação, migração de dados pessoais ou publicação em lojas.
+**S12 EM VALIDAÇÃO. Publicação BLOQUEADA.** O [fluxo de licença PRO](../.docs/product.md), o [site comercial](11-site.md) e a [verificação ReoliCode](../.docs/reolicode.md) foram validados em etapas na branch codex/fala-atipica-product. Consulte os [resultados](evidencias/licencas/execucao.txt). O pacote de homologação 654f624 antecede esse trabalho. Sem implantação, migração de dados pessoais ou publicação em lojas.
 
-Última atividade — [preparação](../.docs/producao.md), [site móvel](evidencias/prontidao/inicio-390.png) e [atalhos do T3](../.docs/operations.md#atalhos-no-t3). A [auditoria npm](evidencias/prontidao/auditoria.json) não apontou vulnerabilidades nos oito diretórios. As substituições de dependências Expo devem ser reavaliadas nas atualizações. Ver [próximos passos](../TODO.md) e [ordem de atualização das famílias](../.docs/compatibilidade.md).
+Etapa anterior — [preparação](../.docs/producao.md), [site móvel](evidencias/prontidao/inicio-390.png) e [atalhos do T3](../.docs/operations.md#atalhos-no-t3). A [auditoria npm](evidencias/prontidao/auditoria.json) não apontou vulnerabilidades nos oito diretórios. As substituições de dependências Expo devem ser reavaliadas nas atualizações. Ver [próximos passos](../TODO.md) e [ordem de atualização das famílias](../.docs/compatibilidade.md).
 
 Na VPS a porta 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. Para reproduzir, seguir o [roteiro do clone](../.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento). Os pacotes de desenvolvimento em artifacts são locais e os resultados sanitizados ficam no Git.
 

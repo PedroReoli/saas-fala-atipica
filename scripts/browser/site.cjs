@@ -120,7 +120,24 @@ async function inspect(page, route, width) {
   return data
 }
 
+const pressArticles = [
+  'https://www.unifoa.edu.br/noticias/egresso-plataforma-apoiar-criancas-fala/',
+  'https://www.correiodamanha.com.br/sul-fluminense/educacao/2026/07/303632-egresso-do-unifoa-cria-plataforma-de-auxilio-infantil.html',
+]
+
 function validateLinks(pages, base, origin, files) {
+  const project = pages.get('/sobre/')
+  for (const article of pressArticles) assert(project.links.includes(article), 'Matéria ausente')
+  assert.match(project.body, /TCC/)
+  for (const [path, topic] of [['/profissionais/', 'Licença FalaAtípica PRO'], ['/patrocinio/', 'Patrocínio do FalaAtípica'], ['/parcerias/', 'Piloto do FalaAtípica']]) {
+    const draft = pages.get(path).links.find(link => link.startsWith('mailto:'))
+    const url = new URL(draft)
+    assert.equal(url.pathname, 'pedrosousa2160@gmail.com')
+    assert.equal(url.searchParams.get('subject'), topic)
+    assert.match(url.searchParams.get('body'), /Olá, Pedro/)
+  }
+  assert(pages.get('/').links.includes('/profissionais/'))
+  assert.match(pages.get('/profissionais/').body, /cinco profissionais/i)
   for (const [route, page] of pages) {
     for (const href of page.links) {
       assert(href && href !== '#', route + ' link sem destino')
@@ -130,6 +147,7 @@ function validateLinks(pages, base, origin, files) {
         assert(!/%0[ad]/i.test(url.pathname), 'Destinatário inválido')
         continue
       }
+      if (route === '/sobre/' && pressArticles.includes(href)) continue
       assert(url.origin === base || url.origin === origin, route + ' destino externo sem validação')
       if (files.has(url.pathname) && /\.(png|webp|jpe?g|avif|svg)$/i.test(url.pathname)) continue
       const destination = pages.get(url.pathname)

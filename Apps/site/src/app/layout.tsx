@@ -4,10 +4,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import './globals.css'
 import './mobile.css'
+import './project.css'
 import { MobileNav } from '@/Mobile'
 import { ArrowUpRight } from 'lucide-react'
+import { contact, email } from '@/contact'
 
-const email = 'pedrosousa2160@gmail.com'
 function Brand() {
   return (
     <Link href="/" className="brand">
@@ -26,16 +27,17 @@ export default function Layout({ children }: { children: ReactNode }) {
         <header>
           <div className="wrap bar">
             <Brand />
-            <Link href="/parcerias/" className="partner-shortcut">
-              Parcerias <ArrowUpRight size={17} />
+            <Link href="/profissionais/" className="partner-shortcut">
+              Licença PRO <ArrowUpRight size={17} />
             </Link>
             <nav aria-label="Principal">
               <Link href="/aplicacoes/">Aplicativos</Link>
-              <Link href="/sobre/">Sobre</Link>
+              <Link href="/sobre/">Projeto</Link>
               <Link href="/parcerias/">Parcerias</Link>
+              <Link href="/patrocinio/">Patrocínio</Link>
             </nav>
-            <a className="button quiet" href="#contato">
-              Contato
+            <a className="button quiet" href="/profissionais/">
+              Licença PRO
             </a>
           </div>
         </header>
@@ -44,15 +46,14 @@ export default function Layout({ children }: { children: ReactNode }) {
           <section id="contato" className="contact section">
             <div className="wrap split">
               <div>
-                <h2>Quer conhecer o projeto?</h2>
+                <h2>Fale com Pedro Lucas</h2>
                 <p>
-                  Conte se você é familiar, profissional ou representa uma instituição. Para o primeiro
-                  contato, basta dizer o que gostaria de conhecer. Evite enviar dados de crianças ou
+                  Quer conhecer o PRO, propor uma parceria ou tirar uma dúvida sobre o convite da sua família? Evite enviar dados de crianças ou
                   informações de saúde.
                 </p>
               </div>
               <div className="address">
-                <a className="button" href={'mailto:' + email + '?subject=Conhecer%20o%20FalaAt%C3%ADpica'}>
+                <a className="button" href={contact('info')}>
                   Abrir meu e-mail <span aria-hidden="true">↗</span>
                 </a>
                 <span>{email}</span>
@@ -68,6 +69,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <Link href="/#privacidade">Privacidade</Link>
               <Link href="/#duvidas">Dúvidas</Link>
               <Link href="/parcerias/">Parcerias</Link>
+              <Link href="/patrocinio/">Patrocínio</Link>
             </nav>
           </div>
         </footer>

@@ -1,4 +1,5 @@
 import { Blocks, HeartHandshake, NotebookPen, School } from 'lucide-react'
+import Link from 'next/link'
 import Image from 'next/image'
 import { products } from '@/products'
 import { metadata as describe } from '@/publication'
@@ -50,9 +51,9 @@ export default function Applications() {
             <h2>{p.name}</h2>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
-            <a className="text-link" href="#contato">
-              Tenho interesse em testar
-            </a>
+            <Link className="text-link" href={p.id === 'institution' ? '/parcerias/' : '/profissionais/'}>
+              {p.id === 'institution' ? 'Propor um piloto' : p.id === 'pro' ? 'Solicitar licença PRO' : 'Como receber um convite'}
+            </Link>
           </div>
           <a
             href={'/images/demo/' + p.id + '.png'}
@@ -69,6 +70,10 @@ export default function Applications() {
           </a>
         </section>
       ))}
+      <section className="connection">
+        <h2>Como os aplicativos conversam?</h2>
+        <p>A API recebe as rodadas do Kids, verifica quem está vinculado à criança e entrega as informações permitidas a cada aplicativo. O Institution organiza turmas sem acesso às anotações privadas do PRO.</p>
+      </section>
     </div>
   )
 }

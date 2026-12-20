@@ -12,7 +12,7 @@ export const metadata = describe(
 const questions = [
   [
     'Como consigo acesso?',
-    'A versão apresentada está em desenvolvimento. Você pode escrever para a equipe e manifestar interesse em um teste. O contato não cria uma conta nem garante uma vaga.',
+    'O profissional solicita a licença PRO e aguarda a aprovação de Pedro. A família recebe um convite do profissional. Baixar o aplicativo por conta própria não libera o acesso.',
   ],
   [
     'É preciso saber ler para jogar?',
@@ -37,10 +37,10 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="intro">
-            <p className="eyebrow">FalaAtípica em desenvolvimento</p>
+            <p className="eyebrow">Para profissionais · Em desenvolvimento</p>
             <h1>
               <span className="wide-title">
-                Jogos de linguagem para brincar <em>em família.</em>
+                Leve a brincadeira da sessão <em>para casa.</em>
               </span>
               <span className="short-title">
                 Vamos brincar
@@ -49,15 +49,14 @@ export default function Home() {
             </h1>
             <MobileIntro />
             <p className="lead">
-              A criança escolhe uma atividade. A família acompanha as rodadas e recebe orientações do
-              profissional que atende a criança.
+              Acompanhe os jogos de linguagem que a criança escolheu, converse com a família e envie uma orientação para a semana pelo FalaAtípica PRO.
             </p>
             <div className="actions">
-              <a className="button" href="#demonstracao">
-                Ver como funciona <span aria-hidden="true">↓</span>
+              <a className="button" href="/profissionais/">
+                Solicitar licença PRO <span aria-hidden="true">→</span>
               </a>
-              <a className="text-link" href="#contato">
-                Falar com a equipe
+              <a className="text-link" href="#demonstracao">
+                Ver como funciona
               </a>
             </div>
           </div>
@@ -104,6 +103,13 @@ export default function Home() {
           </li>
         </ol>
       </section>
+      <section className="wrap team">
+        <div>
+          <h2>Uma criança, até cinco profissionais</h2>
+          <p>O profissional solicita a licença e convida a família. O responsável pode reunir outros profissionais e autorizar a participação de uma escola ou clínica.</p>
+        </div>
+        <Link className="button" href="/profissionais/">Como pedir acesso →</Link>
+      </section>
       <section className="showcase section" id="perfis">
         <div className="wrap split">
           <div>
@@ -131,6 +137,18 @@ export default function Home() {
             />
             <figcaption>Pro · Agenda e pacientes de demonstração</figcaption>
           </figure>
+        </div>
+      </section>
+      <section className="section wrap split story">
+        <Image src="/images/pedro-falaatipica.png" alt="Pedro Lucas apresenta o FalaAtípica." width={1024} height={512} />
+        <div>
+          <p className="eyebrow">Do TCC à imprensa</p>
+          <h2>Uma ideia que começou na família de Pedro</h2>
+          <p className="lead">Conheça a história do projeto de Sistemas de Informação que ganhou espaço no UniFOA e no Correio da Manhã.</p>
+          <div className="actions">
+            <Link className="text-link" href="/sobre/">Ler a história →</Link>
+            <Link className="text-link" href="/patrocinio/">Quero patrocinar →</Link>
+          </div>
         </div>
       </section>
       <section className="section wrap split info">

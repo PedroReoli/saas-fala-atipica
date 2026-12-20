@@ -121,10 +121,10 @@ export function WordPlay() {
 export function MobileIntro() {
   return (
     <div className="mobile-intro">
-      <p>Jogos de linguagem para crianças, com a família por perto.</p>
+      <p>Experimente um jogo de linguagem do Kids.</p>
       <WordPlay />
-      <Link className="see-apps" href="/aplicacoes/">
-        Conheça os quatro aplicativos <ChevronRight size={19} />
+      <Link className="see-apps" href="/profissionais/">
+        Sou profissional, quero conhecer <ChevronRight size={19} />
       </Link>
     </div>
   )
