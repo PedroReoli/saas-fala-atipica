@@ -1,66 +1,91 @@
-/**
- * Script para verificar se o build está completo antes do deploy
- */
+/* eslint-disable @typescript-eslint/no-require-imports -- CLI CommonJS compartilhada com o teste de navegador. */
+const assert = require('node:assert/strict')
+const { lstatSync, readdirSync, readFileSync } = require('node:fs')
+const { basename, join, relative, resolve } = require('node:path')
 
-const fs = require('fs');
-const path = require('path');
+const routes = [
+  '/',
+  '/aplicacoes/',
+  '/sobre/',
+  '/parcerias/',
+  '/doacao/',
+  '/apresentacao/',
+  '/timeline/',
+  '/usabilidade/',
+  '/usabilidade/analise/',
+]
 
-const outDir = path.join(__dirname, '..', 'out');
+const publicRoutes = routes.slice(0, 4)
 
-console.log('🔍 Verificando build...\n');
-
-// Verificar se a pasta out existe
-if (!fs.existsSync(outDir)) {
-  console.error('❌ Pasta "out" não encontrada!');
-  console.log('💡 Execute: npm run build');
-  process.exit(1);
-}
-
-console.log('✅ Pasta "out" encontrada\n');
-
-// Verificar arquivos críticos
-const criticalFiles = [
-  'index.html',
-  '404.html',
-  '_next/static/chunks',
-  'images',
-];
-
-let allOk = true;
-
-criticalFiles.forEach(file => {
-  const filePath = path.join(outDir, file);
-  if (fs.existsSync(filePath)) {
-    console.log(`✅ ${file}`);
-  } else {
-    console.error(`❌ ${file} - NÃO ENCONTRADO!`);
-    allOk = false;
+function verify(directory) {
+  const configured = process.env.FALA_SITE_ORIGIN?.trim()
+  let origin
+  if (configured && /^https:\/\/[^/?#@\\\s]+\/?$/i.test(configured)) {
+    try {
+      origin = new URL(configured).origin
+    } catch {
+      origin = undefined
+    }
   }
-});
-
-// Verificar se há arquivos JavaScript na pasta _next
-const nextChunksPath = path.join(outDir, '_next', 'static', 'chunks');
-if (fs.existsSync(nextChunksPath)) {
-  const chunks = fs.readdirSync(nextChunksPath);
-  console.log(`\n📦 Arquivos JavaScript encontrados: ${chunks.length}`);
-  if (chunks.length === 0) {
-    console.error('❌ Nenhum arquivo JavaScript encontrado em _next/static/chunks/');
-    allOk = false;
+  const root = resolve(directory)
+  assert(
+    lstatSync(root, { throwIfNoEntry: false })?.isDirectory(),
+    'Exportação ausente. Execute npm run build.',
+  )
+  const files = new Set()
+  let bytes = 0
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (entry.isDirectory()) continue
+    const path = join(entry.parentPath, entry.name)
+    const name = relative(root, path).replaceAll('\\', '/')
+    assert(entry.isFile(), 'Link ou arquivo especial na exportação.')
+    assert(
+      !/^\.env(?:\.|$)|\.(log|pem|key|sqlite|xlsx?|csv|tsv|sql|py|bat)$/i.test(basename(name)),
+      'Arquivo operacional ou de pesquisa na saída.',
+    )
+    const size = lstatSync(path).size
+    if (/\.(html|js|css|png|webp|jpe?g|avif|svg)$/i.test(name)) assert(size, 'Arquivo vazio em ' + name)
+    files.add('/' + name)
+    bytes += size
   }
-} else {
-  console.error('\n❌ Pasta _next/static/chunks não encontrada!');
-  console.error('⚠️  Isso causará erros 404 no site!');
-  allOk = false;
+  assert(
+    [...files].some((name) => /^\/_next\/static\/chunks\/.+\.js$/.test(name)),
+    'Chunks do Next ausentes.',
+  )
+  for (const route of [...routes, '/404.html']) {
+    const file = route.endsWith('/') ? route + 'index.html' : route
+    assert(files.has(file), 'Rota ausente na exportação: ' + route)
+    const html = readFileSync(join(root, file), 'utf8')
+    assert.match(html, /<html\b[^>]*\blang=["']pt-BR["']/i, 'Idioma inválido em ' + route)
+    assert.match(html, /<title>[^<]*\S[^<]*<\/title>/i, 'Título ausente em ' + route)
+    const indexable = origin && publicRoutes.includes(route)
+    const robots = html.match(/<meta\b(?=[^>]*name=["']robots["'])[^>]*>/gi)?.join(' ') ?? ''
+    if (indexable) {
+      assert.match(robots, /\bindex\b/i, 'Falta diretiva index em ' + route)
+      assert.doesNotMatch(robots, /\bnoindex\b/i, 'Há diretivas conflitantes em ' + route)
+      const canonical = html.match(/<link\b(?=[^>]*rel=["']canonical["'])[^>]*>/i)?.[0]
+      assert(canonical?.includes('href="' + origin + route + '"'), 'Canônica inválida em ' + route)
+    } else {
+      assert.match(robots, /\bnoindex\b/i, 'Falta noindex em ' + route)
+    }
+    for (const [, source] of html.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)="(\/[^"]+)"/gi)) {
+      const path = decodeURIComponent(source.split(/[?#]/)[0])
+      assert(files.has(path), 'Recurso local ausente em ' + route + ' (' + path + ')')
+    }
+  }
+  return { files, bytes, origin }
 }
 
-console.log('\n' + '='.repeat(50));
+module.exports = { routes, publicRoutes, verify }
 
-if (allOk) {
-  console.log('✅ Build verificado com sucesso!');
-  console.log('📤 Pronto para fazer upload via FTP');
-  console.log('\n💡 Lembre-se de enviar TODA a pasta "out" incluindo "_next"');
-} else {
-  console.error('❌ Build incompleto! Corrija os problemas acima.');
-  process.exit(1);
+if (require.main === module) {
+  try {
+    const { files, bytes } = verify(process.argv[2] || join(__dirname, '..', 'out'))
+    console.log(
+      `Exportação local verificada · ${routes.length} rotas e página 404 · ${files.size} arquivos · ${bytes} bytes`,
+    )
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
 }
-

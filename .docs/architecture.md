@@ -29,7 +29,7 @@ O desenho representa dependências no código. A entrega de eventos entre dispos
 | Agenda e progresso | [Navegador Tutors](../Apps/Tutors/src/navigation/AppNavigator.tsx) e [serviço local](../.old-archives/mvp/tutors-706ff81/services/mocapService.ts) | Respostas locais podem esconder falhas |
 | Pacientes e sessões | [Rotas Pro](../.old-archives/mvp/pro-4fc0043/Routes/index.tsx) e [serviço de dados](../.old-archives/mvp/pro-4fc0043/services/mockDataService.ts) | Apesar do nome, o serviço faz chamadas HTTP |
 | Persistência | [Servidor](../Apps/api/server.js), [JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [sockets](../.old-archives/mvp/api-25f3814/socket/index.js) | Leitura, alteração e escrita em arquivo não formam uma transação |
-| Site | [Página](../Apps/site/src/app/page.tsx) e [composição](../Apps/site/src/components/templates/LandingPageTemplate.tsx) | Conteúdo de módulos também aparece em /aplicacoes/ |
+| Site | [Página](../Apps/site/src/app/page.tsx) e [composição](../.old-archives/mvp/site-1b1dec6/src/components/templates/LandingPageTemplate.tsx) | Conteúdo de módulos também aparece em /aplicacoes/ |
 
 ## Configuração local validada na S02
 

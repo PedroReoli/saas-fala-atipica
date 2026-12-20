@@ -27,7 +27,7 @@ A revisão estática anterior estimou **40% de aderência ao ReoliCode v0.1** e 
 | Pro | [Salvar nota](../.old-archives/mvp/pro-4fc0043/pages/SessionNotesPage.tsx) exibe alerta e navega. [Relatórios](../.old-archives/mvp/pro-4fc0043/pages/ReportsPage.tsx) têm fallback de exemplo | Reabrir nota e validar lista sem exemplos |
 | API | [Identidade simulada](../.old-archives/mvp/api-25f3814/routes/auth.js), [arquivos JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [eventos gerais](../.old-archives/mvp/api-25f3814/routes/kids.js) | Testar acesso por vínculo, concorrência, reconexão e contrato |
 | Institution | Existe [visão funcional](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md). Não há pacote funcional | Aprovar escopo e testar duas instituições |
-| Site | [Módulos na home](../Apps/site/src/components/organisms/EcosystemSection.tsx) e [aplicações](../Apps/site/src/app/aplicacoes/page.tsx) duplicam percentuais | Revisar as alegações e testar tarefas reais |
+| Site | [Módulos na home](../.old-archives/mvp/site-1b1dec6/src/components/organisms/EcosystemSection.tsx) e [aplicações](../Apps/site/src/app/aplicacoes/page.tsx) duplicam percentuais | Revisar as alegações e testar tarefas reais |
 | Operação | [Scripts de raiz](../package.json) e lockfiles por pacote. Sem menu unificado nem suíte de regressão estabelecida | Instalar em clone limpo e guardar resultados por pacote |
 
 ## Inventário de modularização

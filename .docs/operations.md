@@ -100,7 +100,7 @@ A API escuta somente em 127.0.0.1. Em dispositivo físico, loopback aponta para 
 | Kids e Tutors | Scripts `android`, `ios` e `web` de cada pacote iniciam o Expo | Sem perfil de distribuição verificado |
 | API | `npm --prefix Apps/api test` | Testes Node com bases sintéticas, incluindo recuperação em diretório temporário |
 
-O site usa apenas a árvore `Apps/site`. O build do MVP falhou na pré-renderização e o do Pro falhou na checagem de tipos. Consulte a [matriz](../.SPRINTS/01-baseline.md) antes de reutilizar artefatos. A rota de build a verificar é `next build` com a exportação configurada. O script legado `export` e o servidor `start` não foram homologados para esse formato. Verifique o [modelo de ambiente](../Apps/site/env.example) sem preencher credenciais privadas em variáveis públicas. Não envie formulários em testes de navegação.
+O site usa apenas a árvore `Apps/site`. A exportação estática é produzida por `next build`. O pacote usa uma fonte local. Sem uma origem HTTPS de publicação, o HTML inclui noindex e o sitemap não lista endereços. Consulte o [guia do site](../Apps/site/README.md). Nenhum teste envia mensagens ou formulários.
 
 ## Diagnóstico rápido
 

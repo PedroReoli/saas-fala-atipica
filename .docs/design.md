@@ -40,7 +40,7 @@ Abrir com o público, apresentar uma tarefa concreta e oferecer uma ação dispo
 
 Rascunho de abertura para revisão: **“Atividades para a criança, acompanhamento para a família.”** Abaixo, mostrar um exemplo de atividade e o resumo que o responsável verá. Usar “Conhecer as atividades” apenas se o destino existir. Remover percentuais de software, alegações clínicas sem fonte e animações que atrasem a leitura.
 
-Separar dados do [painel de pesquisa](../Apps/site/src/app/usabilidade/analise/page.tsx) de qualquer geração sintética. Existe [automação de preenchimento](../Apps/site/scripts/fill-usability-form.py). Sua presença exige verificar a procedência da amostra. Não prova que ela tenha sido usada. Não executar contra formulários reais, publicar respostas identificáveis ou usar resultados de origem incerta em marketing.
+Separar dados do [painel de pesquisa](../Apps/site/src/app/usabilidade/analise/page.tsx) de qualquer geração sintética. Existe [automação de preenchimento](../.old-archives/mvp/site-1b1dec6/scripts/fill-usability-form.py). Sua presença exige verificar a procedência da amostra. Não prova que ela tenha sido usada. Não executar contra formulários reais, publicar respostas identificáveis ou usar resultados de origem incerta em marketing.
 
 ## Sistema de interface · S06
 
