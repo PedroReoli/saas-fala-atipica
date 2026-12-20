@@ -29,7 +29,7 @@ function check(app) {
   if (scripts.lint) npm(app, 'run', 'lint')
   if (scripts.typecheck) npm(app, 'run', 'typecheck')
   else if (app !== 'api') node(['node_modules/typescript/bin/tsc',
-    ...(app === 'Pro' ? ['-b'] : ['--noEmit'])], 'Apps/' + app)
+    ...(['Pro', 'Institution'].includes(app) ? ['-b'] : ['--noEmit'])], 'Apps/' + app)
   if (scripts.test) npm(app, 'test')
   else if (app === 'Pro') node(['--test', 'Apps/Pro/tests/endpoints.test.mjs'])
 }

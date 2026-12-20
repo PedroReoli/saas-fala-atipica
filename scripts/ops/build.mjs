@@ -61,7 +61,7 @@ function packageAPI(source, dest) {
   run(dest, ['--check', 'server.js'])
 }
 
-function web(app, env, source, dest) {
+function web(app, env, source, dest, revision) {
   const npm = process.env.npm_execpath
   if (!mobile.includes(app) && !npm) throw new Error('Execute pelo npm run ops.')
   if (mobile.includes(app)) {
@@ -89,7 +89,7 @@ function web(app, env, source, dest) {
       renameSync(out, previous)
     }
     try {
-      run(source, [npm, 'run', 'build'])
+      run(source, [npm, 'run', 'build'], { FALA_BUILD_REVISION: revision })
       directory(out)
       run(source, [npm, 'run', 'verify-build'])
     } finally {
@@ -116,6 +116,10 @@ function inspect(dest, platform) {
       throw new Error('Saída inválida ou privada no pacote.')
     }
     const data = readFileSync(path)
+    if (/\.(js|mjs|cjs|json|html|txt|css|sql)$/i.test(file) &&
+        /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:postgres(?:ql)?|mysql):\/\/[^\s/]+:[^\s/]+@|(?:ghp_|github_pat_)[a-zA-Z0-9_]{32,}/.test(data.toString())) {
+      throw new Error('Possível credencial no conteúdo do pacote. Revise a saída antes de distribuir.')
+    }
     hash.update(JSON.stringify([file, data.length])).update(data)
     bytes += data.length
   }
@@ -146,7 +150,7 @@ export async function build({ app, env, platform }) {
   const dest = join(work, 'payload')
   try {
     if (app === 'api') packageAPI(source, dest)
-    else web(app, env, source, dest)
+    else web(app, env, source, dest, revision)
     const manifest = { app, env, platform, version, revision, ...inspect(dest, platform) }
     writeFileSync(join(work, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
     const path = join(root, [app, version, env, platform, revision.slice(0, 12), work.slice(-6)].join('-'))

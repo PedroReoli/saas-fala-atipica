@@ -1,0 +1,37 @@
+import { execFileSync } from 'node:child_process'
+import { resolve, join } from 'node:path'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { build, listArtifacts } from './ops/build.mjs'
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const revision = git('rev-parse', 'HEAD')
+function clean() {
+  if (git('status', '--porcelain') || git('rev-parse', 'HEAD') !== revision)
+    throw Error('Use uma revisão limpa e estável para identificar a candidata.')
+}
+clean()
+if (!process.env.npm_execpath) throw Error('Execute npm run candidate na raiz.')
+process.env.NODE_ENV = 'test'
+process.env.FALA_API_URL_DEV = 'http://127.0.0.1:18309/api'
+delete process.env.FALA_SITE_ORIGIN
+delete process.env.FALA_SYNTHETIC_REPORTS
+const run = (...args) => execFileSync(process.execPath, args, { stdio: 'inherit', timeout: 30 * 60_000 })
+run(process.env.npm_execpath, 'run', 'ops', '--', 'check', 'all')
+run('scripts/browser/design.cjs')
+const packages = []
+for (const app of ['api', 'Pro', 'Institution', 'site', 'Kids', 'Tutors']) {
+  clean()
+  const platform = app === 'api' ? 'server' : 'web'
+  const path = await build({ app, env: 'dev', platform })
+  const manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf8'))
+  if (manifest.revision !== revision) throw Error('A revisão da saída não corresponde à candidata.')
+  if (platform === 'web') run('scripts/browser/' + app.toLowerCase() + '.cjs', join(path, 'payload'))
+  packages.push({ ...manifest, path: path.slice(resolve('artifacts').length + 1) })
+}
+clean()
+listArtifacts()
+const filename = resolve('artifacts', 'candidate-' + revision + '-' + Date.now() + '.json')
+writeFileSync(filename, JSON.stringify({ revision, node: process.version, packages }, null, 2) + '\n', {
+  flag: 'wx',
+})
+console.log('Validação local concluída. Manifesto', filename)

@@ -97,3 +97,10 @@ test('destinos nativos e combinações inválidas não iniciam processos', async
   await assert.rejects(build({ app: 'Tutors', env: 'production', platform: 'ios' }), /Xcode/)
   await assert.rejects(build({ app: '../api', env: 'dev', platform: 'server' }), /inválida/)
 })
+
+test('recusa material privado embutido sem imprimir seu conteúdo', async t => {
+  setup(t)
+  put('Apps/api/server.js', "console.log('-----BEGIN PRIVATE KEY-----')")
+  await assert.rejects(build({ app: 'api', env: 'dev', platform: 'server' }), /credencial/)
+  assert.deepEqual(readdirSync('artifacts'), [])
+})
