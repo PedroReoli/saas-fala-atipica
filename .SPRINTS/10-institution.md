@@ -37,3 +37,7 @@ Se houver dúvida sobre isolamento ou identificação indireta, suspender o rela
 ## Registro da execução
 
 Usar o [modelo de evidência](README.md#registro-de-evidência). Sem evidência de execução desta etapa.
+
+### Decisão anterior à criação do pacote
+
+Aplicação web independente em Apps/Institution, com React e Vite como o Pro. Reutilizar controles, identidade e transporte HTTP. A coordenação precisa de contexto explícito por organização sem acesso clínico. Testar com escola e clínica sintéticas. A política de agregação a seguir é uma hipótese restrita ao ambiente de desenvolvimento. Não há autorização para dados reais, faturamento ou exportação.

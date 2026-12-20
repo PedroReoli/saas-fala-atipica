@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S09](.SPRINTS/09-pro.md)
+## EM EXECUÇÃO · [S10](.SPRINTS/10-institution.md)
 
-Substituir confirmações falsas no Pro por registro versionado, agenda e compartilhamento confirmado.
+Definir escopo da coordenação, restringir matrículas e testar segregação em duas instituições sintéticas.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/08-tutors.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/09-pro.md)
 
 ## Backlog técnico prioritário
 

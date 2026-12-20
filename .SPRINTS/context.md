@@ -4,9 +4,9 @@
 
 ## Checkpoint de 20/12/2026
 
-S09 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
+S10 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
 
-Última entrega técnica `7a90b9e`. [S08](08-tutors.md) EM VALIDAÇÃO. Substituir confirmações falsas no Pro por registro versionado, agenda e compartilhamento confirmado. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
+Última entrega técnica `becf0d4`. [S09](09-pro.md) EM VALIDAÇÃO. Definir escopo da coordenação, restringir matrículas e testar segregação em duas instituições sintéticas. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
 
 ## Leitura histórica de 20/12/2026
 
