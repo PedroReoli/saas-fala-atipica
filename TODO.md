@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S07](.SPRINTS/07-kids.md)
+## EM EXECUÇÃO · [S08](.SPRINTS/08-tutors.md)
 
-Integrar os jogos do Kids à sessão v1 e à fila de tentativas por perfil.
+Integrar o acompanhamento familiar à API e testar a troca de criança sob atraso e revogação.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/06-design.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/07-kids.md)
 
 ## Backlog técnico prioritário
 
