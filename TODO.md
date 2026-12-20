@@ -1,10 +1,10 @@
 # Trabalho atual
 
-## EM EXECUÇÃO · [S03](.SPRINTS/03-documentation.md)
+## EM EXECUÇÃO · [S04](.SPRINTS/04-operations.md)
 
-Conferir guias, comandos e links em clone limpo.
+Implementar menu, diagnóstico e builds locais sem publicação automática.
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/02-foundation.md)
+[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/03-documentation.md)
 
 ## Backlog técnico prioritário
 
