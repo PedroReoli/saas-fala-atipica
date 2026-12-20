@@ -1,3 +1,4 @@
+import { increments } from './bump.mjs'
 import { createInterface } from 'node:readline'
 import { choices, environments, operations, parse, platforms, summary, storageLabels, localBackups } from './catalog.mjs'
 import { run } from './run.mjs'
@@ -34,7 +35,7 @@ async function menu() {
           if (command === null) return
           if (!command) continue
           args.push(command)
-          if (command === 'restore') {
+          if (['restore','verify'].includes(command)) {
             const files = localBackups()
             if (!files.length) {
               console.log('Nenhuma cópia local disponível. Use a opção de criar cópia no menu 10.')
@@ -61,6 +62,17 @@ async function menu() {
         if (app === null) return
         if (!app) continue
         args.push(app)
+        if (action === 'bump') {
+          const increment = await choose('Alteração', Object.keys(increments), increments)
+          if (increment === null) return
+          if (!increment) continue
+          args.push(increment)
+          try {
+            await run(parse(args))
+            if (/^s(im)?$/i.test(await ask('Atualizar arquivos locais? [s/N] '))) await run(parse([...args, '--confirm']))
+          } catch (error) { console.error(error.message) }
+          continue
+        }
         if (action === 'build') {
           const env = await choose('Ambiente', Object.keys(environments), environments)
           if (env === null) return

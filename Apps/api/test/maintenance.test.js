@@ -80,6 +80,7 @@ async function localOps(t) {
   const ops = join(dir, 'scripts/ops/storage.mjs')
   mkdirSync(join(dir, 'scripts/ops'), { recursive: true })
   copyFileSync(join(__dirname, '../../../scripts/ops/storage.mjs'), ops)
+  copyFileSync(join(__dirname, '../../../scripts/ops/vault.mjs'), join(dir, 'scripts/ops/vault.mjs'))
   for (const folder of ['src/core', 'migrations']) {
     cpSync(join(__dirname, '..', folder), join(dir, 'Apps/api', folder), { recursive: true })
   }

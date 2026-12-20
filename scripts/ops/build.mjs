@@ -17,7 +17,7 @@ function checkTarget(app, env, platform) {
     const tools = platform === 'ios' ? 'macOS, Xcode e perfis Apple' : 'JDK, SDK Android e chave de assinatura'
     throw new Error('Build nativo indisponível nesta operação. Requer perfil EAS, ' + tools + ' em infraestrutura autorizada.')
   }
-  if (![...mobile, 'site', 'api', 'Pro', 'Institution'].includes(app) ||
+  if (![...mobile, 'site', 'api', 'Pro', 'Institution', 'Admin'].includes(app) ||
       platform !== (app === 'api' ? 'server' : 'web')) {
     throw new Error('Aplicação ou plataforma inválida.')
   }
@@ -48,7 +48,7 @@ function directory(path) {
 }
 
 function packageAPI(source, dest) {
-  const allowed = /^(server\.js|package(?:-lock)?\.json|(?:config|routes|services|socket|src|utils|migrations|db)\/(?:[\w-]+\/)*[\w.-]+\.(?:[cm]?js|sql))$/
+  const allowed = /^(server\.js|admin-init\.js|package(?:-lock)?\.json|(?:config|routes|services|socket|src|utils|migrations|db)\/(?:[\w-]+\/)*[\w.-]+\.(?:[cm]?js|sql))$/
   const files = git('-C', source, 'ls-files', '-z').split('\0')
   for (const file of files) {
     if (!allowed.test(file) || /(^|\/)(logs?|tests?|fixtures|backups?|node_modules|\.[^/]+)(\/|$)/i.test(file)) continue
@@ -182,7 +182,7 @@ export function verifyArtifact(path, expected) {
 export function listArtifacts() {
   const root = resolve('artifacts')
   if (existsSync(root)) directory(root)
-  const names = existsSync(root) ? readdirSync(root).filter(name => /^(api|Pro|Kids|Tutors|site|Institution)-/.test(name)) : []
+  const names = existsSync(root) ? readdirSync(root).filter(name => /^(api|Pro|Kids|Tutors|site|Institution|Admin)-/.test(name)) : []
   if (!names.length) console.log('Nenhum artefato disponível.')
   const invalid = []
   for (const name of names) {

@@ -29,7 +29,7 @@ function check(app) {
   if (scripts.lint) npm(app, 'run', 'lint')
   if (scripts.typecheck) npm(app, 'run', 'typecheck')
   else if (app !== 'api') node(['node_modules/typescript/bin/tsc',
-    ...(['Pro', 'Institution'].includes(app) ? ['-b'] : ['--noEmit'])], 'Apps/' + app)
+    ...(['Pro', 'Institution', 'Admin'].includes(app) ? ['-b'] : ['--noEmit'])], 'Apps/' + app)
   if (scripts.test) npm(app, 'test')
   else if (app === 'Pro') node(['--test', 'Apps/Pro/tests/endpoints.test.mjs'])
 }
@@ -42,7 +42,10 @@ function help() {
   database status       Consulta integridade e contagens
   database init [--confirm]  Inicializa ou aplica migrações locais
   database seed [--confirm]  Carrega exemplos com FALA_DEMO_PASSWORD em uma base vazia
+  bump <app> <patch|minor|major> [--confirm]  Atualiza manifestos sem fazer commit
   backup create [--confirm]  Gera uma cópia local verificada
+  backup seal [--confirm]  Cifra com FALA_BACKUP_KEY_FILE e testa a recuperação
+  backup verify <nome> [--confirm]  Recupera em pasta temporária e descarta a cópia
   backup restore <nome> [--confirm]  Recupera em arquivo separado
   Sem --confirm, as operações de escrita acima só mostram uma prévia.
   check <app|repo|all>  Valida um pacote, o repositório ou todos
@@ -57,6 +60,7 @@ async function execute(job) {
   const { action, app } = job
   switch (action) {
     case 'help': return help()
+    case 'bump': return (await import('./bump.mjs')).bump(job)
     case 'database':
     case 'backup': return (await import('./storage.mjs')).storage(action, job.args)
     case 'doctor': return (await import('./doctor.mjs')).doctor()

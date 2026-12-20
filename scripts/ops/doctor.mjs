@@ -12,7 +12,7 @@ export const ports = {
     const value = process.env.PORT
     return /^\d{1,5}$/.test(value) && validPort(Number(value)) ? Number(value) : 3001
   },
-  Pro: 5173, Kids: 8081, Tutors: 8082, site: 3000, Institution: 5174,
+  Pro: 5173, Kids: 8081, Tutors: 8082, site: 3000, Institution: 5174, Admin: 5175,
 }
 
 // Apenas sonda o loopback. O processo que iniciar depois ainda precisa tratar EADDRINUSE.
@@ -66,8 +66,8 @@ export async function doctor() {
   }
 
   for (const [app, port] of Object.entries(ports)) {
-    if (app === 'Institution' && !existsSync('Apps/Institution/package.json')) {
-      console.log('Institution ainda indisponível.')
+    if (['Institution','Admin'].includes(app) && !existsSync('Apps/' + app + '/package.json')) {
+      console.log(app, 'ainda indisponível.')
       continue
     }
     const lock = hasLockfile(app)

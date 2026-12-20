@@ -28,19 +28,19 @@ export async function storage(action, args) {
   const confirmed = args.at(-1) === '--confirm'
   const values = confirmed ? args.slice(0, -1) : args
   const [command, name] = values
-  const allowed = action === 'database' ? ['status', 'init', 'seed'] : action === 'backup' ? ['create', 'restore'] : []
-  if (!allowed.includes(command) || values.length !== (command === 'restore' ? 2 : 1) ||
+  const allowed = action === 'database' ? ['status', 'init', 'seed'] : action === 'backup' ? ['create', 'restore','seal','verify'] : []
+  if (!allowed.includes(command) || values.length !== (['restore','verify'].includes(command) ? 2 : 1) ||
       (command === 'status' && confirmed)) {
     throw new Error('Operação local inválida. Consulte a ajuda.')
   }
-  const restore = command === 'restore' ? maintenance.parseBackupName(name) : null
+  const restore = ['restore','verify'].includes(command) ? maintenance.parseBackupName(name.endsWith('.enc') ? name.slice(0,-4) : name) : null
   const local = ['Apps', 'api', '.local']
   const database = join(localDirectory(local, false), 'fala.sqlite')
   const backups = action === 'backup' ? localDirectory(['backups'], false) : null
   if (command === 'status') return report(maintenance.status(database))
 
-  const target = restore ? join(root, ...local, `restaurado-${restore.id}.sqlite`)
-    : command === 'create' ? backups : database
+  const target = command==='verify' ? 'temporário descartável' : restore ? join(root, ...local, `restaurado-${restore.id}.sqlite`)
+    : ['create','seal'].includes(command) ? backups : database
   console.log(confirmed ? 'Execução local' : 'Prévia local', command, '· destino', target)
   if (restore) console.log('A restauração invalida sessões e convites pendentes apenas na cópia.')
   if (!confirmed) {
@@ -48,8 +48,15 @@ export async function storage(action, args) {
     return
   }
 
-  if (restore) {
-    return report(await maintenance.restoreBackup(join(backups, name), localDirectory(local, true)))
+  if (command==='seal' || restore) {
+    const {seal,readKey,recover}=await import('./vault.mjs')
+    const key=command==='seal'||name?.endsWith('.enc') ? readKey() : null
+    try {
+      if(command==='seal') return report(await seal(database,localDirectory(['backups'],true),key))
+      const result=await recover(join(backups,name),localDirectory(local,true),key,command==='verify')
+      if(result.verified) console.log('Recuperação verificada. Cópia temporária descartada.')
+      return report(result)
+    } finally { key?.fill(0) }
   }
   if (command === 'create') {
     return report(await maintenance.createBackup(database, localDirectory(['backups'], true)))

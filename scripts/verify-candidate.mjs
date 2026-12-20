@@ -21,7 +21,7 @@ const run = (...args) => execFileSync(process.execPath, args, { stdio: 'inherit'
 run(process.env.npm_execpath, 'run', 'ops', '--', 'check', 'all')
 run('scripts/browser/design.cjs')
 const packages = []
-for (const app of ['api', 'Pro', 'Institution', 'site', 'Kids', 'Tutors']) {
+for (const app of ['api', 'Pro', 'Institution', 'Admin', 'site', 'Kids', 'Tutors']) {
   clean()
   const platform = app === 'api' ? 'server' : 'web'
   const path = await operation({ action: 'build', app, env: 'dev', platform })

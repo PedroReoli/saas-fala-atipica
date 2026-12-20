@@ -8,7 +8,7 @@ const host = '127.0.0.1'
 const windows = process.platform === 'win32'
 const expoPreload = new URL('?metro', import.meta.url).href
 
-// No Expo 54, --localhost muda a URL anunciada. O Metro ainda chama listen
+// No Expo, --localhost muda a URL anunciada. O Metro ainda chama listen
 // sem host. Restringir a escuta TCP apenas no processo iniciado com --import.
 if (import.meta.url === expoPreload) {
   const listen = Server.prototype.listen
@@ -32,6 +32,7 @@ const entries = {
   Tutors: expo,
   site: 'node_modules/next/dist/bin/next',
   Institution: vite,
+  Admin: vite,
 }
 
 function command(name) {
@@ -83,7 +84,7 @@ export async function start(app) {
     throw Error('PORT inválida. Use uma porta da API entre 1 e 65535.')
   }
   const names = app === 'all'
-    ? Object.keys(entries).filter(name => name !== 'Institution' || existsSync('Apps/Institution/package.json'))
+    ? Object.keys(entries).filter(name => !['Institution','Admin'].includes(name) || existsSync('Apps/' + name + '/package.json'))
     : [app]
   const used = new Set()
   for (const name of new Set(['api', ...names])) {

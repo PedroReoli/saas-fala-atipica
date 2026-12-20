@@ -1,7 +1,8 @@
+import { increments } from './bump.mjs'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
-export const apps = ['api', 'Kids', 'Tutors', 'Pro', 'site', 'Institution']
+export const apps = ['api', 'Kids', 'Tutors', 'Pro', 'site', 'Institution', 'Admin']
   .filter(app => existsSync(`Apps/${app}/package.json`))
 export const environments = { dev: 'Desenvolvimento', staging: 'Homologação', production: 'Produção' }
 export const operations = {
@@ -17,6 +18,7 @@ export const operations = {
   backup: 'Backup e recuperação',
   publish: 'Publicação',
   help: 'Ajuda e documentação',
+  bump: 'Atualizar versão do aplicativo',
 }
 
 const require = createRequire(import.meta.url)
@@ -29,11 +31,13 @@ export const storageLabels = {
   backup: {
     create: 'Criar cópia verificada',
     restore: 'Restaurar em arquivo separado',
+    seal: 'Criar cópia criptografada e ensaiar restauração',
+    verify: 'Testar recuperação em pasta temporária',
   },
 }
 
 function validateBackupName(name) {
-  return require('../../Apps/api/src/core/maintenance.js').parseBackupName(name)
+  return require('../../Apps/api/src/core/maintenance.js').parseBackupName(name.endsWith('.enc') ? name.slice(0,-4) : name)
 }
 
 export function localBackups() {
@@ -64,7 +68,7 @@ export function choices(action) {
   if (Object.hasOwn(storageLabels, action)) return Object.keys(storageLabels[action])
   if (action === 'check') return ['repo', ...apps, 'all']
   if (action === 'install') return [...apps, 'all']
-  if (['build', 'start'].includes(action)) return apps
+  if (['build', 'start', 'bump'].includes(action)) return apps
   return []
 }
 
@@ -78,12 +82,19 @@ export function parse(args) {
   const options = choices(action)
   if (Object.hasOwn(storageLabels, action)) {
     const confirmed = args.at(-1) === '--confirm'
-    const expected = (app === 'restore' ? 3 : 2) + Number(confirmed)
+    const expected = (['restore','verify'].includes(app) ? 3 : 2) + Number(confirmed)
     if (!options.includes(app) || args.length !== expected || (confirmed && app === 'status')) {
       throw new Error('Argumentos inválidos. Confira os exemplos em help.')
     }
-    if (app === 'restore') validateBackupName(env)
+    if (['restore','verify'].includes(app)) validateBackupName(env)
     return { action, args: args.slice(1), confirmed }
+  }
+  if (action === 'bump') {
+    const confirmed = args.at(-1) === '--confirm'
+    if (!options.includes(app) || !Object.hasOwn(increments,env) || args.length !== 3+Number(confirmed)) {
+      throw Error('Use bump <app> <patch|minor|major> [--confirm].')
+    }
+    return {action,app,increment:env,confirmed}
   }
   const count = action === 'build' ? 4 : options.length ? 2 : 1
   if (args.length !== count || (options.length && !options.includes(app))) {
@@ -95,7 +106,8 @@ export function parse(args) {
   return { action, app, env, platform }
 }
 
-export function summary({action, app, env, platform, args}) {
+export function summary({action, app, env, platform, args, increment}) {
+  if (increment) return [operations[action], app, increments[increment]].join(" · ")
   if (args) return [operations[action], storageLabels[action][args[0]], 'Local'].join(' · ')
   return [operations[action], app, environments[env] ?? 'Local', platform].filter(Boolean).join(' · ')
 }
