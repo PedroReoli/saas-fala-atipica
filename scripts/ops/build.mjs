@@ -65,8 +65,19 @@ function web(app, env, source, dest) {
   const npm = process.env.npm_execpath
   if (!mobile.includes(app) && !npm) throw new Error('Execute pelo npm run ops.')
   if (mobile.includes(app)) {
-    run(source, ['node_modules/expo/bin/cli', 'export', '--platform', 'web', '--max-workers', '1',
-      '--output-dir', dest], { EXPO_PUBLIC_API_BASE_URL: apiURL(env), EXPO_NO_TELEMETRY: '1' })
+    // Metro pode reutilizar a URL incorporada em uma exportação anterior.
+    const tmp = mkdtempSync(join(dirname(dest), 'metro-'))
+    const url = apiURL(env)
+    try {
+      run(source, ['node_modules/expo/bin/cli', 'export', '--platform', 'web', '--max-workers', '1',
+        '--output-dir', dest], { EXPO_PUBLIC_API_BASE_URL: url, EXPO_NO_TELEMETRY: '1', TMPDIR: tmp, TMP: tmp, TEMP: tmp })
+      const bundles = readdirSync(dest, { recursive: true }).filter(name => name.endsWith('.js'))
+      if (!bundles.some(name => readFileSync(join(dest, name)).includes(url))) {
+        throw new Error('O endereço da API configurado não aparece no pacote Expo.')
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true })
+    }
   } else if (app !== 'site') {
     run(source, [npm, 'run', 'build', '--', '--outDir', dest], { VITE_API_BASE_URL: apiURL(env) })
   } else {
