@@ -11,7 +11,7 @@ import { SafeAreaWrapper } from '../components/SafeAreaWrapper';
 import { getCurrentYear } from '../utils/dateUtils';
 import { mockAuthService } from '../services/mockAuthService';
 import { emailService } from '../utils/emailService';
-import { apiService } from '../services/apiService';
+import { API_BASE_URL } from '../config/api';
 import { socketService } from '../services/socketService';
 
 type NavigationProp = StackNavigationProp<RootStackParamList>;
@@ -64,7 +64,7 @@ export const ChildProfileScreen: React.FC = () => {
       setIsLoading(true);
       
       // Tentar buscar dados da API
-      const response = await fetch(`${apiService['apiBaseUrl']}/tutors/child/${childId}`, {
+      const response = await fetch(`${API_BASE_URL}/tutors/child/${childId}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(3000),

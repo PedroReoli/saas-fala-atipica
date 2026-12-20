@@ -1,7 +1,7 @@
 // Serviço de Lembretes para Kids
 import { mockAuthService } from './mockAuthService';
 
-const API_URL = 'http://localhost:3001/api';
+import { API_BASE_URL } from '../config/api';
 
 export interface Reminder {
   id: string;
@@ -34,7 +34,7 @@ class RemindersService {
         throw new Error('Usuário não autenticado');
       }
 
-      const response = await fetch(`${API_URL}/kids/reminders/${currentUser.id}`);
+      const response = await fetch(`${API_BASE_URL}/kids/reminders/${currentUser.id}`);
       const result = await response.json();
 
       if (!result.success) {
@@ -88,7 +88,7 @@ class RemindersService {
   // Marcar lembrete como lido
   async markAsRead(reminderId: string): Promise<boolean> {
     try {
-      const response = await fetch(`${API_URL}/kids/reminder/${reminderId}/read`, {
+      const response = await fetch(`${API_BASE_URL}/kids/reminder/${reminderId}/read`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

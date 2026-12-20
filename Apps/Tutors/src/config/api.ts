@@ -1,20 +1,9 @@
-// Configuração da API
-// IMPORTANTE: Trocar 'localhost' pelo IP da sua máquina ao testar no celular
-// Execute: ipconfig (Windows) ou ifconfig (Mac/Linux)
-// Exemplo: const API_BASE_URL = 'http://192.168.1.100:3001/api';
+const configuredUrl = process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, '');
+const baseUrl = configuredUrl || (__DEV__ ? 'http://127.0.0.1:3001/api' : '');
 
-// Para desenvolvimento no emulador: use localhost
-// Para testar no celular físico: use o IP da sua máquina
+if (!/^https?:\/\/(?:[\w.-]+|\[[a-f\d:]+\])(?::\d{1,5})?\/api$/i.test(baseUrl)) {
+  throw new Error('Defina EXPO_PUBLIC_API_BASE_URL com a origem HTTP ou HTTPS seguida de /api.');
+}
 
-export const API_BASE_URL = __DEV__ 
-  ? 'http://localhost:3001/api'  // Emulador
-  : 'http://localhost:3001/api'; // Produção (trocar por IP real)
-
-// Para testar no celular, descomente e coloque seu IP:
-// export const API_BASE_URL = 'http://192.168.1.100:3001/api';
-
-// ⚠️ CONFIGURAR IP DA FACULDADE AQUI (descobrir com: ipconfig)
-// Exemplo: export const API_BASE_URL = 'http://172.16.10.50:3001/api';
-
-export const SOCKET_URL = API_BASE_URL.replace('/api', '');
-
+export const API_BASE_URL = baseUrl;
+export const SOCKET_URL = baseUrl.slice(0, -'/api'.length);

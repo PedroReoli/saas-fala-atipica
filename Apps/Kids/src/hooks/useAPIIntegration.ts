@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api';
 // Hook para integração com API
 import { useEffect, useState } from 'react';
 import { apiService, ProgressData } from '../services/apiService';
@@ -25,7 +26,7 @@ export const useAPIIntegration = () => {
 
   const checkAPIAvailability = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/health', {
+      const response = await fetch(`${API_BASE_URL}/health`, {
         method: 'GET',
         signal: AbortSignal.timeout(2000) // 2 segundos timeout
       });

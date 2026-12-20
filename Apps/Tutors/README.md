@@ -6,6 +6,10 @@ A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e exe
 
 [Navegação](src/navigation/AppNavigator.tsx) · [Progresso](src/screens/ProgressScreen.tsx) · [Agenda](src/screens/AgendaScreen.tsx)
 
+## Endereço da API
+
+Em desenvolvimento, o endereço padrão é `http://127.0.0.1:3001/api`. Para mudar a porta, copie [.env.example](.env.example) para `.env.local` nesta pasta, ajuste `EXPO_PUBLIC_API_BASE_URL` e reinicie o Expo. O Socket.IO usa a mesma origem. A API local escuta apenas na própria máquina. Dispositivos físicos exigem um canal de desenvolvimento isolado. Defina a variável antes de exportar ou gerar uma versão de distribuição. O aplicativo exige uma URL explícita fora do modo de desenvolvimento.
+
 ## Verificação local
 
 Testar com duas crianças fictícias. Confirmar a seleção e o horário da consulta. O MVP pode apresentar dados locais após falha na API.

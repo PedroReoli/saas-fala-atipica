@@ -1,11 +1,11 @@
 // Serviço de API para Tutors
-const API_URL = 'http://localhost:3001/api';
+import { API_BASE_URL } from '../config/api';
 
 class APIService {
   // Buscar perfil do tutor
   async getTutorProfile(tutorId: string) {
     try {
-      const response = await fetch(`${API_URL}/tutors/profile/${tutorId}`);
+      const response = await fetch(`${API_BASE_URL}/tutors/profile/${tutorId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -22,7 +22,7 @@ class APIService {
   // Buscar crianças do tutor
   async getChildren(tutorId: string) {
     try {
-      const response = await fetch(`${API_URL}/tutors/children/${tutorId}`);
+      const response = await fetch(`${API_BASE_URL}/tutors/children/${tutorId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -39,7 +39,7 @@ class APIService {
   // Buscar progresso de uma criança
   async getChildProgress(childId: string) {
     try {
-      const response = await fetch(`${API_URL}/tutors/progress/${childId}`);
+      const response = await fetch(`${API_BASE_URL}/tutors/progress/${childId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -56,7 +56,7 @@ class APIService {
   // Buscar relatórios de uma criança
   async getReports(childId: string) {
     try {
-      const response = await fetch(`${API_URL}/tutors/reports/${childId}`);
+      const response = await fetch(`${API_BASE_URL}/tutors/reports/${childId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -74,8 +74,8 @@ class APIService {
   async getTips(category?: string) {
     try {
       const url = category 
-        ? `${API_URL}/tutors/tips?category=${category}`
-        : `${API_URL}/tutors/tips`;
+        ? `${API_BASE_URL}/tutors/tips?category=${category}`
+        : `${API_BASE_URL}/tutors/tips`;
         
       const response = await fetch(url);
       const result = await response.json();
@@ -94,7 +94,7 @@ class APIService {
   // Buscar suporte/FAQ
   async getSupport() {
     try {
-      const response = await fetch(`${API_URL}/tutors/support`);
+      const response = await fetch(`${API_BASE_URL}/tutors/support`);
       const result = await response.json();
       
       if (!result.success) {
@@ -111,7 +111,7 @@ class APIService {
   // Buscar configurações
   async getSettings(tutorId: string) {
     try {
-      const response = await fetch(`${API_URL}/tutors/settings/${tutorId}`);
+      const response = await fetch(`${API_BASE_URL}/tutors/settings/${tutorId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -128,7 +128,7 @@ class APIService {
   // Atualizar configurações
   async updateSettings(tutorId: string, configuracoes: any) {
     try {
-      const response = await fetch(`${API_URL}/tutors/settings/${tutorId}`, {
+      const response = await fetch(`${API_BASE_URL}/tutors/settings/${tutorId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

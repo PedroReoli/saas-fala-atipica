@@ -1,7 +1,7 @@
 // Serviço de API para Kids
 import { mockAuthService } from './mockAuthService';
 
-const API_URL = 'http://localhost:3001/api';
+import { API_BASE_URL } from '../config/api';
 
 export interface ProgressData {
   userId: string;
@@ -33,7 +33,7 @@ class APIService {
   // Enviar progresso de jogo
   async sendProgress(data: ProgressData): Promise<ProgressResponse> {
     try {
-      const response = await fetch(`${API_URL}/kids/progress`, {
+      const response = await fetch(`${API_BASE_URL}/kids/progress`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -57,7 +57,7 @@ class APIService {
   // Buscar progresso do usuário
   async getProgress(userId: string) {
     try {
-      const response = await fetch(`${API_URL}/kids/progress/${userId}`);
+      const response = await fetch(`${API_BASE_URL}/kids/progress/${userId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -74,7 +74,7 @@ class APIService {
   // Buscar conquistas
   async getAchievements(userId: string) {
     try {
-      const response = await fetch(`${API_URL}/kids/achievements/${userId}`);
+      const response = await fetch(`${API_BASE_URL}/kids/achievements/${userId}`);
       const result = await response.json();
       
       if (!result.success) {
@@ -91,7 +91,7 @@ class APIService {
   // Buscar lista de jogos
   async getGames() {
     try {
-      const response = await fetch(`${API_URL}/kids/games`);
+      const response = await fetch(`${API_BASE_URL}/kids/games`);
       const result = await response.json();
       
       if (!result.success) {

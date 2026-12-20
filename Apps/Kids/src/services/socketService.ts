@@ -1,7 +1,7 @@
 // Serviço de WebSocket para Kids
 import io, { Socket } from 'socket.io-client';
 
-const SOCKET_URL = 'http://localhost:3001';
+import { SOCKET_URL } from '../config/api';
 
 type EventCallback = (data: any) => void;
 
