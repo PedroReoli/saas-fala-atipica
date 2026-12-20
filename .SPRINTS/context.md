@@ -4,6 +4,10 @@
 
 ## Checkpoint de 20/12/2026
 
+Última rodada com [plano e recomendações](07-kids.md), [continuidade](08-tutors.md), [assinatura](09-pro.md), [patrocínio](10-institution.md), [privacidade](11-site.md) e [evidências](evidencias/equipe/execucao.txt). Conferir [compatibilidade](../.docs/compatibilidade.md) antes de qualquer implantação. A migração 014 suspende licenças legadas até nova conferência. Não houve alteração de dados reais.
+
+## Rodada anterior de licenciamento
+
 **S12 EM VALIDAÇÃO. Publicação BLOQUEADA.** O [fluxo de licença PRO](../.docs/product.md), o [site comercial](11-site.md) e a [verificação ReoliCode](../.docs/reolicode.md) foram validados em etapas na branch codex/fala-atipica-product. Consulte os [resultados](evidencias/licencas/execucao.txt). O pacote de homologação 654f624 antecede esse trabalho. Sem implantação, migração de dados pessoais ou publicação em lojas.
 
 Etapa anterior — [preparação](../.docs/producao.md), [site móvel](evidencias/prontidao/inicio-390.png) e [atalhos do T3](../.docs/operations.md#atalhos-no-t3). A [auditoria npm](evidencias/prontidao/auditoria.json) não apontou vulnerabilidades nos oito diretórios. As substituições de dependências Expo devem ser reavaliadas nas atualizações. Ver [próximos passos](../TODO.md) e [ordem de atualização das famílias](../.docs/compatibilidade.md).

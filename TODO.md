@@ -4,9 +4,9 @@
 
 ## Acesso profissional
 
-- [ ] Antes de migrar, conciliar os vínculos legados, verificar habilitação de profissionais e definir um procedimento autorizado para substituir o último profissional ou remover um vínculo suspenso sem expor dados. Consulte [compatibilidade](.docs/compatibilidade.md).
+- [ ] Antes de migrar, conciliar os vínculos legados, verificar habilitação de profissionais e ensaiar a recuperação em caso de ausência de responsável. A migração 014 suspende aprovações anteriores e exige revalidação pelo Admin. Consulte [compatibilidade](.docs/compatibilidade.md).
 - [ ] Definir preço, renovação, tratamento de cancelamentos e canal de suporte. Os contratos institucionais do painel comercial não contabilizam licenças individuais. O e-mail abre no aparelho e depende de envio manual.
-- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior à migração 013 e ao site comercial.
+- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior às migrações 013 a 017. Não utilizá-lo para estes fluxos.
 
 ## Prioridade técnica
 

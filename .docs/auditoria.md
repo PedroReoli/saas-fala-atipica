@@ -40,3 +40,9 @@ systemd-analyze verify deploy/audit/fala-audit.service deploy/audit/fala-audit.t
 ```
 
 Em 20/12/2026, o ensaio usou uma base descartável e /dev/shm como sistema de arquivos secundário volátil. A primeira versão tentava continuar um iterador SQLite já encerrado. A correção foi verificada com lotes completos e parciais, retomada, leitura sem alteração da base, adulteração de linha antiga, restauração com eventos faltantes, chave trocada, volume incorreto e arquivos externos alterados ou removidos. A operação real no provedor e o acionamento do plantão seguem pendentes.
+
+## Investigação pelo Admin
+
+Em Auditoria LGPD, confira a fila recebida, os protocolos em análise, o mais antigo pendente e as recusas registradas em 24 horas. Esses números são globais. Filtre eventos por categoria e pelo UUID da requisição recebido no suporte. A página mostra a origem da ação, horário, operação e correlação, sem conteúdo clínico ou identificador do paciente. As consultas também entram na trilha. Use o cursor para percorrer registros anteriores sem repetir os novos.
+
+As respostas 400, 401, 403, 404, 409 e 415 das rotas que já instalaram o registro de recusa deixam eventos de auditoria, inclusive para tentativas de escrita conflitantes. Falhas anteriores à identificação da rota, como corpo JSON ilegível, limitação global ou origem recusada, não entram nesse contador. Consulte também o log HTTP. A ausência de evento não prova ausência de tentativa. As decisões de transferência e publicação ficam na transação que altera o estado. Uma falha ao gravar a trilha desfaz a escrita.

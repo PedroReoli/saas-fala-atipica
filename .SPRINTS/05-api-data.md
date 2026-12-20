@@ -60,3 +60,7 @@ Nos primeiros testes a família perdeu o acesso infantil ao sair o único respon
 Antes de adotar a mudança, revisar perfis legados, processo de autorização e recuperação se o último profissional sair, comprovação de habilitação profissional, cobrança, retenção offline e distribuição das novas versões. Não houve migração de base real ou cobrança.
 
 Validação final em Apps/api com npm --prefix Apps/api test, 65 testes aprovados, nenhuma falha ou teste ignorado. Também foi executado node --test test/http.test.js para a verificação específica dos eventos e o inventário documental foi conferido por node scripts/check-docs.mjs com zero falhas.
+
+### 20/12/2026 · Licenças, continuidade e auditoria
+
+Contrato gerado com 75 operações, 57 caminhos e 17 migrações. As [suítes locais](evidencias/equipe/execucao.txt) passaram em 78 testes de API incluindo confirmação da habilitação, conflito de faturas, sigilo de objetivos, limite da equipe, revogação de sessões, escopo dos boletins e trilha de recusas. O teste de concorrência correlacionou 97 requisições em base sintética. A ampliação posterior do cenário de recuperação aparece na S12. [Revisar as mudanças de acesso](../.docs/compatibilidade.md) antes de aprovar migrações.

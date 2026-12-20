@@ -1,14 +1,22 @@
 # Contrato local da API v1
 
-O contrato com licenças profissionais registra **58 operações em 45 caminhos** e 13 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
+O contrato com licenças profissionais registra **75 operações em 57 caminhos** e 17 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
 
 [Instalação](operations.md) · [Migração das 42 operações](migration.md) · [Dados](data.md) · [Eventos](events.md)
 
 Com o servidor em desenvolvimento, abra [Swagger UI](http://127.0.0.1:3001/api/docs/) ou [OpenAPI 3.1](http://127.0.0.1:3001/api/docs.json). Ajuste a porta se necessário. Health responde em `GET /api/health`. Acesso à documentação e diagnóstico apenas em ambiente local. No [modo persistente](producao.md) o Swagger é desativado, a origem do painel é exclusiva e o acesso administrativo exige MFA.
 
+## Plano, patrocínio e privacidade
+
+As rotas abaixo usam o prefixo /api/v1. A [gestão das faturas PRO](../Apps/api/ADMIN.md) registra vencimento e baixa manual. A [troca de profissional](data.md) exige autorização de um responsável vinculado e aceite pelo destinatário licenciado.
+
+- GET e POST em /children/:childId/care-plan consultam e alteram o [plano](../Apps/api/src/care-plan.js). Quem escreve é o profissional autor, com versão obrigatória. GET /children/:childId/recommendations entrega ao Kids apenas os IDs únicos de jogos sugeridos.
+- GET e POST em /admin/sponsorships listam e publicam os [boletins](../Apps/api/src/sponsorship.js). PATCH /admin/sponsorships/:id corrige, republica ou retira com versão. GET /sponsorships entrega apenas os itens publicados para o gestor autenticado. Não há seleção de destinatário pelo leitor.
+- GET /privacy/summary e POST /privacy/logout-others permitem a adultos verificar a própria conta e encerrar as demais sessões com confirmação. A sessão atual permanece ativa. GET /admin/privacy-audit fornece indicadores e eventos com chave de paginação before e filtros group e correlation. Consulte o [escopo da auditoria](auditoria.md).
+
 ## Acesso com acompanhamento profissional
 
-1. O Admin cria a conta de produto com papel pro. A pessoa entra e usa GET e POST em `/api/v1/pro/license` para consultar e solicitar a licença. O POST aceita objeto vazio. Nova solicitação só muda os estados none ou expired para pending. O retorno inclui proId, name, email, status, expiresAt e version. Veja [aprovação e suspensão](../Apps/api/ADMIN.md).
+1. O Admin cria a conta de produto com papel pro. A pessoa entra e usa GET e POST em `/api/v1/pro/license` para consultar e solicitar a licença. O POST aceita objeto vazio. Nova solicitação só muda os estados none ou expired para pending. O retorno inclui proId, name, email, status, expiresAt, version, verification, checkedAt, monthlyCents e overdueCents. Veja [aprovação e suspensão](../Apps/api/ADMIN.md).
 2. Somente um profissional com licença ativa pode cadastrar a criança por `POST /api/v1/children`. O profissional convida um responsável já cadastrado, que aceita em `POST /api/v1/invitations/accept`. O responsável pode então convidar o perfil infantil, outro responsável e profissionais adicionais. A instituição é opcional e sua participação não atribui vínculos clínicos.
 3. A criança pode ter até cinco profissionais vinculados, incluindo o primeiro. O limite considera vínculos não revogados, mesmo se a licença expirar, evitando exceder cinco na renovação. No aceite, a API exige licença ativa do profissional convidado e verifica a capacidade na mesma transação de escrita. A sexta entrada recebe 409 TEAM_FULL sem consumir o convite. O responsável pode revogar um vínculo antes de tentar novamente.
 4. A sessão continua permitindo consultar a própria conta, encerrar a sessão e, para adultos, solicitar atendimento de privacidade. Sem um profissional licenciado ativo na equipe, a listagem familiar omite a criança, o detalhe devolve 404 e o servidor deixa de enviar eventos de atividade desse perfil. O Kids exige também um responsável vinculado e desbloqueado. Um profissional sem licença ativa não acessa os dados clínicos mesmo se outro profissional tiver licença. A saída do próprio vínculo continua disponível, respeitada a regra LAST_PRO.

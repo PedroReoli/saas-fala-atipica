@@ -19,6 +19,12 @@ Na raiz, com as dependências da API instaladas, execute `node --test Apps/api/t
 
 Os ensaios anteriores não garantem a entrada de clientes antigos sem convite. Antes de uma atualização autorizada, testar uma cópia isolada, identificar equipes com mais de cinco vínculos e crianças sem profissional, reconciliar com os responsáveis e preparar a aprovação individual. A nova API nega cadastro pelo Tutors legado e não concede licenças retroativas. Distribuir Admin, PRO, Tutors e Kids compatíveis em conjunto com a API. Validar convite, expiração, suspensão e retomada antes de reabrir. Não aplicar em produção até existir um processo para famílias sem profissional disponível. Uma reversão requer o [plano de restauração](backup.md).
 
+## Migrações 014 a 017
+
+**A migração 014 suspende todas as licenças profissionais ativas anteriores.** Antes de qualquer adoção autorizada, planejar janela de manutenção, testar a restauração, preparar revisão de habilitação e condições comerciais de cada profissional e comunicar o impacto nas famílias. Ativar pelo novo Admin após a revisão, verificar acesso do responsável e da criança e só então reabrir. Nunca marcar habilitações automaticamente. A licença sintética do seed só vale em desenvolvimento.
+
+A 015 introduz o plano, a 016 introduz a continuidade e a 017 introduz os boletins e índices de auditoria. Atualizar API e Admin antes dos demais clientes. O novo Kids interpreta 404 de recomendações como perda de vínculo. Clientes antigos não conhecem a recuperação de equipe nem as novas exigências comerciais. Ensaiar fila, expiração e substituição com o Tutors compatível.
+
 ## Ordem de atualização
 
 1. Identifique as versões instaladas e confira as filas pendentes por perfil. Preserve o armazenamento local e a origem da API. Se houver clientes MVP, interrompa a atualização desse grupo e faça a transição de identidade e vínculos separadamente. As rotas antigas permanecem desativadas.

@@ -23,6 +23,12 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 
 A [jornada integrada da S12](release.md) verifica a passagem de uma rodada do Kids ao Tutors e ao Pro e o envio de uma mensagem da família. A consulta coletiva institucional permanece suprimida por padrão.
 
+## Plano e continuidade
+
+O PRO edita um objetivo por criança e por autor. Objetivos ativos ou concluídos vão para a equipe habilitada e para Orientações no Tutors. Pausar restringe a leitura ao autor. A revogação do vínculo pausa o objetivo. O Kids destaca só os jogos de objetivos ativos e continua oferecendo as demais escolhas. Som, ritmo de voz, dificuldade e menu tranquilo são configurados no próprio aparelho.
+
+Em Trocar ou recuperar profissional no Tutors, um responsável ainda vinculado pode substituir um profissional, inclusive se nenhuma licença estiver ativa. O novo profissional precisa aceitar o código. Consulte as [regras de continuidade](data.md) e os [limites do tratamento](expansao.md).
+
 ## Limites observados na demonstração inicial
 
 Na [S01](../.SPRINTS/01-baseline.md), Igual ou Diferente exibiu dez respostas e tentou enviar nove. Sem API e após recarregar, a partida não reapareceu. Tutors mostrou percentuais mesmo com a consulta bloqueada. O Pro confirmou a gravação de uma nota que desapareceu ao reabrir. A [consulta direta à API](api.md) verificou dados sintéticos persistidos por HTTP. Nenhum desses resultados comprova a jornada integrada entre as telas.
@@ -76,4 +82,4 @@ Hoje e os últimos sete dias seguem o fuso do aparelho. O recorte usa até cem r
 
 O Pro lista pacientes vinculados e a agenda local. A busca por nome ignora acentos após carregar as páginas autorizadas. Cadastro mínimo e aceite de convite exigem confirmação explícita. A família seleciona o profissional para mensagens. O profissional pode convidar um responsável e encerrar o próprio vínculo. A tela de paciente separa agenda, notas, relatórios, atividade e família.
 
-Após o início do atendimento, uma anotação privada exige retorno e releitura da versão persistida. Em caso de conflito, comparar antes de aplicar alterações. Correções exigem motivo. Só um atendimento concluído admite relatório. Revisar o resumo sem notas privadas e escolher um responsável antes de liberar. Uma correção retira o acesso anterior. Não há exportação de prontuário, prescrição, avaliação clínica automática ou transferência de profissionais. Rascunhos ficam em memória e podem ser perdidos ao expirar a sessão.
+Após o início do atendimento, uma anotação privada exige retorno e releitura da versão persistida. Em caso de conflito, comparar antes de aplicar alterações. Correções exigem motivo. Só um atendimento concluído admite relatório. Revisar o resumo sem notas privadas e escolher um responsável antes de liberar. Uma correção retira o acesso anterior. Não há exportação de prontuário, prescrição, avaliação clínica automática ou transferência de notas privadas para outro profissional. Rascunhos ficam em memória e podem ser perdidos ao expirar a sessão.

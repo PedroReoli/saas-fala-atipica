@@ -2,7 +2,7 @@
 
 [Engenharia](engineering.md) · [Arquitetura real](architecture.md) · [Registro de execução](../.SPRINTS/02-foundation.md)
 
-**Aderência parcial.** Na base 5832b34, 124 módulos e 221 dependências locais passaram pela verificação estrutural. A API passa pelos testes selecionados de isolamento, sessão e recuperação. A fila offline, o provisionamento de produção e a validação humana continuam em aberto. Após as mudanças de licenciamento e do site, o [inventário atualizado](../.SPRINTS/evidencias/licencas/arquitetura.json) registrou 130 módulos e 234 dependências sem erros estruturais. A candidata passou a executar o verificador e seus testes antes dos builds.
+**Aderência parcial.** Na base 5832b34, 124 módulos e 221 dependências locais passaram pela verificação estrutural. A API passa pelos testes selecionados de isolamento, sessão e recuperação. A fila offline, o provisionamento de produção e a validação humana continuam em aberto. Após as mudanças de licenciamento e do site, o [inventário atualizado](../.SPRINTS/evidencias/licencas/arquitetura.json) registrou 130 módulos e 234 dependências sem erros estruturais. Com plano, continuidade, privacidade e faturamento, o [novo inventário](../.SPRINTS/evidencias/equipe/arquitetura.json) registrou 149 módulos e 284 dependências sem erros estruturais. A candidata passou a executar o verificador e seus testes antes dos builds.
 
 ## Como reproduzir
 
@@ -27,13 +27,13 @@ O [verificador](../scripts/check-reolicode.mjs) lê arquivos presentes no Git e 
 
 | Unidade | Módulos atuais | Decisão observada |
 | --- | ---: | --- |
-| API | 22 | [Composição Express](../Apps/api/server.js), autorização HTTP e SQLite no servidor. Um processo escritor |
-| Kids | 35 | [Jogos](../Apps/Kids/src/games) e [fila de tentativas](../Apps/Kids/src/sync) com destino por identidade e criança |
-| Tutors | 17 | [Família](../Apps/Tutors/src/family) lê dados confirmados, acompanha e controla vínculos |
-| Pro | 18 | [Atendimento](../Apps/Pro/src/clinical) organiza agenda, notas e relatórios por profissional |
-| Institution | 9 | [Gestão](../Apps/Institution/src/Management.tsx) e matrícula vinculadas à organização |
-| Admin | 7 | [Cliente próprio](../Apps/Admin/src/model.ts) com sessão administrativa separada |
-| Site | 20 | [Composição pública](../Apps/site/src/app) exportada estaticamente |
+| API | 28 | [Composição Express](../Apps/api/server.js), autorização HTTP e SQLite no servidor. Um processo escritor |
+| Kids | 37 | [Jogos](../Apps/Kids/src/games) e [fila de tentativas](../Apps/Kids/src/sync) com destino por identidade e criança |
+| Tutors | 20 | [Família](../Apps/Tutors/src/family) lê dados confirmados, acompanha e controla vínculos |
+| Pro | 21 | [Atendimento](../Apps/Pro/src/clinical) organiza agenda, notas e relatórios por profissional |
+| Institution | 10 | [Gestão](../Apps/Institution/src/Management.tsx) e matrícula vinculadas à organização |
+| Admin | 10 | [Cliente próprio](../Apps/Admin/src/model.ts) com sessão administrativa separada |
+| Site | 21 | [Composição pública](../Apps/site/src/app) exportada estaticamente |
 | shared | 2 | [Componentes e transporte web](../Apps/shared/web) usados por Pro e Institution |
 
 ## Matriz de evidências e limites
