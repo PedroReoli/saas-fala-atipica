@@ -33,8 +33,8 @@ const sampleAppointment = {
 }
 const appointmentColumns = `a.id, a.child_id childId, a.pro_id proId, a.starts_at startsAt,
   a.ends_at endsAt, a.duration_minutes durationMinutes, a.state, a.version, a.confirmed_by IS NOT NULL confirmed`
-const linked = ` JOIN links p ON p.child_id=a.child_id AND p.user_id=a.pro_id AND p.revoked_at IS NULL
-  JOIN links viewer ON viewer.child_id=a.child_id AND viewer.user_id=? AND viewer.revoked_at IS NULL`
+const linked = ` JOIN care_links p ON p.child_id=a.child_id AND p.user_id=a.pro_id AND p.revoked_at IS NULL
+  JOIN care_links viewer ON viewer.child_id=a.child_id AND viewer.user_id=? AND viewer.revoked_at IS NULL`
 const visible = row => ({ ...row, confirmed: Boolean(row.confirmed) })
 
 function lookup({ db, params, user, fail }, appointmentId = params.appointmentId) {
@@ -191,7 +191,7 @@ function readReport(ctx, reportId = ctx.params.reportId) {
 }
 
 function recipient({ db, params, fail }, userId, role) {
-  if (!db.prepare(`SELECT 1 FROM users u JOIN links l ON l.user_id=u.id
+  if (!db.prepare(`SELECT 1 FROM users u JOIN care_links l ON l.user_id=u.id
     WHERE u.id=? AND u.role=? AND l.child_id=? AND l.revoked_at IS NULL`).get(userId, role, params.childId)) missing(fail)
   return userId
 }
@@ -294,7 +294,7 @@ function communication(route) {
     query: page, output: list(z.strictObject({ id, name: z.string().max(120) })),
     sample: result([{ id: 'pro-1', name: 'Perfil pro-1' }], { limit: 20, offset: 0 }),
     handle({ db, params, user, query }) {
-      return result(db.prepare(`SELECT u.id, u.name FROM users u JOIN links l ON l.user_id=u.id
+      return result(db.prepare(`SELECT u.id, u.name FROM users u JOIN care_links l ON l.user_id=u.id
         WHERE l.child_id=? AND u.role=? AND l.revoked_at IS NULL ORDER BY u.name,u.id LIMIT ? OFFSET ?`)
         .all(params.childId, otherRole(user), query.limit, query.offset), query)
     },

@@ -22,6 +22,7 @@ async function seed(db, password) {
       db.prepare('INSERT INTO orgs(id,name) VALUES (?,?)').run(org, n === 1 ? 'Escola Ipê' : 'Clínica Horizonte')
       db.prepare("INSERT INTO org_members(org_id,user_id,role) VALUES (?,?,'owner')").run(org, 'manager-' + n)
       const child = 'child-' + n
+      db.prepare("INSERT INTO pro_licenses VALUES (?,'active','2099-01-01T00:00:00.000Z',1)").run('pro-' + n)
       db.prepare('INSERT INTO children(id,name) VALUES (?,?)').run(child, 'Criança ' + n)
       for (const role of ['kid', 'tutor', 'pro']) {
         db.prepare('INSERT INTO links(user_id,child_id) VALUES (?,?)').run(role + '-' + n, child)

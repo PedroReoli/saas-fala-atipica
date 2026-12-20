@@ -26,6 +26,7 @@ function setup(t) {
     if (id !== 'tutor-3') db.prepare("INSERT INTO links(user_id,child_id) VALUES(?,'a')").run(id)
   }
   db.exec("INSERT INTO links(user_id,child_id) VALUES('pro-1','b'), ('tutor-3','b')")
+  db.exec("INSERT INTO pro_licenses SELECT id,'active','2099-01-01T00:00:00.000Z',1 FROM users WHERE role='pro'")
   const params = { childId: 'a' }
   const fail = (status, code) => { throw Object.assign(new Error(code), { status }) }
   function call(method, path, data = {}, actor = 'pro-1') {

@@ -1,3 +1,4 @@
+const { requireLicense } = require('./pro-licenses')
 const { z } = require('zod')
 const { randomUUID, randomBytes, createHash } = require('node:crypto')
 const { login, logout } = require('./core/identity')
@@ -73,7 +74,7 @@ module.exports = function access(register) {
     handle({ db, user, query: { q, limit, offset } }) {
       const items = db
         .prepare(
-          `SELECT c.id,c.name FROM links l JOIN children c ON c.id=l.child_id
+          `SELECT c.id,c.name FROM care_links l JOIN children c ON c.id=l.child_id
         WHERE l.user_id=? AND l.revoked_at IS NULL AND instr(lower(c.name),lower(?))>0
         ORDER BY c.name,c.id LIMIT ? OFFSET ?`,
         )
@@ -84,14 +85,15 @@ module.exports = function access(register) {
   route({
     method: 'post',
     path: '/children',
-    roles: ['pro', 'tutor'],
+    roles: ['pro'],
     summary: 'Cadastrar uma criança',
-    description: 'Cria somente o vínculo do autor. Outros adultos precisam aceitar convite.',
+    description: 'Apenas profissional licenciado. Cria somente o vínculo do autor. Outros adultos precisam aceitar convite.',
     body: z.strictObject({ name: z.string().trim().min(1).max(120) }),
     example: { name: demo.name },
     output: child,
     sample: demo,
-    handle({ db, body, user }) {
+    handle({ db, body, user, fail }) {
+      requireLicense(db, user.id, fail)
       const id = randomUUID()
       db.prepare('INSERT INTO children(id,name) VALUES (?,?)').run(id, body.name)
       db.prepare('INSERT INTO links(user_id,child_id) VALUES (?,?)').run(user.id, id)
@@ -139,11 +141,12 @@ module.exports = function access(register) {
     output: child,
     sample: demo,
     handle({ db, user, body, fail }) {
+      if (user.role === 'pro') requireLicense(db, user.id, fail)
       const hash = digest(body.code)
       const row = db
         .prepare(
           `SELECT c.id,c.name FROM invitations i JOIN children c ON c.id=i.child_id
-        JOIN links l ON l.user_id=i.creator AND l.child_id=c.id WHERE l.revoked_at IS NULL
+        JOIN care_links l ON l.user_id=i.creator AND l.child_id=c.id WHERE l.revoked_at IS NULL
         AND i.digest=? AND i.recipient=? AND i.accepted IS NULL AND i.expires>?`,
         )
         .get(hash, user.id, Date.now())
@@ -153,6 +156,11 @@ module.exports = function access(register) {
         db.prepare('SELECT 1 FROM links WHERE user_id=? AND revoked_at IS NULL').get(user.id)
       )
         fail(409, 'LINK_EXISTS', 'Perfil infantil já vinculado.')
+      // A transação IMMEDIATE serializa dois aceites para a última vaga.
+      if (user.role === 'pro' && db.prepare(`SELECT count(*) total FROM links l
+        JOIN users u ON u.id=l.user_id WHERE u.role='pro' AND l.child_id=?
+        AND l.revoked_at IS NULL AND u.id<>?`).get(row.id, user.id).total >= 5)
+        fail(409, 'TEAM_FULL', 'A equipe já tem cinco profissionais.')
       db.prepare('UPDATE invitations SET accepted=? WHERE digest=?').run(Date.now(), hash)
       db.prepare(
         `INSERT INTO links(user_id,child_id) VALUES (?,?)

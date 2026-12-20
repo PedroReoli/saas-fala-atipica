@@ -12,6 +12,7 @@ const { connect } = require('./src/core/events')
 const { openDatabase } = require('./src/core/db')
 const modules = [
   require('./src/admin'),
+  require('./src/pro-licenses').routes,
   require('./src/privacy'),
   require('./src/access'),
   require('./src/activity'),

@@ -409,3 +409,91 @@ test('TOTP obrigatório nas duas vias, consumo único, troca de chave e bloqueio
   })
   assert.ok(renewed.authenticate(db, ok().token))
 })
+
+test('licença individual, autorização da família e cinco vagas por criança', { timeout: 90000 }, async (t) => {
+  const { db, credentials, call } = await fixture(t)
+  const admin = (await call('/admin/login', null, credentials)).token
+  const password = randomUUID()
+  await require('../src/seed').seed(db, password)
+  db.exec("DELETE FROM pro_licenses WHERE pro_id='pro-1'")
+  const login = async (id) => (await call('/login', null, { email: id + '@example.invalid', password })).token
+  const pro = await login('pro-1')
+  const tutor = await login('tutor-1')
+  const kid = await login('kid-1')
+  const mine = '/pro/license'
+  const list = '/admin/pro-licenses'
+  const decision = list + '/pro-1'
+  const attempts = '/children/child-1/attempts'
+  const child = { name: 'Teste' }
+  const approve = { status: 'active', expiresAt: '2099-01-01T00:00:00.000Z', version: 1 }
+  await call(mine, null, undefined, 401)
+  await call(mine, tutor, {}, 403)
+  await call(list, pro, undefined, 401)
+  await call(decision, admin, approve, 404, 'PUT')
+  assert.equal((await call(mine, pro)).status, 'none')
+  assert.equal((await call(mine, pro, {})).status, 'pending')
+  assert.equal((await call(mine, pro, {})).version, 1)
+  assert.equal((await call(list + '?limit=1', admin)).items[0].proId, 'pro-1')
+  await call('/children', pro, child, 403)
+  assert.deepEqual((await call('/children', tutor)).items, [])
+  await call(attempts, kid, undefined, 404)
+  await call(decision, admin, { ...approve, expiresAt: null }, 400, 'PUT')
+  assert.equal((await call(decision, admin, approve, 200, 'PUT')).status, 'active')
+  await call(decision, admin, approve, 409, 'PUT')
+  await call('/children', tutor, child, 403)
+  await call('/children', pro, child)
+  await call(attempts, tutor)
+  await call(attempts, kid)
+  await call(decision, admin, { status: 'suspended', expiresAt: null, version: 2 }, 200, 'PUT')
+  assert.equal((await call(mine, pro, {})).status, 'suspended')
+  for (const actor of [pro, tutor, kid]) await call(attempts, actor, undefined, 404)
+  await call(decision, admin, { ...approve, version: 3 }, 200, 'PUT')
+  db.exec("UPDATE pro_licenses SET expires_at='2020-01-01T00:00:00.000Z' WHERE pro_id='pro-1'")
+  assert.equal((await call(mine, pro)).status, 'expired')
+  await call(attempts, kid, undefined, 404)
+  assert.equal((await call(mine, pro, {})).version, 5)
+  await call(decision, admin, { ...approve, version: 5 }, 200, 'PUT')
+  db.exec("UPDATE links SET revoked_at=CURRENT_TIMESTAMP WHERE user_id='tutor-1'")
+  await call(attempts, kid, undefined, 404)
+  db.exec("UPDATE links SET revoked_at=NULL WHERE user_id='tutor-1'")
+  const { createHash } = require('node:crypto')
+  for (let n = 3; n <= 7; n++) {
+    const id = 'pro-' + n
+    const email = id + '@example.invalid'
+    const token = randomBytes(32).toString('base64url')
+    db.prepare("INSERT INTO users VALUES (?,?,?,'pro','invalid')").run(id, email, id)
+    db.prepare('INSERT INTO auth_sessions VALUES (?,?,?,?)')
+      .run(createHash('sha256').update(token).digest('hex'), id, Date.now(), Date.now() + 60000)
+    const { code } = await call('/children/child-1/invitations', tutor, { email, role: 'pro' })
+    await call('/invitations/accept', token, { code }, 403)
+    db.prepare("INSERT INTO pro_licenses VALUES (?,'active',?,1)").run(id, approve.expiresAt)
+    await call('/invitations/accept', token, { code }, n === 7 ? 409 : 200)
+    if (n === 7) {
+      await call('/children/child-1/links/pro-3', tutor, undefined, 200, 'DELETE')
+      await call('/invitations/accept', token, { code })
+    }
+  }
+  assert.equal((await call('/children/child-1/contacts', tutor)).items.length, 5)
+  assert.equal(db.prepare("SELECT count(*) n FROM audit WHERE action='put_admin_pro-licenses_proId.active'").get().n, 3)
+})
+
+test('migração 013 exige reconciliação de equipes legadas e não aprova por conta própria', () => {
+  const db = new DatabaseSync(':memory:')
+  try {
+    const apply = (file) => db.exec(readFileSync(join(__dirname, '../migrations', file), 'utf8'))
+    apply('001-core.sql')
+    db.exec("INSERT INTO children VALUES ('a','Perfil')")
+    for (let n = 1; n <= 6; n++) {
+      db.prepare("INSERT INTO users VALUES (?,?,?,'pro','invalid')").run(String(n), n + '@example.invalid', String(n))
+      db.prepare("INSERT INTO links VALUES (?,'a',NULL)").run(String(n))
+    }
+    db.exec('BEGIN')
+    assert.throws(() => apply('013-pro-licenses.sql'), /size<=5/)
+    db.exec("ROLLBACK; UPDATE links SET revoked_at=CURRENT_TIMESTAMP WHERE user_id='6'")
+    apply('013-pro-licenses.sql')
+    assert.equal(db.prepare('SELECT count(*) n FROM links').get().n, 6)
+    assert.equal(db.prepare('SELECT count(*) n FROM pro_licenses').get().n, 0)
+  } finally {
+    db.close()
+  }
+})

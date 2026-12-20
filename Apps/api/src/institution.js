@@ -319,7 +319,7 @@ function invitations(route) {
       if (user.role === 'tutor') {
         if (
           !db
-            .prepare('SELECT 1 FROM links WHERE user_id=? AND child_id=? AND revoked_at IS NULL')
+            .prepare('SELECT 1 FROM care_links WHERE user_id=? AND child_id=? AND revoked_at IS NULL')
             .get(user.id, body.childId)
         )
           missing(fail)

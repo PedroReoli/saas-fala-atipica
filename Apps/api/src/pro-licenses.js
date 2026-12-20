@@ -1,0 +1,88 @@
+const { z } = require('zod')
+
+const version = z.int().nonnegative()
+const timestamp = z.iso.datetime()
+const license = z.strictObject({
+  proId: z.string(),
+  name: z.string(),
+  email: z.email(),
+  version,
+  status: z.enum(['none', 'pending', 'active', 'expired', 'suspended']),
+  expiresAt: timestamp.nullable(),
+})
+const sample = {
+  proId: 'pro-1', name: 'Profissional', email: 'pro-1@example.invalid',
+  status: 'pending', version: 1, expiresAt: null,
+}
+const approval = { status: 'active', version: 1, expiresAt: '2028-01-01T00:00:00.000Z' }
+const select = `SELECT u.id proId,u.name,u.email,coalesce(l.version,0) version,l.expires_at expiresAt,
+  CASE WHEN l.expires_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN 'expired'
+  ELSE coalesce(l.status,'none') END status
+  FROM users u LEFT JOIN pro_licenses l ON l.pro_id=u.id WHERE u.role='pro'`
+const current = (db, id) => db.prepare(select + ' AND u.id=?').get(id)
+const pro = { path: '/pro/license', roles: ['pro'], output: license, sample, tag: 'Acesso' }
+const admin = { roles: ['admin'], admin: true, tag: 'Administração' }
+
+function requireLicense(db, id, fail) {
+  if (!db.prepare('SELECT 1 FROM licensed_pros WHERE pro_id=?').get(id))
+    fail(403, 'LICENSE_REQUIRED', 'Solicite a aprovação da licença profissional.')
+}
+
+function routes(register) {
+  register({
+    ...pro, method: 'get', summary: 'Consultar licença profissional',
+    description: 'Somente o titular. A expiração é calculada no servidor.',
+    handle: ({ db, user }) => current(db, user.id),
+  })
+  register({
+    ...pro, method: 'post', summary: 'Solicitar licença profissional',
+    description: 'Abre um pedido para conta sem licença ou expirada. Reenvio retorna a situação atual.',
+    handle(ctx) {
+      const { db, user } = ctx
+      ctx.auditResource = user.id
+      if (['none', 'expired'].includes(current(db, user.id).status)) {
+        db.prepare(`INSERT INTO pro_licenses(pro_id,status,version) VALUES (?,'pending',1)
+          ON CONFLICT(pro_id) DO UPDATE SET status='pending',expires_at=NULL,version=version+1`).run(user.id)
+      }
+      return current(db, user.id)
+    },
+  })
+  register({
+    ...admin, method: 'get', path: '/admin/pro-licenses', summary: 'Consultar solicitações profissionais',
+    description: 'Pendentes primeiro, depois por nome e identificador. Até 100 registros.',
+    query: z.strictObject({
+      limit: z.coerce.number().int().min(1).max(100).default(25),
+      offset: z.coerce.number().int().min(0).max(100000).default(0),
+    }),
+    output: z.strictObject({ items: z.array(license), total: version, limit: version, offset: version }),
+    sample: { items: [sample], total: 1, limit: 25, offset: 0 },
+    handle({ db, query }) {
+      const items = db.prepare(select + ` AND l.pro_id IS NOT NULL
+        ORDER BY l.status='pending' DESC,u.name,u.id LIMIT ? OFFSET ?`).all(query.limit, query.offset)
+      return { items, ...query, ...db.prepare('SELECT count(*) total FROM pro_licenses').get() }
+    },
+  })
+  register({
+    ...admin, method: 'put', path: '/admin/pro-licenses/:proId', summary: 'Decidir sobre licença profissional',
+    description: 'Exige pedido anterior. Ativação exige data futura, suspensão exige data nula. Versão divergente retorna 409.',
+    body: z.strictObject({ status: z.enum(['active','suspended']), version, expiresAt: timestamp.nullable() }),
+    example: approval, output: license, sample: { ...sample, ...approval, version: 2 },
+    handle(ctx) {
+      const { db, params: { proId }, body, fail } = ctx
+      const active = body.status === 'active'
+      if (active ? !(Date.parse(body.expiresAt) > Date.now()) : body.expiresAt !== null)
+        fail(400, 'INVALID_INPUT', 'Confira a validade da licença.')
+      const expires = active ? new Date(body.expiresAt).toISOString() : null
+      const row = current(db, proId)
+      if (!row || !row.version) fail(404, 'NOT_FOUND', 'Solicitação indisponível.')
+      if (row.version !== body.version) fail(409, 'CONFLICT', 'Atualize a lista antes de decidir.')
+      db.prepare('UPDATE pro_licenses SET status=?,expires_at=?,version=version+1 WHERE pro_id=?')
+        .run(body.status, expires, proId)
+      ctx.auditAction = body.status
+      ctx.auditResource = proId
+      ctx.refreshSockets = true
+      return current(db, proId)
+    },
+  })
+}
+module.exports = { routes, requireLicense }

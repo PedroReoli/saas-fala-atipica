@@ -21,7 +21,7 @@ function input(type, value) {
 }
 function linked(db, user, child) {
   return !!db
-    .prepare('SELECT 1 FROM links WHERE user_id=? AND child_id=? AND revoked_at IS NULL')
+    .prepare('SELECT 1 FROM care_links WHERE user_id=? AND child_id=? AND revoked_at IS NULL')
     .get(user.id, child)
 }
 function mount(app, db, events, modules) {
@@ -80,7 +80,11 @@ function mount(app, db, events, modules) {
         if (r.prepare) context.prepared = await r.prepare(context)
         data = transaction(db, () => {
           if (r.admin && r.roles.length && !identify(db, token)) fail(401, 'NO_SESSION', 'Entre novamente.')
-          if (params.childId && !linked(db, user, params.childId))
+          // Até após expiração, a pessoa pode encerrar o próprio vínculo.
+          const leaving = r.path === '/children/:childId/links/:userId' && params.userId === user.id &&
+            db.prepare('SELECT 1 FROM links WHERE user_id=? AND child_id=? AND revoked_at IS NULL')
+              .get(user.id, params.childId)
+          if (params.childId && !leaving && !linked(db, user, params.childId))
             fail(404, 'NO_LINK', 'Recurso indisponível.')
           const value = r.output.parse(r.handle(context))
           // PATCH usa ações enumeradas no contrato. Nunca registrar texto livre ou código de convite.

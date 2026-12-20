@@ -4,7 +4,7 @@
 
 Para tutor, pro e manager, GET e POST em `/api/v1/privacy` consultam e abrem protocolos da própria conta. O POST recebe kind access, correct, remove ou revoke. O retorno usa received, review e answered. Um pedido em aberto do mesmo tipo é reutilizado.
 
-Em homologação, use dados sintéticos e mantenha a API em 127.0.0.1. O painel gerencia contas do produto e contratos institucionais. A credencial administrativa não abre prontuários, jogos, agenda ou canais de atividade.
+Em homologação, use dados sintéticos e mantenha a API em 127.0.0.1. O painel gerencia contas do produto, licenças profissionais e contratos institucionais. A credencial administrativa não abre prontuários, jogos, agenda ou canais de atividade.
 
 ## Primeiro acesso
 
@@ -36,13 +36,15 @@ As rotas abaixo usam o prefixo `/api/v1/admin`, JSON e resposta de sucesso em `d
 | GET /me e POST /logout | Conferem a sessão e revogam o identificador do JWT, respectivamente. |
 | GET /accounts e POST /accounts | Listam contas de produto e criam uma conta com nome, e-mail, senha e papel kid, tutor, pro ou manager. A conta nasce sem vínculos. |
 | PATCH /accounts/:id | Recebe `blocked` booleano. Bloqueio exclui as sessões da conta e desconecta os sockets ativos. Desbloquear exige novo login. O histórico dos vínculos permanece. |
+| GET /pro-licenses | Lista os pedidos individuais, pendentes primeiro, com limit e offset. O estado expired é calculado pelo servidor. |
+| PUT /pro-licenses/:proId | Exige [pedido do titular](../../.docs/api.md) e version lida. Envie status active e expiresAt UTC futuro para aprovar, reativar ou renovar. Para suspender envie status suspended e expiresAt nulo. Um pedido inexistente devolve 404 e uma versão desatualizada devolve 409. A decisão registra o administrador e o profissional na auditoria. |
 | GET /licenses | Mostra todas as organizações. Uma organização sem contrato aparece com estado none, plano básico padrão, valor zero, validade nula e versão zero. |
 | PATCH /licenses/:orgId | Recebe `plan` basic, plus ou enterprise, `status` active ou suspended, `monthlyCents` de 0 a 100000000, `expiresAt` UTC e `version`. Use versão zero para criar e a versão lida para alterar. Conflitos retornam 409. |
-| GET /dashboard | Contas, bloqueios, organizações e licenças ativas e vencidas. O total mensal em centavos de real considera apenas licenças ativas vigentes. |
+| GET /dashboard | Contas, bloqueios, organizações e licenças ativas e vencidas. O total mensal em centavos de real considera apenas licenças institucionais ativas vigentes. Aprovar um profissional não processa pagamento nem lança receita. |
 | GET /privacy e PATCH /privacy/:id | Fila de protocolos e avanço por action review ou answered, nesta ordem. Confirmar a resposta externa antes de encerrar. |
 | GET /audit | Ordem decrescente. Para continuar, use `beforeId` igual ao último identificador lido e `offset=0`. O total considera somente registros anteriores ao cursor. |
 
-O vencimento prevalece sobre o estado armazenado e aparece como expired. Por padrão o contrato é informativo. Com FALA_REQUIRE_LICENSE=1 no servidor, criar grupos, emitir convites institucionais ou aceitá-los exige licença ativa e vigente da organização. A leitura, o encerramento de vínculos, a saída da equipe e o acesso clínico permanecem independentes do plano. A checagem acontece dentro da transação e não consome o convite quando o contrato impede o aceite. A equipe pode testar a renovação e repetir o aceite enquanto o código estiver válido. Não há cobrança ou emissão de faturas.
+Para contratos institucionais, o vencimento prevalece sobre o estado armazenado e aparece como expired. Por padrão o contrato é informativo. Com FALA_REQUIRE_LICENSE=1 no servidor, criar grupos, emitir convites institucionais ou aceitá-los exige licença ativa e vigente da organização. A leitura, o encerramento de vínculos, a saída da equipe e o acesso clínico permanecem independentes do plano. A checagem acontece dentro da transação e não consome o convite quando o contrato impede o aceite. A equipe pode testar a renovação e repetir o aceite enquanto o código estiver válido. Não há cobrança ou emissão de faturas.
 
 ## Sessões, auditoria e recuperação
 

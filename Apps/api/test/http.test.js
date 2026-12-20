@@ -88,10 +88,18 @@ test('contrato, isolamento, repetição e entrega após commit', { timeout: 6000
     crossed = []
   family.on('activity.changed', (msg) => received.push(msg))
   neighbor.on('activity.changed', (msg) => crossed.push(msg))
+  // Outra licença continua sustentando a família quando a segunda expira.
+  db.exec("INSERT INTO links VALUES ('pro-2','child-1',NULL)")
+  const colleague = socket(await login('pro-2'))
+  await once(colleague, 'connect')
+  const notices = []
+  colleague.on('activity.changed', (msg) => notices.push(msg))
+  const colleagueFirst = once(colleague, 'activity.changed')
   const first = once(family, 'activity.changed')
   const pair = await Promise.all([api(path, kid, attempt), api(path, kid, attempt)])
   assert.deepEqual(pair[0], pair[1])
-  await first
+  await Promise.all([first, colleagueFirst])
+  db.exec("UPDATE pro_licenses SET expires_at='2020-01-01T00:00:00.000Z' WHERE pro_id='pro-2'")
   assert.equal(pair[0].score, 75)
   await api(path, kid, { ...attempt, correct: 4 }, 409)
   for (const token of [tutor, kid, pro]) assert.deepEqual((await api(path, token)).items, [pair[0]])
@@ -104,10 +112,16 @@ test('contrato, isolamento, repetição e entrega após commit', { timeout: 6000
   assert.equal((await api(path, tutor)).total, 1)
   await api('/children/child-1/links/tutor-1', tutor, undefined, 200, 'DELETE')
   await api(path, tutor, undefined, 404)
+  await api(path, kid, { ...attempt, requestId: randomUUID() }, 404)
+  db.exec(`INSERT INTO users VALUES ('tutor-3','tutor-3@example.invalid','Teste','tutor','invalid');
+    INSERT INTO links VALUES ('tutor-3','child-1',NULL)`)
   await api(path, kid, { ...attempt, requestId: randomUUID(), correct: 0 })
   await new Promise((resolve) => setTimeout(resolve, 80))
   assert.equal(received.length, 1)
   assert.equal(crossed.length, 0)
+  assert.equal(notices.length, 1)
+  db.exec("DELETE FROM links WHERE user_id='pro-2' AND child_id='child-1'")
+  db.exec("UPDATE pro_licenses SET expires_at='2099-01-01T00:00:00.000Z' WHERE pro_id='pro-2'")
   const { code } = await api('/children/child-1/invitations', pro, {
     email: 'tutor-1@example.invalid',
     role: 'tutor',

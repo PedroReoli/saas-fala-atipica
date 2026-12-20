@@ -25,6 +25,9 @@ test('organizações em base sintética isolada', { timeout: 60000 }, async (t) 
   }
   db.exec(`
     INSERT INTO children VALUES ('child-1','Criança de teste'), ('child-2','Outro perfil');
+    INSERT INTO users VALUES ('pro-2','pro-2@example.invalid','Teste','pro','invalid');
+    INSERT INTO links VALUES ('pro-2','child-1',NULL),('pro-2','child-2',NULL);
+    INSERT INTO pro_licenses VALUES ('pro-2','active','2099-01-01T00:00:00.000Z',1);
     INSERT INTO links VALUES ('tutor-1','child-1',NULL), ('tutor-2','child-2',NULL), ('tutor-2','child-1',NULL);
   `)
   function client(id) {
