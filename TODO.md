@@ -1,18 +1,17 @@
-# Trabalho atual
+# Próxima entrega · homologação
 
-## EM EXECUÇÃO · [S12](.SPRINTS/12-release.md)
+**S12 EM VALIDAÇÃO · lançamento BLOQUEADO.** A [candidata e143462](.docs/release.md) é para desenvolvimento local com dados sintéticos. Ver [quadro](.SPRINTS/README.md), [checkpoint](.SPRINTS/context.md) e [evidências](.SPRINTS/12-release.md).
 
-Validar a revisão candidata em ambiente isolado e registrar decisão por pacote, recuperação e bloqueios.
+## Prioridade técnica
 
-[Quadro e estados](.SPRINTS/README.md) · [Retomada](.SPRINTS/context.md) · [Última entrega](.SPRINTS/11-site.md)
+- [ ] Mobile · avaliar a cadeia Expo/Metro com correções para image-size e tar nos dois aplicativos. Repetir a [auditoria](.SPRINTS/evidencias/release/auditoria.json), os jogos com imagens, a fila offline e a atualização nativa assinada.
+- [ ] Engenharia · padronizar o diretório do build web na CI e repetir a comparação de hashes. Testar clientes antigos antes de planejar a adoção da API v1.
+- [ ] Operação · ensaiar Windows com Maia, plantão externo, banco e recuperação com metas aprovadas. Nenhum acesso à infraestrutura real faz parte deste checkpoint.
+- [ ] Produto e privacidade · validar com os quatro públicos, revisar voz, imagens, caixa de atendimento, consentimento, controle do adulto, dados locais e limites dos indicadores institucionais.
 
-## Backlog técnico prioritário
+## Entregas verificadas nesta rodada
 
-- [x] S02 · Revisar os artefatos locais já presentes no histórico público e as regras do repositório.
-- [ ] S04 · Unificar a operação no CMD e separar os ambientes.
-- [ ] S05 · Fechar o acesso indevido entre contas, separar exemplo de dado real e validar persistência.
-
-## Concluído recentemente
-
-- [x] Consolidar os guias, registrar a passagem do MVP para produto e disponibilizar as fichas de execução. Ver [índice](.docs/README.md).
-- [x] Versionar o catálogo de skills e regras para uso em outro clone.
+- [x] S01–S04 · diagnóstico, documentação, operações e builds locais em Linux.
+- [x] S05–S06 · servidor v1, isolamento, persistência transacional e componentes de interface.
+- [x] S07–S11 · quatro experiências autenticadas e site estático em ambiente sintético.
+- [x] S12 · testes automatizados, recuperação em cópia, monitor e decisão por pacote. O aceite integral de cada etapa continua no quadro.

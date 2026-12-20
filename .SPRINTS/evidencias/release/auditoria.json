@@ -1,0 +1,104 @@
+{
+  "Apps/api": {
+    "exitCode": 0,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "highOrCritical": []
+  },
+  "Apps/Pro": {
+    "exitCode": 0,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "highOrCritical": []
+  },
+  "Apps/Institution": {
+    "exitCode": 0,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "highOrCritical": []
+  },
+  "Apps/Kids": {
+    "exitCode": 1,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 22,
+      "high": 2,
+      "critical": 0,
+      "total": 24
+    },
+    "highOrCritical": [
+      {
+        "name": "image-size",
+        "range": "0.6.3 - 2.0.2"
+      },
+      {
+        "name": "tar",
+        "range": "<=8.0.1"
+      }
+    ]
+  },
+  "Apps/Tutors": {
+    "exitCode": 1,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 22,
+      "high": 2,
+      "critical": 0,
+      "total": 24
+    },
+    "highOrCritical": [
+      {
+        "name": "image-size",
+        "range": "0.6.3 - 2.0.2"
+      },
+      {
+        "name": "tar",
+        "range": "<=8.0.1"
+      }
+    ]
+  },
+  "Apps/site": {
+    "exitCode": 0,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "highOrCritical": []
+  },
+  "scripts/browser": {
+    "exitCode": 0,
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "highOrCritical": []
+  }
+}

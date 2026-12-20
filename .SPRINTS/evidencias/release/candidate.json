@@ -1,0 +1,66 @@
+{
+  "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+  "node": "v22.23.5",
+  "packages": [
+    {
+      "app": "api",
+      "env": "dev",
+      "platform": "server",
+      "version": "2.0.0",
+      "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+      "bytes": 134295,
+      "sha256": "c239b907144984f9f3c4394c6dd000bc423fdff79c9b79c0603307122ee6efa0",
+      "path": "api-2.0.0-dev-server-e143462c34a7-FUmPEc"
+    },
+    {
+      "app": "Pro",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.0.0",
+      "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+      "bytes": 2553641,
+      "sha256": "85e505022b627f43cf74296b6a99f2393b2c8733a2902fba59c6021652b5b033",
+      "path": "Pro-0.0.0-dev-web-e143462c34a7-uqsmyp"
+    },
+    {
+      "app": "Institution",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.1.0",
+      "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+      "bytes": 375570,
+      "sha256": "305936b08eb8244608861c34599c2c2f0485bade9e1788f2e5b95585134757ed",
+      "path": "Institution-0.1.0-dev-web-e143462c34a7-TnOq34"
+    },
+    {
+      "app": "site",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.1.0",
+      "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+      "bytes": 1998093,
+      "sha256": "a1dd23636dc1f1cdd1ea3daf22e7f9f5551b108de42a6982d833bc3d70194997",
+      "path": "site-0.1.0-dev-web-e143462c34a7-xTc97l"
+    },
+    {
+      "app": "Kids",
+      "env": "dev",
+      "platform": "web",
+      "version": "1.0.0",
+      "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+      "bytes": 15874659,
+      "sha256": "da392152f2459ed074d3e2d0807e5abcc7b52a794f4e675503c9ff35d4be8319",
+      "path": "Kids-1.0.0-dev-web-e143462c34a7-F8ViyF"
+    },
+    {
+      "app": "Tutors",
+      "env": "dev",
+      "platform": "web",
+      "version": "1.0.0",
+      "revision": "e143462c34a7f2c1895781916213a3494ec57dec",
+      "bytes": 3040287,
+      "sha256": "7ec942188aed02248fcc5d1e20d0c64b5ee4f77df8357a5c65250a68f66c7ef6",
+      "path": "Tutors-1.0.0-dev-web-e143462c34a7-NfqCDs"
+    }
+  ]
+}

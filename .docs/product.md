@@ -17,7 +17,9 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 | Profissional registra atendimento | [Atendimento](../Apps/Pro/src/clinical/Patient.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
 | Coordenação acompanha uma turma | [Instituição](../Apps/Institution/README.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
 
-## Limites observados na demonstração
+A [jornada integrada da S12](release.md) verifica a passagem de uma rodada do Kids ao Tutors e ao Pro e o envio de uma mensagem da família. A consulta coletiva institucional permanece suprimida por padrão.
+
+## Limites observados na demonstração inicial
 
 Na [S01](../.SPRINTS/01-baseline.md), Igual ou Diferente exibiu dez respostas e tentou enviar nove. Sem API e após recarregar, a partida não reapareceu. Tutors mostrou percentuais mesmo com a consulta bloqueada. O Pro confirmou a gravação de uma nota que desapareceu ao reabrir. A [consulta direta à API](api.md) verificou dados sintéticos persistidos por HTTP. Nenhum desses resultados comprova a jornada integrada entre as telas.
 

@@ -8,6 +8,8 @@ Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e ví
 
 [Retomar o trabalho](.SPRINTS/context.md) · [Plano das 12 etapas](.SPRINTS/README.md) · [Documentação](.docs/README.md) · [Guia para o Maia](.docs/operations.md)
 
+A [candidata de desenvolvimento](.docs/release.md) reúne os seis pacotes. A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
+
 ## O que existe hoje
 
 | Componente | Tecnologia | Entrada a partir da raiz |

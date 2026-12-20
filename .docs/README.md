@@ -9,6 +9,7 @@
 | Planejar o banco e a migração com segurança | [Dados e privacidade](data.md) |
 | Redesenhar uma jornada preservando as cores | [Interface e conteúdo](design.md) |
 | Desenvolver, testar e documentar com as skills | [Engenharia](engineering.md) |
+| Avaliar a candidata e preparar o lançamento | [Relatório de prontidão](release.md) e [monitor](monitor.md) |
 | Continuar uma entrega | [Contexto](../.SPRINTS/context.md) e [etapas](../.SPRINTS/README.md) |
 
 ## Como interpretar estes guias

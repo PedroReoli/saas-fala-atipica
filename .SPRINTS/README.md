@@ -2,9 +2,9 @@
 
 [Onde paramos](context.md) · [Trabalho atual](../TODO.md) · [Documentação](../.docs/README.md)
 
-**Em execução** — [S12](12-release.md). Validar a revisão candidata em ambiente isolado e registrar decisão por pacote, recuperação e bloqueios.
+**Em validação** — [S12](12-release.md). A [decisão por pacote](../.docs/release.md) adia o lançamento. A próxima tarefa técnica é corrigir as dependências de alta gravidade de Kids e Tutors.
 
-A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão, qualidade, prazo ou percentual de código. Nenhuma das doze etapas de produto recebeu aceite integral. Uma etapa pode exigir mais de uma sprint de execução.
+A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão, qualidade, prazo ou percentual de código. O diagnóstico da S01 foi concluído. As demais etapas ainda têm critérios em validação. Uma etapa pode exigir mais de uma sprint de execução.
 
 | Etapa | Marco | Estado na retomada | Resultado esperado |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ A escala de 0 a 100 divide o plano original em marcos. Ela não mede conclusão,
 | [S09 · Pro](09-pro.md) | 68–78% | EM VALIDAÇÃO | Registrar um atendimento e compartilhar o resumo correto sem perder o histórico. |
 | [S10 · Institution](10-institution.md) | 78–85% | EM VALIDAÇÃO | Gerir grupos e consultar indicadores sem revelar prontuários ou outros clientes. |
 | [S11 · Site e comunicação](11-site.md) | 85–92% | EM VALIDAÇÃO | Explicar a proposta por público e permitir um próximo passo real. |
-| [S12 · Homologação e lançamento](12-release.md) | 92–100% | EM EXECUÇÃO | Demonstrar que a versão candidata pode ser operada, monitorada e recuperada. |
+| [S12 · Homologação e lançamento](12-release.md) | 92–100% | EM VALIDAÇÃO | Demonstrar que a versão candidata pode ser operada, monitorada e recuperada. |
 
 ## Ordem de trabalho
 

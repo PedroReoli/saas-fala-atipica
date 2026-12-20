@@ -29,7 +29,7 @@ npm run ops -- versions
 npm run ops -- logs
 ```
 
-Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. A API atual é exclusiva de desenvolvimento e testes locais. Uma etiqueta de build não libera seu uso em produção. O site é estático.
+Encerre o servidor antes de seguir no mesmo terminal. `npm run install:all` instala todos os pacotes em sequência. Os nomes distinguem maiúsculas e minúsculas. Use api com server e Pro, Institution, Kids, Tutors e site com web. Os ambientes dev, staging e production identificam o pacote. Pro, Institution e Expo usam FALA_API_URL_DEV, FALA_API_URL_STAGING ou FALA_API_URL_PRODUCTION conforme o ambiente. Em dev a origem padrão termina em 127.0.0.1:3001/api. Nos demais ambientes, informe HTTPS com caminho /api. A API atual é exclusiva de desenvolvimento e testes locais. Uma etiqueta de build não libera seu uso em produção. O site é estático.
 
 Em [Kids](../Apps/Kids/eas.json) e [Tutors](../Apps/Tutors/eas.json) há perfis EAS para development, staging e production. Os dois primeiros selecionam APK, o último AAB. No iOS, development usa simulador. Provisionar EXPO_PUBLIC_API_BASE_URL no ambiente correspondente. O menu bloqueia destinos nativos até integrar os identificadores, SDKs, assinatura e infraestrutura de build. A pasta artifacts é local. Para voltar a uma saída anterior, confira a integridade em 08 antes de selecionar o pacote por revisão. Um manifesto local não comprova autoria.
 
@@ -65,7 +65,7 @@ O procedimento exige um sistema de arquivos com suporte a links físicos. As có
 
 1. Abra o CMD na pasta que contém [package.json](../package.json). Confirme com `dir Apps`. Se estiver em outra unidade use `cd /d "CAMINHO_DO_CLONE"`, substituindo o caminho.
 2. Confira `git status --short --branch`, `node --version` e `npm --version`. A [S01](../.SPRINTS/01-baseline.md) usou Linux, Node 22.23.5 e npm 10.9.9. Se faltar uma ferramenta, interrompa antes da instalação.
-3. Instale somente o pacote desejado. Para a API, rode `npm --prefix Apps/api ci --include=dev`. Substitua api por Kids, Tutors, Pro ou site ao instalar os demais. Isso substitui node_modules do pacote. A opção inclui as ferramentas mesmo quando a máquina herda NODE_ENV=production.
+3. Instale somente o pacote desejado. Para a API, rode `npm --prefix Apps/api ci --include=dev`. Substitua api por Kids, Tutors, Pro, Institution ou site ao instalar os demais. Isso substitui node_modules do pacote. A opção inclui as ferramentas mesmo quando a máquina herda NODE_ENV=production.
 4. Inicialize pelo menu **05** ou pelo procedimento acima. No CMD, use `set "NODE_ENV=development"`. No Linux, use `export NODE_ENV=development`. Execute `npm run api` e aguarde a mensagem de inicialização. Se a porta estiver ocupada, escolha outra livre. No CMD, use `set "PORT=18301"` antes do comando. No Linux, execute `PORT=18301 npm run api`. Confira `http://127.0.0.1:18301/api/health` no exemplo. Espere status online. Um processo que terminou com erro não comprova que a API consultada é a sua.
 5. Em outro terminal, defina NODE_ENV como development para os servidores locais. No CMD use `set "NODE_ENV=development"` e no Linux `export NODE_ENV=development`. Inicie um cliente por vez. Para encerrar cada processo use Ctrl+C no respectivo terminal. Confira o Git ao terminar. O banco local e as cópias ficam fora do Git.
 
@@ -75,7 +75,7 @@ Os contratos de negócio mudaram para `/api/v1`. Consulte a [transição do MVP]
 
 | Pacote | Variável | Modelo |
 | --- | --- | --- |
-| Pro | VITE_API_BASE_URL | [Pro](../Apps/Pro/.env.example) |
+| Pro e Institution | VITE_API_BASE_URL | Mesmo [modelo do Pro](../Apps/Pro/.env.example) nos dois diretórios |
 | Kids e Tutors | EXPO_PUBLIC_API_BASE_URL | [Kids](../Apps/Kids/.env.example) e [Tutors](../Apps/Tutors/.env.example) |
 
 A API escuta somente em 127.0.0.1. Em dispositivo físico, loopback aponta para o próprio dispositivo. Não use túneis públicos para o MVP. Use a opção 04 para limitar a escuta do Metro ao loopback. O sinalizador --localhost isolado pode apenas alterar a URL anunciada. Para o site use `npm --prefix Apps/site run dev -- -H 127.0.0.1`.
@@ -89,6 +89,7 @@ A API escuta somente em 127.0.0.1. Em dispositivo físico, loopback aponta para 
 | Pro | `npm run pro` | URL do Vite, login e carregamento de pacientes sintéticos |
 | Kids ou Tutors | `npm run kids` ou `npm run tutors` | Selecionar destino no Expo. Abrir um por vez se houver conflito de porta |
 | Aplicativo móvel no navegador | `npm --prefix Apps/Kids run web` ou `npm --prefix Apps/Tutors run web` | Verificar interações novamente no dispositivo |
+| Institution | `npm run ops -- start Institution` | Equipe da organização selecionada em 5174 |
 | Site | `npm run site` | URL informada pelo Next.js, página inicial e /aplicacoes/ |
 
 ## Builds e validação
@@ -107,7 +108,7 @@ O site usa apenas a árvore `Apps/site`. A exportação estática é produzida p
 | Sintoma | Próxima verificação segura |
 | --- | --- |
 | Porta ocupada | Conferir se já há uma API ativa. Parar apenas o processo iniciado para o teste |
-| Pro abre e a conexão falha | Testar health e conferir endereço da API. A tela pode apresentar exemplos |
+| Pro abre e a conexão falha | Testar health e conferir endereço da API. Verificar o vínculo e repetir a leitura após a recuperação |
 | Aplicativo abre, mas o progresso não chega | Comparar a criança e a rodada em cada cliente, conferir o acesso ao host e o estado de sincronização |
 | Falha na instalação | Guardar pacote, versão de Node/npm, primeiro erro e código de saída. Não apagar lockfiles para contornar o erro |
 | Build incompleto | Registrar comando e diretório. Verificar data e conteúdo do artefato antes de reutilizá-lo |
@@ -127,3 +128,31 @@ O clone inclui regras e skills. Abra `.SPRINTS/context.md`. No Linux, respeite a
 ## Coordenação institucional
 
 O menu detecta [Institution](../Apps/Institution/README.md) em instalação, inicialização, verificação e build. Use `npm run ops -- build Institution dev web`. No servidor de desenvolvimento, só habilite FALA_SYNTHETIC_REPORTS=1 em uma base de demonstração descartável. Sem essa opção o relatório permanece oculto. Uma restauração em arquivo separado também descarta convites institucionais sem aceite.
+
+## Reproduzir a candidata de desenvolvimento
+
+Use um clone limpo da revisão indicada no [relatório](release.md), Node 22.23.5 e npm 10.9.9. Reserve 18309, 8081, 8082 e 5173 em loopback. A exportação do site usa outra porta livre. Instale Chromium pelo Playwright em um ambiente com as bibliotecas de sistema disponíveis. Se já existir um executável compatível, defina CHROME com o caminho absoluto e pule a instalação do navegador.
+
+```sh
+npm run ops -- install all
+npm --prefix scripts/browser ci --include=dev
+npm --prefix scripts/browser exec -- playwright install chromium
+npm run candidate
+npm run ops -- versions
+```
+
+A [verificação local](../scripts/verify-candidate.mjs) exige Git limpo, usa NODE_ENV=test para os testes, fixa FALA_API_URL_DEV em http://127.0.0.1:18309/api e desativa a origem pública do site e a opção geral de relatórios sintéticos. Ela confere o repositório, executa os scripts por pacote, testa o protótipo, gera seis saídas, instala uma cópia da API em diretório temporário, abre as telas no Chromium e reconfere os seis manifestos. Os bancos dos roteiros são descartáveis. Não abra o menu em paralelo. Uma falha pode deixar pacotes individuais sem o arquivo final artifacts/candidate-*.json.
+
+O pacote do servidor contém fontes e lockfile. Para executá-lo como processo é preciso instalar dependências de execução e preparar uma base sintética compatível em .local/fala.sqlite. O [teste da distribuição](../scripts/check-server-package.mjs) abre a API em memória sem copiar a base do operador. Os builds web da candidata apontam para a porta de ensaio. Para usar outra porta, gere novos builds com a configuração correspondente. Abrir index.html diretamente não reproduz o servidor web do ensaio.
+
+A [CI](../.github/workflows/candidate.yml) também exige auditoria sem vulnerabilidades altas ou críticas. Para repetir essa verificação separada em Bash, use o trecho abaixo. Uma falha do registro npm também exige investigação.
+
+```sh
+failed=0
+for package in Apps/{api,Pro,Institution,Kids,Tutors,site} scripts/browser; do
+  npm --prefix "$package" audit --include=dev --audit-level=high || failed=1
+done
+test "$failed" = 0
+```
+
+Confira as condições de [interrupção e recuperação](release.md) e o [monitor de saúde](monitor.md). A rotina termina na geração de pacotes locais. Não existe promoção automática de ambiente.

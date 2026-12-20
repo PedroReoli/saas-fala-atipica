@@ -2,9 +2,23 @@
 
 [Índice](README.md) · [API local](api.md) · [Evolução dos dados](data.md)
 
-## S05 · servidor local
+## Arquitetura da candidata local
 
-Express monta os módulos de negócio em um processo. A camada HTTP lê a identidade da sessão, valida os parâmetros e consulta o vínculo dentro da transação. Os handlers usam declarações preparadas. Uma falha de validação do resultado ou de auditoria desfaz a escrita. [Eventos](events.md) são emitidos depois do commit. O [contrato v1](api.md) e a [matriz de transição](migration.md) distinguem as capacidades da API das telas ainda dependentes de demonstrações.
+| Fronteira | Responsabilidade e comunicação |
+| --- | --- |
+| Kids · Expo | A partida termina em uma gravação local por origem, usuário e criança. O [cliente](../Apps/Kids/src/sync/client.ts) repete a mesma chave até receber confirmação |
+| Tutors · Expo | A [tela da família](../Apps/Tutors/src/family/Family.tsx) atualiza o perfil por HTTP após aviso Socket.IO, retorno ao primeiro plano ou intervalo de 60 segundos |
+| Pro · Vite | [Prontuário](../Apps/Pro/src/clinical) por vínculo profissional. Agenda e versões privadas permanecem separadas dos resumos liberados |
+| Institution · Vite | [Aplicação própria](../Apps/Institution/src) para membros e turmas. O aceite da família controla a matrícula. Pertencer à equipe não concede acesso clínico |
+| Web compartilhada | [Componentes e transporte](../Apps/shared/web) validam erros comuns. Cada aplicação valida o conteúdo do seu domínio |
+| Site · Next.js | Exportação estática separada das contas, com imagens sintéticas e contato por e-mail |
+| API · Express | Módulos de acesso, atividade, atendimento, gestão e indicadores compartilham um processo e um escritor SQLite local |
+
+O [guia de dados](data.md) documenta a escolha do banco e suas limitações. A família e o profissional leem o histórico confirmado pelo servidor. A fila do Kids conserva apenas partidas concluídas. O [relatório](release.md) identifica quais integrações foram exercitadas.
+
+## Servidor local
+
+Express monta os módulos de negócio em um processo. A camada HTTP lê a identidade da sessão, valida os parâmetros e consulta o vínculo dentro da transação. Os handlers usam declarações preparadas. Uma falha de validação do resultado ou de auditoria desfaz a escrita. [Eventos](events.md) são emitidos depois do commit. O [contrato v1](api.md) e a [matriz de transição](migration.md) registram as operações disponíveis e as lacunas de compatibilidade.
 
 ## Estado histórico observado no MVP
 

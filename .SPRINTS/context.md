@@ -4,9 +4,11 @@
 
 ## Checkpoint de 20/12/2026
 
-S12 EM EXECUÇÃO na branch `codex/fala-atipica-product`, base `97417ca` após fetch. A meta autoriza implementar as 12 etapas em sequência e enviar commits nessa branch. Sem publicação em produção ou migração real. O repositório é público. Consultar `git log -1 --oneline` e `git status -sb` para confirmar a ponta.
+**S12 EM VALIDAÇÃO. Lançamento BLOQUEADO.** A revisão técnica e143462 na branch codex/fala-atipica-product parte de main 97417ca. O registro de homologação vem em seguida. Confirmar a ponta com `git log -1 --oneline` e `git status -sb`. O push por SSH funcionou após 403 por HTTPS. O repositório é público. A autorização cobriu commits de desenvolvimento, testes isolados e este relatório. Nenhum deploy, acesso a dados reais ou alteração de infraestrutura.
 
-Última entrega técnica `6d16a0e`. [S11](11-site.md) EM VALIDAÇÃO. Validar a revisão candidata em ambiente isolado e registrar decisão por pacote, recuperação e bloqueios. Consultar as fichas para testes, falhas e plataformas pendentes. Na VPS, 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. O push por SSH funcionou após 403 por HTTPS.
+Última atividade — [homologação local](12-release.md) e [decisão de adiar os seis pacotes](../.docs/release.md). Os 148 testes Node passaram. A [auditoria](evidencias/release/auditoria.json) bloqueia Kids e Tutors. Próxima tarefa técnica — validar uma atualização compatível da cadeia Expo e Metro. As pendências de aceite humano, de ambiente e de lançamento estão no [TODO](../TODO.md). Não repetir o diagnóstico do MVP para iniciar essa revisão.
+
+Na VPS a porta 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. Para reproduzir, seguir o [roteiro do clone](../.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento). Os pacotes de desenvolvimento em artifacts são locais e os resultados sanitizados ficam no Git.
 
 ## Leitura histórica de 20/12/2026
 

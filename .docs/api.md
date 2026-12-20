@@ -23,3 +23,9 @@ Use `npm --prefix Apps/api test` para comparar Express, schemas, exemplos e resp
 ## Instituições
 
 O contrato passou a 39 operações. [Gestão](../Apps/api/src/institution.js) concentra as rotas de organizações, equipe, turmas, prévia e aceite de convites e matrículas. [Relatório coletivo](../Apps/api/src/collective.js) aceita somente mês UTC encerrado. Consulte no Swagger os corpos por papel. Recurso de outra instituição retorna 404. A sessão de gestor não permite consultar notas, histórico individual ou lista de crianças. Confira as restrições de [agregação](data.md).
+
+## Encerramento de vínculo
+
+Ao revogar o vínculo profissional, a [migração 006](../Apps/api/migrations/006-link-closure.sql) e seu gatilho liberam horários planejados, incrementam a versão e preservam o histórico dos demais atendimentos. O profissional recebe 409 LAST_PRO se tentar sair sem outro adulto vinculado. Deve aguardar o aceite de outro adulto. O responsável mantém a opção de sair por vontade própria. Uma saída assim pode deixar um perfil sem adulto e exige política de recuperação antes do piloto.
+
+A auditoria diferencia o alvo do escopo em remoções e identifica ações de relatório. O momento de revogação conserva milissegundos para o recorte das matrículas.
