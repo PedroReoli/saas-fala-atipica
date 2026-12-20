@@ -10,8 +10,8 @@ A primeira coluna inclui o método e o caminho antigo após `/api`. Na última, 
 
 A coluna de origem identifica chamadas HTTP no código dos clientes em `25f3814`, incluindo adaptadores sem execução confirmada na interface. “Sem chamada” significa que a busca nos fontes dos clientes não encontrou referência direta. O [diagnóstico executável](../.SPRINTS/01-baseline.md) cobre apenas parte dos caminhos.
 
-- Kids, Tutors e Pro identificam seus respectivos serviços [Kids](../Apps/Kids/src/services/apiService.ts), [Tutors](../Apps/Tutors/src/services/apiService.ts) e [Pro](../Apps/Pro/src/services/apiService.ts). “Dados Pro” indica [mockDataService](../Apps/Pro/src/services/mockDataService.ts), que também faz requisições.
-- As telas de entrada são [LoginScreen do Kids](../Apps/Kids/src/screens/LoginScreen.tsx), [LoginScreen do Tutors](../Apps/Tutors/src/screens/LoginScreen.tsx) e [LoginPage do Pro](../Apps/Pro/src/pages/LoginPage.tsx). As outras telas citadas ficam em [Tutors](../Apps/Tutors/src/screens) e [Pro](../Apps/Pro/src/pages).
+- Kids, Tutors e Pro identificam seus respectivos serviços [Kids](../.old-archives/mvp/kids-4e961bf/services/apiService.ts), [Tutors](../Apps/Tutors/src/services/apiService.ts) e [Pro](../Apps/Pro/src/services/apiService.ts). “Dados Pro” indica [mockDataService](../Apps/Pro/src/services/mockDataService.ts), que também faz requisições.
+- As telas de entrada são [LoginScreen do Kids](../.old-archives/mvp/kids-4e961bf/screens/LoginScreen.tsx), [LoginScreen do Tutors](../Apps/Tutors/src/screens/LoginScreen.tsx) e [LoginPage do Pro](../Apps/Pro/src/pages/LoginPage.tsx). As outras telas citadas ficam em [Tutors](../Apps/Tutors/src/screens) e [Pro](../Apps/Pro/src/pages).
 - Os destinos refletem os contratos de [acesso](../Apps/api/src/access.js), [atividades](../Apps/api/src/activity.js) e [atendimento](../Apps/api/src/clinical.js). Uma lacuna mantém a função no backlog. Os testes de integração e as telas têm aceite próprio.
 
 ## Conta e Kids
@@ -25,7 +25,7 @@ A coluna de origem identifica chamadas HTTP no código dos clientes em `25f3814`
 | `GET /kids/progress/:userId` | Kids | `GET C/attempts` traz tentativas paginadas, média e total. Histórico vazio tem média nula |
 | `GET /kids/games` | Kids | Lacuna do catálogo remoto. A lista de jogos aceita pela API valida tentativas. Conteúdo jogável e disponibilidade offline pertencem à S07 |
 | `GET /kids/achievements/:userId` | Kids | Ler achievements de `GET C/attempts`. Os critérios mudaram. A conquista por pontuação perfeita do MVP não tem equivalente direto |
-| `GET /kids/reminders/:userId` | [Lembretes](../Apps/Kids/src/services/remindersService.ts) | Lacuna. Definir quais orientações podem aparecer à criança sem revelar mensagens dos adultos |
+| `GET /kids/reminders/:userId` | [Lembretes](../.old-archives/mvp/kids-4e961bf/services/remindersService.ts) | Lacuna. Definir quais orientações podem aparecer à criança sem revelar mensagens dos adultos |
 | `PUT /kids/reminder/:reminderId/read` | Lembretes | Lacuna. A confirmação de leitura exige destinatário, lembrete persistido e regra de retenção |
 
 ## Responsáveis

@@ -22,7 +22,7 @@ A revisão estática anterior estimou **40% de aderência ao ReoliCode v0.1** e 
 
 | Área | Achado verificável na revisão inicial | Próxima prova |
 | --- | --- | --- |
-| Kids | [Quatro jogos](../Apps/Kids/src/screens/DashboardScreen.tsx), [gravação local incompleta](../Apps/Kids/src/services/progressService.ts) e ausência de áudio versionado nos formatos verificados | Completar partida, reiniciar offline e sincronizar uma vez |
+| Kids | [Quatro jogos](../.old-archives/mvp/kids-4e961bf/screens/DashboardScreen.tsx), [gravação local incompleta](../.old-archives/mvp/kids-4e961bf/services/progressService.ts) e ausência de áudio versionado nos formatos verificados | Completar partida, reiniciar offline e sincronizar uma vez |
 | Tutors | [Consulta e dados de exemplo](../Apps/Tutors/src/screens/ProgressScreen.tsx) no mesmo fluxo | Trocar criança, interromper rede e verificar isolamento |
 | Pro | [Salvar nota](../Apps/Pro/src/pages/SessionNotesPage.tsx) exibe alerta e navega. [Relatórios](../Apps/Pro/src/pages/ReportsPage.tsx) têm fallback de exemplo | Reabrir nota e validar lista sem exemplos |
 | API | [Identidade simulada](../.old-archives/mvp/api-25f3814/routes/auth.js), [arquivos JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [eventos gerais](../.old-archives/mvp/api-25f3814/routes/kids.js) | Testar acesso por vínculo, concorrência, reconexão e contrato |
@@ -37,7 +37,7 @@ A leitura inicial contou 215 arquivos de JS, TS e Python, incluindo variantes JS
 | Arquivo | Linhas | Primeira fronteira a investigar |
 | --- | ---: | --- |
 | [mocapService.ts](../Apps/Tutors/src/services/mocapService.ts) | 1.379 | Dados demonstrativos e integrações |
-| [PalavrasGameScreen.tsx](../Apps/Kids/src/screens/PalavrasGameScreen.tsx) | 1.070 | Regra da rodada, efeitos, sincronização e apresentação |
+| [PalavrasGameScreen.tsx](../.old-archives/mvp/kids-4e961bf/screens/PalavrasGameScreen.tsx) | 1.070 | Regra da rodada, efeitos, sincronização e apresentação |
 | [pro.js](../.old-archives/mvp/api-25f3814/routes/pro.js) | 1.068 | Pacientes, agenda, relatórios e parcerias |
 | [PatientDetailsPage.tsx](../Apps/Pro/src/pages/PatientDetailsPage.tsx) | 941 | Visão geral e histórico por responsabilidade |
 | [ProgressScreen.tsx](../Apps/Tutors/src/screens/ProgressScreen.tsx) | 874 | Troca de criança, carregamento e indicadores |

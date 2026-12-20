@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { ApiError, createClient } from '../src/sync/client.ts'
+
+const base = 'https://kids.example.invalid/api'
+const session = {
+  token: 'x'.repeat(43), userId: 'kid-1', childId: 'child-1', name: 'Perfil sintético',
+  expiresAt: new Date(Date.now() + 3600000).toISOString(),
+}
+const round = (playedAt = '2026-12-01T10:00:00.000Z') => ({
+  requestId: randomUUID(), game: 'palavras', level: 1, category: 'Frutas',
+  correct: 0, wrong: 1, seconds: 30, playedAt,
+})
+const success = data => Response.json({ data })
+const receipt = body => success({ ...JSON.parse(body), id: randomUUID(), score: 0 })
+const check = status => error => error instanceof ApiError && error.status === status
+
+function memory() {
+  const records = new Map()
+  return {
+    records,
+    getAllKeys: async () => [...records.keys()],
+    getItem: async key => records.get(key) ?? null,
+    setItem: async (key, value) => { records.set(key, value) },
+    removeItem: async key => { records.delete(key) },
+  }
+}
+
+test('login exige perfil infantil, vínculo único e revoga a sessão rejeitada', async () => {
+  for (const [role, count] of [['pro', 1], ['kid', 0], ['kid', 2], ['kid', 1]]) {
+    const paths = []
+    const client = createClient(base, memory(), async (url, options) => {
+      const path = url.slice((base + '/v1').length)
+      paths.push(path)
+      if (path === '/login') {
+        assert.equal(JSON.parse(options.body).email, 'kid@example.invalid')
+        return success({ user: { id: session.userId, role }, token: session.token, expiresAt: session.expiresAt })
+      }
+      assert.equal(options.headers.Authorization, 'Bearer ' + session.token)
+      if (path === '/children?limit=2') return success({ items: Array(count).fill({ id: session.childId, name: session.name }) })
+      if (path === '/logout') return success({ revoked: true })
+      if (path === '/children/child-1/attempts?limit=1') return success({ total: 0, achievements: [] })
+      throw new Error('Rota inesperada')
+    })
+    const auth = client.login(' kid@example.invalid ', randomUUID())
+    if (role !== 'kid' || count !== 1) await assert.rejects(auth, check(403))
+    else {
+      assert.deepEqual(await auth, session)
+      assert.deepEqual(await client.history(session), { total: 0, achievements: [] })
+      await client.logout(session)
+    }
+    assert.equal(paths.at(-1), '/logout')
+    if (role !== 'kid') assert.deepEqual(paths, ['/login', '/logout'])
+  }
+})
+
+test('sem rede e após reinício, fila permanece isolada por origem, conta e criança', async () => {
+  const storage = memory()
+  const client = createClient(base, storage, async () => { throw new Error('erro privado') })
+  const item = round()
+  await client.enqueue(session, { ...item, token: session.token })
+  await assert.rejects(client.sync(session), check(0))
+  const reboot = createClient(base, storage, fetch)
+  assert.deepEqual(await reboot.loadPending({ ...session, token: 'outro' }), [item])
+  assert.deepEqual(await reboot.loadPending({ ...session, childId: 'child-2' }), [])
+  assert.deepEqual(await reboot.loadPending({ ...session, userId: 'kid-2' }), [])
+  assert.deepEqual(await createClient(base + '2', storage, fetch).loadPending(session), [])
+  assert.ok(!JSON.stringify([...storage.records]).includes(session.token))
+})
+
+test('perda da confirmação e falha de remoção preservam o identificador para repetição', async () => {
+  const storage = memory()
+  const saved = new Map()
+  let sent = 0
+  const client = createClient(base, storage, async (_, { body }) => {
+    const item = JSON.parse(body)
+    if (!saved.has(item.requestId)) saved.set(item.requestId, { ...item, id: randomUUID(), score: 0 })
+    if (++sent === 1) throw new Error('Resposta perdida')
+    return success(saved.get(item.requestId))
+  })
+  const value = round()
+  await Promise.all([client.enqueue(session, value), client.enqueue(session, value)])
+  await assert.rejects(client.enqueue(session, { ...value, seconds: 12 }), check(409))
+  await assert.rejects(client.sync(session), check(0))
+  const remove = storage.removeItem
+  storage.removeItem = async () => { throw new Error('indisponível') }
+  await assert.rejects(client.sync(session), check(507))
+  assert.deepEqual(await client.loadPending(session), [value])
+  storage.removeItem = remove
+  await client.sync(session)
+  assert.equal(sent, 3)
+  assert.equal(saved.size, 1)
+  assert.deepEqual(await client.loadPending(session), [])
+})
+
+test('sincronizações simultâneas serializam envios sem perder uma rodada recebida durante a rede', async () => {
+  const storage = memory()
+  const start = Promise.withResolvers()
+  const ack = Promise.withResolvers()
+  const sent = []
+  const client = createClient(base, storage, async (_, { body }) => {
+    sent.push(JSON.parse(body))
+    start.resolve()
+    await ack.promise
+    return receipt(body)
+  })
+  const first = round()
+  const second = round()
+  await client.enqueue(session, first)
+  const running = client.sync(session)
+  await start.promise
+  await client.enqueue(session, second)
+  const another = client.sync(session)
+  ack.resolve()
+  await Promise.all([running, another])
+  assert.deepEqual(sent, [first, second])
+  assert.deepEqual(await client.loadPending(session), [])
+})
+
+test('resposta incorreta, sessão expirada e falha parcial conservam somente itens não confirmados', async () => {
+  const storage = memory()
+  const first = round()
+  const last = round('2026-12-02T10:00:00.000Z')
+  const client = createClient(base, storage, async (_, { body }) =>
+    JSON.parse(body).requestId === first.requestId ? receipt(body) : receipt(JSON.stringify(first)))
+  await client.enqueue(session, last)
+  await client.enqueue(session, first)
+  await assert.rejects(client.sync(session), check(502))
+  assert.deepEqual(await client.loadPending(session), [last])
+  await assert.rejects(client.sync({ ...session, expiresAt: '2020-01-01T00:00:00Z' }), check(401))
+  for (const status of [400, 401, 403, 404, 409, 429, 503]) {
+    const failed = createClient(base, storage, async () => new Response('mensagem privada', { status }))
+    await assert.rejects(failed.sync(session), error => check(status)(error) && !error.message.includes('privada'))
+    assert.deepEqual(await failed.loadPending(session), [last])
+  }
+})
+
+test('dados corrompidos ou gravação local indisponível não simulam sucesso', async () => {
+  const storage = memory()
+  const client = createClient(base, storage, async () => { throw new Error('Envio inesperado') })
+  await assert.rejects(client.enqueue(session, { ...round(), wrong: 0 }), check(400))
+  await client.enqueue(session, round())
+  const [key] = storage.records.keys()
+  storage.records.set(key, '{')
+  await assert.rejects(client.sync(session), check(507))
+  assert.equal(storage.records.get(key), '{')
+  storage.setItem = async () => { throw new Error('falha local') }
+  await assert.rejects(client.enqueue(session, round()), check(507))
+})
+
+test('tempo de espera limita a falha de rede e libera o próximo envio', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const storage = memory()
+  const start = Promise.withResolvers()
+  let calls = 0
+  const client = createClient(base, storage, async (_, { body, signal }) => {
+    if (++calls > 1) return receipt(body)
+    return new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(new Error('tempo excedido')))
+      start.resolve()
+    })
+  })
+  const item = round()
+  await client.enqueue(session, item)
+  const pending = assert.rejects(client.sync(session), check(0))
+  await start.promise
+  t.mock.timers.tick(12001)
+  await pending
+  assert.deepEqual(await client.loadPending(session), [item])
+  await client.sync(session)
+  assert.deepEqual(await client.loadPending(session), [])
+})
+
+test('resposta truncada e histórico incompleto não se tornam confirmações ou listas vazias', async () => {
+  const storage = memory()
+  const item = round()
+  const client = createClient(base, storage, async (_, { method }) =>
+    method === 'POST' ? new Response('{') : success({ total: 1 }))
+  await client.enqueue(session, item)
+  await assert.rejects(client.sync(session), check(502))
+  await assert.rejects(client.history(session), check(502))
+  assert.deepEqual(await client.loadPending(session), [item])
+})

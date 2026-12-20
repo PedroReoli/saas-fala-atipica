@@ -12,7 +12,7 @@ A reformulação preserva a proposta e as cores. Cada fluxo pode ganhar nova nav
 
 | Pessoa e tarefa | Evidência atual | Resultado desejado |
 | --- | --- | --- |
-| Criança quer brincar | [Quatro entradas](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
+| Criança quer brincar | [Seis jogos](../Apps/Kids/src/screens/DashboardScreen.tsx) | Escolher por imagem, ouvir uma instrução opcional, tentar, receber incentivo e retornar |
 | Responsável consulta o dia | [Progresso](../Apps/Tutors/src/screens/ProgressScreen.tsx) e [agenda](../Apps/Tutors/src/screens/AgendaScreen.tsx) | Ver a criança ativa, última atividade, próxima sessão e uma orientação autorizada |
 | Profissional registra atendimento | [Rotas do Pro](../Apps/Pro/src/Routes/index.tsx) | Encontrar paciente, registrar sessão, reabrir o registro e compartilhar resumo |
 | Coordenação acompanha uma turma | [Especificação anterior](../.old-archives/mvp/docs/%5BINSTITUCIONAL%5D-VisaoGeral.md) | Organizar grupos e comparar períodos sem abrir prontuários privados |
@@ -31,7 +31,7 @@ Convites de parceria devem ter emissor, finalidade, validade e uso único. O pla
 
 ### 2. Atividade
 
-Kids oferece **Igual ou Diferente**, **Cena Certa**, **Adivinha** e **Palavras**. Os candidatos seguintes são Memória Auditiva e Monte a Frase. Repetir o áudio e pedir ajuda devem ser ações naturais. Evitar pressão de tempo, punições e competição entre crianças.
+Kids oferece **Igual ou Diferente**, **Cena Certa**, **Adivinha**, **Palavras**, **Memória Auditiva** e **Monte a Frase**. Cada desafio conta uma vez, mesmo quando a criança tenta novamente. A síntese de voz em português é opcional. A dificuldade pode ser alterada na área do responsável. Repetir o áudio e pedir ajuda devem ser ações naturais. Evitar pressão de tempo, punições e competição entre crianças.
 
 Cada tentativa concluída tem identidade própria, categoria, nível, acertos, erros, duração e horário. O histórico identifica dados sincronizados e pendentes. Reconexão não duplica conquistas. Antes da primeira atividade, mostrar um convite para começar. Uma falha de rede exige estado próprio.
 

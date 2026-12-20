@@ -1,10 +1,7 @@
-import palavrasData from '../../mockup-data/palavras.json';
+import type { ImageSourcePropType } from 'react-native'
+import palavrasData from '../../mockup-data/palavras.json'
 
-// ✅ IMAGENS: Todas na pasta palavras/ (SEM subpastas!)
-// Usando APENAS imagens que já existem (sem gerar novas)
-
-const IMAGES: Record<string, any> = {
-  // Animais (9 imagens)
+const images: Record<string, ImageSourcePropType> = {
   'gato.png': require('../assets/images/palavras/gato.png'),
   'pato.png': require('../assets/images/palavras/pato.png'),
   'sapo.png': require('../assets/images/palavras/sapo.png'),
@@ -14,140 +11,43 @@ const IMAGES: Record<string, any> = {
   'cachorro.png': require('../assets/images/palavras/cachorro.png'),
   'coelho.png': require('../assets/images/palavras/coelho.png'),
   'elefante.png': require('../assets/images/palavras/elefante.png'),
-  
-  // Alimentos (4 imagens)
   'ovo.png': require('../assets/images/palavras/ovo.png'),
   'uva.png': require('../assets/images/palavras/uva.png'),
   'arroz.png': require('../assets/images/palavras/arroz.png'),
   'sorvete.png': require('../assets/images/palavras/sorvete.png'),
-  
-  // Objetos (3 imagens)
   'mesa.png': require('../assets/images/palavras/mesa.png'),
   'cama.png': require('../assets/images/palavras/cama.png'),
   'sofa.png': require('../assets/images/palavras/sofa.png'),
-};
-
-export type TipoJogo = 'silabas' | 'completar' | 'ordenar';
-
-export interface PalavraJogo {
-  id: string;
-  palavra: string;
-  silabas?: string[];
-  letras?: string[];
-  lacunas?: number[];
-  opcoes?: string[];
-  imagem: any; // ImageSourcePropType (require)
-  imagemNome: string; // Nome original do arquivo
-  dificuldade: 1 | 2 | 3;
-  tipo: TipoJogo;
 }
 
-export interface CategoriaPalavras {
-  nome: string;
-  cor: string;
-  nivel1: PalavraJogo[];
-  nivel2: PalavraJogo[];
-  nivel3: PalavraJogo[];
+type Level = 1 | 2 | 3
+type Source = {
+  palavra: string
+  imagem: string
+  tipo: string
+  letras?: string[]
+  silabas?: string[]
+  lacunas?: number[]
+  opcoes?: string[]
 }
 
-class PalavrasService {
-  private categorias: Record<string, CategoriaPalavras>;
-  private config: any;
-
-  constructor() {
-    this.categorias = palavrasData.categorias as any;
-    this.config = palavrasData.configuracoes;
+function assemble(item: Source) {
+  const imagem = images[item.imagem]
+  const parts = item.silabas ?? item.letras
+  if (!imagem || !parts || parts.join('') !== item.palavra) {
+    throw new Error('As peças não formam a palavra ilustrada.')
   }
-
-  getCategoria(categoriaId: string): CategoriaPalavras | undefined {
-    const categoria = this.categorias[categoriaId];
-    if (!categoria) return undefined;
-    
-    // Mapear imagens para cada nível
-    return {
-      ...categoria,
-      nivel1: this.mapPalavrasComImagens(categoria.nivel1),
-      nivel2: this.mapPalavrasComImagens(categoria.nivel2),
-      nivel3: this.mapPalavrasComImagens(categoria.nivel3),
-    };
-  }
-
-  private mapPalavrasComImagens(palavras: any[]): PalavraJogo[] {
-    return palavras.map(palavra => ({
-      ...palavra,
-      imagemNome: palavra.imagem,
-      imagem: this.getImageSource(palavra.imagem),
-    }));
-  }
-
-  private getImageSource(imageName: string): any {
-    return IMAGES[imageName as keyof typeof IMAGES] || null;
-  }
-
-  getCategorias(): string[] {
-    return Object.keys(this.categorias);
-  }
-
-  getPalavrasPorNivel(categoriaId: string, nivel: 1 | 2 | 3): PalavraJogo[] {
-    const categoria = this.getCategoria(categoriaId);
-    if (!categoria) return [];
-    return categoria[`nivel${nivel}`];
-  }
-
-  getPalavrasMisturadas(categoriaId: string, quantidade: number = 8): PalavraJogo[] {
-    const categoria = this.getCategoria(categoriaId);
-    if (!categoria) return [];
-
-    // Pegar de todos os níveis
-    const todasPalavras: PalavraJogo[] = [
-      ...categoria.nivel1,
-      ...categoria.nivel2,
-      ...categoria.nivel3,
-    ];
-
-    // Embaralhar
-    for (let i = todasPalavras.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [todasPalavras[i], todasPalavras[j]] = [todasPalavras[j], todasPalavras[i]];
-    }
-
-    return todasPalavras.slice(0, quantidade);
-  }
-
-  embaralharSilabas(silabas: string[]): string[] {
-    const embaralhadas = [...silabas];
-    for (let i = embaralhadas.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [embaralhadas[i], embaralhadas[j]] = [embaralhadas[j], embaralhadas[i]];
-    }
-    return embaralhadas;
-  }
-
-  embaralharLetras(letras: string[]): string[] {
-    const embaralhadas = [...letras];
-    for (let i = embaralhadas.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [embaralhadas[i], embaralhadas[j]] = [embaralhadas[j], embaralhadas[i]];
-    }
-    return embaralhadas;
-  }
-
-  getPalavraComLacunas(palavra: PalavraJogo): string[] {
-    if (palavra.tipo !== 'completar' || !palavra.letras || !palavra.lacunas) {
-      return [];
-    }
-
-    return palavra.letras.map((letra, index) => {
-      if (palavra.lacunas!.includes(index)) {
-        return '_';
-      }
-      return letra;
-    });
-  }
-
-  getConfig() {
-    return this.config;
-  }
+  const gaps = item.lacunas ?? parts.map((_, index) => index)
+  const answer = gaps.map(index => parts[index])
+  const options = item.opcoes ?? parts
+  const instruction = item.tipo === 'completar' ? 'Complete a palavra.'
+    : item.tipo === 'silabas' ? 'Junte as sílabas.' : 'Coloque as letras em ordem.'
+  return { imagem, parts, gaps, answer, options, instruction, palavra: item.palavra }
 }
 
-export const palavrasService = new PalavrasService();
+export const palavrasService = {
+  getWords(level: Level) {
+    return Object.values(palavrasData.categorias)
+      .flatMap(category => category[`nivel${level}`].map(assemble))
+  },
+}

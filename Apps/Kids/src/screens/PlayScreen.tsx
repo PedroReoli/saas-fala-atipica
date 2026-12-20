@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppState, BackHandler, Text, View } from 'react-native'
+import * as Speech from 'expo-speech'
+import { randomUUID } from 'expo-crypto'
+import { Action, Header, QueryState, Screen } from '../ui'
+import { ClassicGame } from '../games/classic'
+import { NewGame } from '../games/new'
+import type { GameId } from '../games/types'
+import { choices } from './DashboardScreen'
+import { enqueue, type Session, type Attempt } from '../sync'
+
+interface Props {
+  session: Session
+  game: GameId
+  level: number
+  sound: boolean
+  toggle: () => void
+  home: () => void
+  refresh: () => Promise<void>
+}
+export function PlayScreen({ session, game, level, sound, toggle, home, refresh }: Props) {
+  const [paused, setPaused] = useState(false)
+  const [restart, setRestart] = useState(0)
+  const [completed, setCompleted] = useState<Attempt>()
+  const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState(false)
+  const [voice, setVoice] = useState('')
+  const start = useRef(Date.now())
+  const elapsed = useRef(0)
+  const finished = useRef(false)
+  const serial = useRef(0)
+  const stop = useCallback(() => {
+    serial.current++
+    Speech.stop().catch(() => setVoice('Use as figuras e o texto.'))
+  }, [])
+  const speak = useCallback(
+    (text: string) => {
+      if (!sound) {
+        setVoice('O som está desligado. Você pode jogar pelas figuras.')
+        return
+      }
+      setVoice('')
+      const current = ++serial.current
+      const unavailable = () => {
+        if (current === serial.current) setVoice('Voz indisponível. Use o texto e as figuras.')
+      }
+      Speech.stop()
+        .then(() => {
+          if (current === serial.current)
+            Speech.speak(text, { language: 'pt-BR', rate: 0.85, onError: unavailable })
+        })
+        .catch(unavailable)
+    },
+    [sound],
+  )
+  const pause = useCallback(() => {
+    if (paused || finished.current) return
+    elapsed.current += Date.now() - start.current
+    stop()
+    setPaused(true)
+  }, [paused, stop])
+  useEffect(() => {
+    const state = AppState.addEventListener('change', (value) => {
+      if (value !== 'active') pause()
+    })
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (saved) home()
+      else pause()
+      return true
+    })
+    return () => {
+      state.remove()
+      back.remove()
+    }
+  }, [pause, saved, home])
+  useEffect(() => stop, [stop])
+  async function save(attempt: Attempt) {
+    setSaveError(false)
+    try {
+      await enqueue(session, attempt)
+      setSaved(true)
+      void refresh()
+    } catch {
+      setSaveError(true)
+    }
+  }
+  function finish(correct: number, wrong: number) {
+    if (finished.current || paused) return
+    finished.current = true
+    stop()
+    const attempt = {
+      game,
+      requestId: randomUUID(),
+      level,
+      correct,
+      wrong,
+      category: game,
+      seconds: Math.min(
+        86400,
+        Math.max(0, Math.round((elapsed.current + Date.now() - start.current) / 1000)),
+      ),
+      playedAt: new Date().toISOString(),
+    }
+    setCompleted(attempt)
+    void save(attempt)
+  }
+  if (completed)
+    return (
+      <Screen>
+        <Header title="Você conseguiu!" subtitle={choices[game][0]} />
+        {!saved && !saveError && <QueryState state="loading" message="Salvando neste aparelho…" />}
+        {saveError && (
+          <QueryState
+            state="error"
+            message="Não foi possível guardar a rodada. Libere espaço e tente de novo."
+            onRetry={() => void save(completed)}
+          />
+        )}
+        {saved && (
+          <>
+            <QueryState state="success" message="Rodada guardada neste aparelho." />
+            <Action label="Escolher outro jogo" onPress={home} />
+          </>
+        )}
+      </Screen>
+    )
+  const Game = game === 'memoria-auditiva' || game === 'monte-a-frase' ? NewGame : ClassicGame
+  return (
+    <Screen>
+      {paused && (
+        <>
+          <Header title="Vamos descansar?" subtitle="A brincadeira está em pausa." />
+          <Action
+            label="Continuar"
+            onPress={() => {
+              start.current = Date.now()
+              setPaused(false)
+            }}
+          />
+          <Action
+            variant="secondary"
+            label="Recomeçar"
+            onPress={() => {
+              start.current = Date.now()
+              elapsed.current = 0
+              setRestart(restart + 1)
+              setPaused(false)
+            }}
+          />
+          <Action variant="secondary" label="Sair sem concluir" onPress={home} />
+        </>
+      )}
+      <View style={{ display: paused ? 'none' : 'flex', gap: 14 }}>
+        <Header title={choices[game][0]} />
+        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <Action label="Pausar" variant="secondary" onPress={pause} />
+          <Action
+            label={sound ? 'Sem som' : 'Com som'}
+            variant="secondary"
+            onPress={() => {
+              stop()
+              toggle()
+              setVoice('')
+            }}
+          />
+        </View>
+        {!!voice && <Text accessibilityLiveRegion="polite">{voice}</Text>}
+        <Game key={restart} game={game} level={level} speak={speak} onFinish={finish} />
+      </View>
+    </Screen>
+  )
+}

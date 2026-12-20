@@ -1,0 +1,35 @@
+const assert = require('node:assert/strict')
+require('./harness.cjs')(async ({ page, db, button, click, login, capture }) => {
+  let offline = true
+  const count = () => db.prepare('SELECT COUNT(*) n FROM attempts').get().n
+  await page.route('**/attempts', (route) =>
+    offline && route.request().method() === 'POST' ? route.abort() : route.fallback(),
+  )
+  await login('kid-1')
+  await button('Igual ou Diferente').waitFor()
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete))
+  await capture()
+  await click('Igual ou Diferente')
+  await click('Pausar')
+  await click('Continuar')
+  await click('Igual')
+  if (!(await button('Concluir').isVisible())) await click('Diferente')
+  await click('Concluir')
+  await click('Escolher outro jogo')
+  await page.getByText(/enviar depois: 1/).waitFor()
+  assert.equal(count(), 0)
+  await login('kid-2')
+  await click('Área do responsável')
+  await page.getByText('Rodadas confirmadas: 0').waitFor()
+  await page.getByText(/A enviar neste aparelho: 0/).waitFor()
+  offline = false
+  await login('kid-1')
+  await click('Área do responsável')
+  await page.getByText('Rodadas confirmadas: 1').waitFor()
+  await page.getByText(/A enviar neste aparelho: 0/).waitFor()
+  await click('Sincronizar')
+  await button('Sincronizar').waitFor()
+  assert.equal(count(), 1)
+  assert.equal(db.prepare('SELECT child_id FROM attempts').get().child_id, 'child-1')
+  console.log('Kids OK · pausa, fila, troca, reabertura, reenvio único')
+})

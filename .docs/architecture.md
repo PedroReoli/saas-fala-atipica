@@ -25,7 +25,7 @@ O desenho representa dependências no código. A entrega de eventos entre dispos
 
 | Mudança | Ler primeiro | Atenção |
 | --- | --- | --- |
-| Navegação e jogos | [Navegador Kids](../Apps/Kids/src/navigation/AppNavigator.tsx) e [integração](../Apps/Kids/src/hooks/useAPIIntegration.ts) | A tentativa offline pode ficar sem sincronização |
+| Navegação e jogos | [Navegador Kids](../Apps/Kids/src/navigation/AppNavigator.tsx) e [integração](../Apps/Kids/src/sync/client.ts) | A fila persiste até a confirmação da API. Limpar o armazenamento apaga pendências |
 | Agenda e progresso | [Navegador Tutors](../Apps/Tutors/src/navigation/AppNavigator.tsx) e [serviço local](../Apps/Tutors/src/services/mocapService.ts) | Respostas locais podem esconder falhas |
 | Pacientes e sessões | [Rotas Pro](../Apps/Pro/src/Routes/index.tsx) e [serviço de dados](../Apps/Pro/src/services/mockDataService.ts) | Apesar do nome, o serviço faz chamadas HTTP |
 | Persistência | [Servidor](../Apps/api/server.js), [JSON](../.old-archives/mvp/api-25f3814/services/jsonService.js) e [sockets](../.old-archives/mvp/api-25f3814/socket/index.js) | Leitura, alteração e escrita em arquivo não formam uma transação |
@@ -37,7 +37,7 @@ A API escuta em `127.0.0.1`. Kids e Tutors usam `EXPO_PUBLIC_API_BASE_URL`. O bu
 
 ## Percurso da rodada no MVP
 
-O [jogo Palavras](../Apps/Kids/src/screens/PalavrasGameScreen.tsx) chama `sendProgress`. A [rota Kids](../.old-archives/mvp/api-25f3814/routes/kids.js) registra a tentativa no arquivo compartilhado. A [rota Tutors](../.old-archives/mvp/api-25f3814/routes/tutors.js) filtra os registros por criança. O [Pro](../.old-archives/mvp/api-25f3814/routes/pro.js) também usa histórico. A [regra atual](../.old-archives/mvp/api-25f3814/utils/helpers.js) arredonda a média simples dos scores e devolve zero para um histórico vazio. Na reformulação distinguir ausência de tentativa de uma tentativa com zero acertos.
+No MVP arquivado, o [jogo Palavras](../.old-archives/mvp/kids-4e961bf/screens/PalavrasGameScreen.tsx) chama `sendProgress`. A [rota Kids](../.old-archives/mvp/api-25f3814/routes/kids.js) registra a tentativa no arquivo compartilhado. A [rota Tutors](../.old-archives/mvp/api-25f3814/routes/tutors.js) filtra os registros por criança. O [Pro](../.old-archives/mvp/api-25f3814/routes/pro.js) também usa histórico. A [regra atual](../.old-archives/mvp/api-25f3814/utils/helpers.js) arredonda a média simples dos scores e devolve zero para um histórico vazio. Na reformulação distinguir ausência de tentativa de uma tentativa com zero acertos.
 
 ## Proposta original
 
