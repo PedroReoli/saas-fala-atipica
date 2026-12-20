@@ -43,6 +43,8 @@ export function transport(base: string, token = '', denied = () => {}) {
       const result = await response.json().catch(() => null)
       if (!response.ok) {
         if (token && (response.status === 401 || result?.error?.code === 'NO_LINK')) denied()
+        if (response.status === 403 && result?.error?.code === 'LICENSE_REQUIRED')
+          throw new ApiError(403, 'Procure a coordenação para conferir a licença antes de criar grupos ou usar convites.')
         if (response.status === 409 && result?.error?.code === 'LAST_PRO')
           throw new ApiError(409, 'Convide um responsável e aguarde o aceite antes de encerrar o vínculo.')
         throw new ApiError(response.status)

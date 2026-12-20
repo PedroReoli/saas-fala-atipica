@@ -58,6 +58,16 @@ function listing(route, spec, schema, sample, sql, scope) {
   })
 }
 
+// A política comercial só alcança expansão da organização. Saída, revogação,
+// histórico e acesso individual continuam disponíveis em todos os estados.
+function requireLicense(db, orgId, fail) {
+  if (process.env.FALA_REQUIRE_LICENSE !== '1') return
+  const active = db.prepare(
+    "SELECT 1 FROM commercial_licenses WHERE org_id=? AND status='active' AND expires_at>?",
+  ).get(orgId, now())
+  if (!active) fail(403, 'LICENSE_REQUIRED', 'A organização precisa de uma licença ativa para esta operação.')
+}
+
 function management(route) {
   listing(
     route,
@@ -126,7 +136,7 @@ function management(route) {
     path: prefix + '/groups',
     roles: ['manager'],
     summary: 'Abrir grupo ou turma',
-    description: 'Titular ou gestor. O nome deve ser único entre grupos ativos da organização.',
+    description: 'Titular ou gestor. Nome único entre grupos ativos. Quando exigida, a licença da organização precisa estar vigente.',
     body: z.strictObject({ name, kind }),
     example: { name: exampleGroup.name, kind: 'class' },
     output: group,
@@ -134,6 +144,7 @@ function management(route) {
     handle(ctx) {
       const { db, params, body, fail } = ctx
       if (memberRole(ctx) === 'pro') denied(fail)
+      requireLicense(db, params.orgId, fail)
       const groupId = randomUUID()
       const created = db
         .prepare(
@@ -214,7 +225,7 @@ function invitations(route) {
     roles: ['manager'],
     summary: 'Convidar equipe ou responsável',
     description:
-      'Somente titular convida a equipe. Gestor ou titular convida responsável para um grupo. A conta precisa existir. Código pessoal de uso único válido por 24 horas.',
+      'Somente titular convida a equipe. Gestor ou titular convida responsável para um grupo. A conta precisa existir. Código pessoal de uso único válido por 24 horas. Quando exigida, a licença precisa estar ativa ao emitir e aceitar o convite.',
     body: z.union([
       z.strictObject({ email, role: z.enum(staff) }),
       z.strictObject({ email, role: z.literal('tutor'), groupId: id }),
@@ -232,6 +243,7 @@ function invitations(route) {
       } = ctx
       const issuer = memberRole(ctx)
       if (issuer !== 'owner' && !(issuer === 'manager' && body.role === 'tutor')) denied(fail)
+      requireLicense(db, orgId, fail)
       if (
         body.groupId &&
         !db
@@ -289,6 +301,7 @@ function invitations(route) {
     handle(ctx) {
       const { db, user, body, fail } = ctx
       const row = pending(ctx)
+      requireLicense(db, row.org_id, fail)
       ctx.auditResource = row.org_id
       ctx.auditTarget = body.childId ?? user.id
       if ((user.role === 'tutor') !== Boolean(body.childId))

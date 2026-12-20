@@ -299,3 +299,46 @@ test('auditoria aceita novos eventos e rejeita alteração, remoção e substitu
     ['primeiro', 'segundo'],
   )
 })
+
+test('licença opcional restringe expansão e preserva saída, histórico e isolamento', async (t) => {
+  env(t, 'FALA_REQUIRE_LICENSE', '1')
+  const { db, credentials, call } = await fixture(t)
+  const { token } = await call('/admin/login', null, credentials)
+  const { createUser, login } = require('../src/core/identity')
+  const people = []
+  for (const id of ['one', 'two']) {
+    const email = id + '@example.invalid'
+    const password = randomUUID()
+    await createUser(db, { id, name: id, email, password, role: 'manager' })
+    people.push((await login(db, email, password)).token)
+  }
+  const [owner, other] = people
+  const { id } = await call('/organizations', owner, { name: 'Escola' })
+  const base = '/organizations/' + id
+  const body = { name: 'Turma de teste', kind: 'class' }
+  const grant = (version, status, expiresAt = '2099-01-01T00:00:00Z') =>
+    call(
+      '/admin/licenses/' + id,
+      token,
+      { plan: 'basic', monthlyCents: 10000, status, expiresAt, version },
+      200,
+      'PATCH',
+    )
+  await call(base + '/groups', other, body, 404)
+  await call(base + '/groups', owner, body, 403)
+  await grant(0, 'active')
+  const group = await call(base + '/groups', owner, body)
+  const invitation = { email: 'two@example.invalid', role: 'manager' }
+  const { code } = await call(base + '/invitations', owner, invitation)
+  await grant(1, 'suspended')
+  await call(base + '/invitations', owner, invitation, 403)
+  await call('/organization-invitations/accept', other, { code }, 403)
+  assert.equal((await call(base + '/groups', owner)).items[0].id, group.id)
+  await grant(2, 'active', '2020-01-01T00:00:00Z')
+  await call('/organization-invitations/accept', other, { code }, 403)
+  await grant(3, 'active')
+  await call('/organization-invitations/accept', other, { code })
+  await grant(4, 'suspended')
+  await call(base + '/members/two', other, undefined, 200, 'DELETE')
+  assert.equal((await call(base + '/members', owner)).items.length, 1)
+})

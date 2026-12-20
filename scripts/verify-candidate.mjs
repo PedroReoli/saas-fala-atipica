@@ -17,6 +17,11 @@ process.env.NODE_ENV = 'test'
 process.env.FALA_API_URL_DEV = 'http://127.0.0.1:18309/api'
 delete process.env.FALA_SITE_ORIGIN
 delete process.env.FALA_SYNTHETIC_REPORTS
+delete process.env.FALA_REQUIRE_LICENSE
+delete process.env.FALA_ADMIN_JWT_SECRET
+delete process.env.FALA_GOOGLE_CLIENT_ID
+delete process.env.VITE_GOOGLE_CLIENT_ID
+delete process.env.FALA_CORS_ORIGINS
 const run = (...args) => execFileSync(process.execPath, args, { stdio: 'inherit', timeout: 30 * 60_000 })
 run(process.env.npm_execpath, 'run', 'ops', '--', 'check', 'all')
 run('scripts/browser/design.cjs')

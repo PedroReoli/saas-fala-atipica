@@ -222,7 +222,7 @@ function adminRoutes(register) {
     path: '/licenses/:orgId',
     summary: 'Registrar licença institucional',
     description:
-      'Valor mensal em centavos de real. Use versão zero para criar. Controle comercial sem cobrança ou concessão de acesso.',
+      'Valor mensal em centavos de real. Use versão zero para criar. Sem cobrança. Pode condicionar a abertura de grupos e convites pela organização.',
     body: z.strictObject({
       plan,
       status: z.enum(['active', 'suspended']),

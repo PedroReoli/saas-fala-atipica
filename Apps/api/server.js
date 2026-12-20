@@ -32,6 +32,8 @@ function configuredOrigins() {
 }
 
 function createService(db, origins = []) {
+  if (!['0', '1', undefined].includes(process.env.FALA_REQUIRE_LICENSE))
+    throw Error('FALA_REQUIRE_LICENSE aceita apenas 0 ou 1.')
   const app = express()
   const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, app)
   const allowed = [

@@ -165,8 +165,8 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
           </div>
           {section === 'licenses' && (
             <p>
-              Registre os contratos por organização. Suspender uma licença comercial mantém os acessos da
-              equipe.
+              Registre os contratos por organização. Se a exigência de licença estiver ativa, a suspensão
+              impede novos grupos e convites. A equipe mantém acesso ao histórico.
             </p>
           )}
           {section === 'privacy' && (
