@@ -70,3 +70,11 @@ Codex com `subagentes` para inventário e configuração por pacote e `testar` p
 - f297b66 · `node --test Apps/Pro/tests/endpoints.test.mjs` passou em 3 casos. Vite isolado rejeitou ausência da URL e aceitou porta 18301 com barra final. Tipo do projeto completo continua com os mesmos 111 erros.
 - Para desfazer uma alteração funcional, reverter o commit do pacote em branch de teste. Preservar a exclusão dos artefatos históricos. Revisão humana e execução em Windows pendentes.
 - `node --test scripts/mobile-config.test.mjs` passou nos dois pacotes, dez entradas por aplicativo. Exportações web com EXPO_PUBLIC_API_BASE_URL terminada em :18379/api/ passaram. Chromium interceptou HTTP e Socket.IO na porta correta. Sem dist, a S01 tinha dez erros de tipos no Kids. A exclusão do bundle gerado mantém os mesmos dez com dist presente e elimina o estouro. Tutors caiu de cinco para quatro erros após corrigir a URL do perfil.
+
+### 20/12/2026 · Nova verificação ReoliCode v0.1
+
+[Relatório e comandos](../.docs/reolicode.md). Na base 5832b34, Linux com Node 22.23.5, a análise encontrou 124 módulos e 221 arestas locais, sem ciclos ou dependências proibidas no recorte. A primeira execução classificou indevidamente imports do índice de shared/web. Corrigida a resolução da pasta e incluída regressão. Três testes do verificador passaram. A única ocorrência de 750 linhas ou mais é a automação de usabilidade de 831 linhas, com revisão manual registrada.
+
+Em cópia de Apps/api extraída de 5832b34 com as dependências locais e dados sintéticos, 20 testes de contrato, logs, identidade, instituição, recuperação e privacidade passaram sem falhas ou saltos. O recorte antecede o novo licenciamento. Permanecem pendentes a confirmação Windows, o tratamento da fila legada e web, revisão humana e validação no ambiente de destino.
+
+Nova leitura após integrar licença profissional e site comercial. A [saída do verificador](evidencias/licencas/arquitetura.json) registra 130 módulos, 234 dependências e uma revisão de modularização. Passaram os três testes do verificador e os 31 testes da raiz. O [roteiro da candidata](../scripts/verify-candidate.mjs) passa a conferir as fronteiras após instalar e checar as dependências. O ensaio local por etapas não substitui a CI do commit final.

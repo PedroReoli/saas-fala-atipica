@@ -14,10 +14,14 @@ A [operação persistente](producao.md) adiciona uma instância com proxy HTTPS,
 | Institution · Vite | [Aplicação própria](../Apps/Institution/src) para membros e turmas. O aceite da família controla a matrícula. Pertencer à equipe não concede acesso clínico |
 | Admin · Vite | [Painel](../Apps/Admin/README.md) separado em 5175. JWT verificado no banco, suporte a identidade Google vinculada e acesso restrito à administração |
 | Web compartilhada | [Componentes e transporte](../Apps/shared/web) validam erros comuns. Cada aplicação valida o conteúdo do seu domínio |
-| Site · Next.js | Exportação estática separada das contas, com imagens sintéticas e contato por e-mail |
+| Site · Next.js | Exportação estática separada das contas, com capturas sintéticas, imagem do autor e contato por e-mail |
 | API · Express | Módulos de acesso, atividade, atendimento, gestão e indicadores compartilham um processo e um escritor SQLite local |
 
 O [guia de dados](data.md) documenta a escolha do banco e suas limitações. A família e o profissional leem o histórico confirmado pelo servidor. A fila do Kids conserva apenas partidas concluídas. O [relatório](expansao.md) identifica quais integrações foram exercitadas.
+
+## Fronteira de licença
+
+A [política de acesso](product.md) é aplicada na API. O site abre rascunhos no cliente de e-mail e não concede acesso. O PRO solicita a licença individual e o Admin decide por uma rota separada. A [migração 013](../Apps/api/migrations/013-pro-licenses.sql) centraliza os vínculos autorizados consultados por HTTP e Socket.IO. A verificação do limite de equipe acontece na transação de aceite. A licença comercial da organização é independente. Veja a [matriz ReoliCode v0.1](reolicode.md).
 
 ## Servidor local
 

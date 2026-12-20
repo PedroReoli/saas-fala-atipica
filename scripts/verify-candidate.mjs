@@ -25,6 +25,8 @@ delete process.env.VITE_GOOGLE_CLIENT_ID
 delete process.env.FALA_CORS_ORIGINS
 const run = (...args) => execFileSync(process.execPath, args, { stdio: 'inherit', timeout: 30 * 60_000 })
 run(process.env.npm_execpath, 'run', 'ops', '--', 'check', 'all')
+run('--test', 'scripts/check-reolicode.test.mjs')
+run('scripts/check-reolicode.mjs')
 run('scripts/check-concurrency.cjs')
 run('scripts/browser/design.cjs')
 const packages = []

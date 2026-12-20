@@ -1,6 +1,6 @@
 # Engenharia · referência ReoliCode v0.1
 
-[AGENTS.md](../AGENTS.md) · [Quadro](../.SPRINTS/README.md) · [Arquitetura](architecture.md)
+[AGENTS.md](../AGENTS.md) · [Quadro](../.SPRINTS/README.md) · [Arquitetura](architecture.md) · [Verificação ReoliCode v0.1](reolicode.md)
 
 O guia enviado por Pedro em 20/12/2026 orienta a evolução. A suíte local e a proposta geral têm versões independentes. Este guia registra as escolhas locais e os pontos ainda em revisão.
 
@@ -19,7 +19,7 @@ O clone inclui o catálogo local, regras, licenças disponíveis e referências 
 
 | Área | Aplicação no FalaAtípica |
 | --- | --- |
-| ARC | Separar domínio, interface e persistência por responsabilidade. Revisar os oito arquivos extensos da [linha de base](../.SPRINTS/context.md) |
+| ARC | Separar domínio, interface e persistência por responsabilidade. Verificar as fronteiras e revisar os arquivos de 750 linhas ou mais |
 | QUA | Manter TypeScript estrito onde já existe. Validar dados em execução e testar contratos, regressões, vínculos e recuperação |
 | SEC | Isolar demonstração, minimizar dados e validar autorização no servidor. Seguir a [matriz proposta](data.md) |
 | OPS | Estados explícitos de erro, vazio e sincronização. Logs seguros, correlação e métricas comparáveis |
@@ -27,7 +27,7 @@ O clone inclui o catálogo local, regras, licenças disponíveis e referências 
 | WFL | Conventional Commits em português, um assunto por commit. Revisar segredos, staged diff, evidências e autorização para cada publicação |
 | DOC | README para começar, `.docs` para contratos, `.SPRINTS` para execução, TODO para a próxima ação e `.old-archives` para histórico |
 
-A [regra instalada](../.agents/rules/10-architecture/modularization.md) trata 750 linhas como máximo e a proposta v0.1 exige revisão de coesão. Aplicar o limite a arquivos novos e revisar coesão antes de ampliar os demais. Congelar os oito excedentes do legado até a extração por responsabilidade com regressão descrita na [S02](../.SPRINTS/02-foundation.md). O legado continua fora do limite. A pasta `.SPRINTS` foi escolhida expressamente para o plano desta evolução. Evitar duplicá-lo em `.agent-docs`.
+A [regra instalada](../.agents/rules/10-architecture/modularization.md) trata 750 linhas como máximo e a proposta v0.1 exige revisão de coesão. Aplicar o limite a arquivos novos e revisar coesão antes de ampliar os demais. Dos oito excedentes da [S02](../.SPRINTS/02-foundation.md), apenas a automação de usabilidade permanece fora do acervo histórico. Manter essa automação congelada até separar suas responsabilidades com testes de regressão. A pasta `.SPRINTS` foi escolhida expressamente para o plano desta evolução. Evitar duplicá-lo em `.agent-docs`.
 
 ## Fechamento de uma entrega
 
