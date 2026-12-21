@@ -1,6 +1,6 @@
 # Administração local do FalaAtípica
 
-[Abrir a interface web](../Admin/README.md) · [Procedimento de privacidade](../../.docs/expansao.md#como-atender-um-pedido)
+[Abrir a interface web](../Admin/README.md) · [Procedimento de privacidade](../../.docs/admin/expansao.md#como-atender-um-pedido)
 
 Para tutor, pro e manager, GET e POST em `/api/v1/privacy` consultam e abrem protocolos da própria conta. O POST recebe kind access, correct, remove ou revoke. O retorno usa received, review e answered. Um pedido em aberto do mesmo tipo é reutilizado.
 
@@ -8,7 +8,7 @@ Em homologação, use dados sintéticos e mantenha a API em 127.0.0.1. O painel 
 
 ## Primeiro acesso
 
-1. Na raiz, instale as dependências com `npm --prefix Apps/api ci --include=dev`. Inicialize uma base de desenvolvimento conforme o [guia local](../../.docs/operations.md). A carga de demonstração é opcional. Faça a cópia antes de atualizar uma base existente.
+1. Na raiz, instale as dependências com `npm --prefix Apps/api ci --include=dev`. Inicialize uma base de desenvolvimento conforme o [guia local](../../.docs/operations/operations.md). A carga de demonstração é opcional. Faça a cópia antes de atualizar uma base existente.
 2. No ambiente do processo de inicialização, defina `NODE_ENV=development`, `FALA_ADMIN_EMAIL` com um endereço sintético exclusivo e `FALA_ADMIN_PASSWORD` com uma senha aleatória de 12 a 256 caracteres. Para o vínculo Google opcional, inclua o identificador verificado `FALA_ADMIN_GOOGLE_SUB`. O comando usa variáveis do processo, sem ler arquivos de configuração.
 3. Execute `npm --prefix Apps/api run admin:init`. O comando exige a base local existente, aplica as migrações pendentes e cria uma única conta. Repetir o comando preserva a conta original. Não há cadastro público de administrador, promoção de conta nem redefinição remota.
 4. Remova as variáveis de inicialização da sessão. Inicie a API com `npm run ops -- start api`. O servidor só precisa da configuração permanente descrita abaixo. Confira o contrato em [Swagger local](http://127.0.0.1:3001/api/docs/), ajustando a porta se necessário.
@@ -19,7 +19,7 @@ Para testes em memória, importe `bootstrapAdmin` de [admin-auth.js](src/core/ad
 
 | Variável | Comportamento |
 | --- | --- |
-| FALA_MFA_KEY | Chave exclusiva para [autenticadores da equipe](../../.docs/mfa.md), obrigatória em produção. |
+| FALA_MFA_KEY | Chave exclusiva para [autenticadores da equipe](../../.docs/privacy/mfa.md), obrigatória em produção. |
 | FALA_ADMIN_JWT_SECRET | Opcional. Use 32 bytes aleatórios em base64url sem preenchimento, com 43 caracteres. Sem a variável, cada instância gera uma chave efêmera e reiniciar encerra a validade dos JWT anteriores. |
 | FALA_GOOGLE_CLIENT_ID | Opcional. ID do cliente web Google usado para conferir a audiência. Sem configuração, o login Google retorna 503. |
 | FALA_CORS_ORIGINS | Opcional. Lista separada por vírgulas de origens HTTPS exatas, sem caminho, barra final, curingas ou credenciais. A mesma lista vale para HTTP e Socket.IO. O servidor continua em loopback. |
@@ -39,7 +39,7 @@ As rotas abaixo usam o prefixo `/api/v1/admin`, JSON e resposta de sucesso em `d
 | POST /accounts/:id/authenticator | Requer `verified: true` e `otp` novo do administrador. Emite ou substitui a chave de profissional ou gestor ativo, devolve `id` e `secret` uma única vez. A listagem informa `authenticator` entre pending, issued e confirmed quando aplicável. |
 | PATCH /accounts/:id | Recebe `blocked` booleano. Bloqueio exclui as sessões da conta e desconecta os sockets ativos. Desbloquear exige novo login. O histórico dos vínculos permanece. |
 | GET /pro-licenses | Lista os pedidos individuais, pendentes primeiro, com limit e offset. O estado expired é calculado pelo servidor. |
-| PUT /pro-licenses/:proId | Exige [pedido do titular](../../.docs/api.md) e version lida. Ao aprovar, reativar ou renovar, envie status active, expiresAt UTC futuro, verification (registry para consulta de registro ou education para formação sem conselho aplicável) e monthlyCents de 0 a 999999999, em centavos de real. Zero indica isenção. Para suspender envie status suspended e expiresAt nulo. Um pedido inexistente devolve 404 e uma versão desatualizada devolve 409. A decisão registra o administrador e o profissional na auditoria. |
+| PUT /pro-licenses/:proId | Exige [pedido do titular](../../.docs/api/api.md) e version lida. Ao aprovar, reativar ou renovar, envie status active, expiresAt UTC futuro, verification (registry para consulta de registro ou education para formação sem conselho aplicável) e monthlyCents de 0 a 999999999, em centavos de real. Zero indica isenção. Para suspender envie status suspended e expiresAt nulo. Um pedido inexistente devolve 404 e uma versão desatualizada devolve 409. A decisão registra o administrador e o profissional na auditoria. |
 | GET e POST /pro-licenses/:proId/invoices | A leitura usa limit de 1 a 50 e offset. Para emitir, envie version da assinatura ativa e due no formato AAAA-MM-DD. Um lançamento não cancelado por mês de vencimento na vigência. O servidor conserva o valor contratado naquela versão. |
 | PATCH /pro-licenses/:proId/invoices/:invoiceId | Ação em action, paid para baixa integral ou void para cancelar em aberto. Repetição ou outro titular devolve 409. |
 | GET /licenses | Mostra todas as organizações. Uma organização sem contrato aparece com estado none, plano básico padrão, valor zero, validade nula e versão zero. |
@@ -81,7 +81,7 @@ A migração 012 vincula a conta administrativa única ao resumo da chave do aut
 A API usa [OTPAuth](https://github.com/hectorm/otpauth) com TOTP, SHA-1, seis dígitos, período de 30 segundos e somente o intervalo atual. Mantenha relógios sincronizados. Envie o campo otp como texto junto das credenciais no POST /login ou /google do Admin. O mesmo intervalo só pode ser usado uma vez entre os dois métodos. Confira a [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238#section-5.2). A retirada de uma chave vinculada ou sua troca direta impede autenticação e uso de sessões. TOTP permanece suscetível a phishing. Avalie autenticação resistente a phishing antes do uso com dados reais.
 
 ### Vincular um autenticador a uma conta existente, substituir ou recuperar
-Se houver [custódia dupla](../../.docs/custodia.md), emita o pedido e reúna as duas aprovações antes do passo 3.
+Se houver [custódia dupla](../../.docs/privacy/custodia.md), emita o pedido e reúna as duas aprovações antes do passo 3.
 
 1. Exija verificação independente de identidade e autorização operacional. Restrinja o acesso ao host e registre o responsável fora da aplicação. O acesso de escrita ao banco e ao processo é privilegiado. A conta do painel não executa esse comando. Consulte o [guia da OWASP sobre substituição de fatores](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html#changing-mfa-factors).
 2. Suspenda a API e faça uma cópia verificada. Injete no processo local NODE_ENV, FALA_DB_PATH quando em produção, FALA_ADMIN_EMAIL da conta existente, nova FALA_ADMIN_PASSWORD e nova FALA_ADMIN_TOTP_SECRET. Inclua FALA_ADMIN_GOOGLE_SUB previamente verificado para manter ou renovar o vínculo. Omitir essa variável desativa o vínculo Google.

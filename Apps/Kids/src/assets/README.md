@@ -4,4 +4,4 @@ O componente [Logo](../components/Logo.tsx) já carrega a [marca em PNG](../../a
 
 Ao substituir o arquivo, confira a transparência e a leitura em fundos claros e escuros nos três tamanhos. Os ícones de instalação e a abertura do aplicativo têm configuração própria no [manifesto do Expo](../../app.json).
 
-Para atualizar as atividades, consulte o [índice de imagens dos jogos](images/README.md) e as [orientações de interface](../../../../.docs/design.md).
+Para atualizar as atividades, consulte o [índice de imagens dos jogos](images/README.md) e as [orientações de interface](../../../../.docs/product/design.md).

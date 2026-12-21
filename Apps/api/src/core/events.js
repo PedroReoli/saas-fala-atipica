@@ -15,7 +15,7 @@ function connect(server, db, allowed, behindProxy = false) {
           (!req.headers.origin || allowed.includes(req.headers.origin)),
       ),
   })
-  const permitted = (user) => user && ['kid', 'tutor', 'pro'].includes(user.role) && !require('../governance').maintenance(db)
+  const permitted = (user) => user && ['kid', 'tutor', 'pro'].includes(user.role) && !require('./operating-policy').maintenance(db)
   const audit = (user, action, childId = null) =>
     db
       .prepare('INSERT INTO audit(actor_id,action,resource_id) VALUES (?,?,?)')

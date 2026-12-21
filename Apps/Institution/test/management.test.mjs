@@ -6,7 +6,7 @@ import { openDatabase } from '../../api/src/core/db.js'
 import { createService } from '../../api/server.js'
 import { createUser, login } from '../../api/src/core/identity.js'
 import { transport } from '../../shared/web/http.ts'
-import { createGroup, groups, invite, members, remove } from '../src/ManagementModel.ts'
+import { createGroup, groups, invite, members, remove } from '../src/management/ManagementModel.ts'
 
 test('gestão em duas organizações, aceite pessoal, saída e encerramento de turma', async (t) => {
   const db = openDatabase(':memory:')

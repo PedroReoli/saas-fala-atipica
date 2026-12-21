@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const { randomUUID } = require('node:crypto')
 const { z } = require('zod')
 const { openDatabase, transaction } = require('../src/core/db')
-const clinical = require('../src/clinical')
+const clinical = require('../src/care/clinical')
 
 const routes = new Map()
 clinical(route => routes.set(route.method + ' ' + route.path, route))

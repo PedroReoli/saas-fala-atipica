@@ -1,6 +1,6 @@
 # S08 · Tutors
 
-[Quadro](README.md) · [Etapa anterior](07-kids.md) · [Próxima etapa](09-pro.md) · [Guia relacionado](../.docs/product.md)
+[Quadro](README.md) · [Etapa anterior](07-kids.md) · [Próxima etapa](09-pro.md) · [Guia relacionado](../.docs/product/product.md)
 
 **Objetivo** — Mostrar ao responsável o que aconteceu e qual ação pode tomar hoje.
 
@@ -49,7 +49,7 @@ Build web dev com a mesma configuração da S07 e `node scripts/browser/tutors.c
 
 ### 20/12/2026 · Continuidade do acompanhamento
 
-A [tela de recuperação](../Apps/Tutors/src/family/Continuity.tsx) permite substituir um profissional ativo ou indisponível, ou retomar o acompanhamento após saída do último profissional. A opção aparece nos perfis mesmo sem criança acessível. A API confirma a autorização do responsável ainda vinculado e exige aceite individual no PRO. Veja [acesso e limites](../.docs/data.md).
+A [tela de recuperação](../Apps/Tutors/src/family/Continuity.tsx) permite substituir um profissional ativo ou indisponível, ou retomar o acompanhamento após saída do último profissional. A opção aparece nos perfis mesmo sem criança acessível. A API confirma a autorização do responsável ainda vinculado e exige aceite individual no PRO. Veja [acesso e limites](../.docs/privacy/data.md).
 
 - Em SQLite em memória, o teste continuity.test.js passou em quatro verificações incluindo autorização, vencimento, usuário indevido, desistência, ocupação de cinco vagas, falha de auditoria com reversão e nova tentativa. O teste contract.test.js passou em duas verificações de rotas e exemplos.
 - No Tutors passaram 23 testes, incluindo recuperação sem profissional, cancelamento, recusa do código cancelado e conferência de que mensagens e resumos antigos não reabriram. A verificação TypeScript passou.
@@ -58,7 +58,7 @@ A [tela de recuperação](../Apps/Tutors/src/family/Continuity.tsx) permite subs
 
 ### 21/12/2026 · Acompanhamento em casa
 
-[Contrato e limites](../.docs/acompanhamento.md). A agenda semanal navega pelos próximos horários. O progresso destaca diversidade de brincadeiras e participação em dias distintos. O diário usa a conversa já autorizada com um profissional e deixa o destinatário visível antes do envio.
+[Contrato e limites](../.docs/product/acompanhamento.md). A agenda semanal navega pelos próximos horários. O progresso destaca diversidade de brincadeiras e participação em dias distintos. O diário usa a conversa já autorizada com um profissional e deixa o destinatário visível antes do envio.
 
 - Em Apps/Tutors, npm --prefix Apps/Tutors test passou com 26 casos. A checagem local com tsc --noEmit não apresentou erros. Novos testes cobrem a virada do ano, cancelamentos, autoria, título vazio e mensagens livres.
 - O diário depende da lista de mensagens recentes. O aplicativo não arquiva uma cópia local de longo prazo. Testes em aparelhos físicos permanecem pendentes.
@@ -66,15 +66,15 @@ A [tela de recuperação](../Apps/Tutors/src/family/Continuity.tsx) permite subs
 
 ### 21/12/2026 · Avisos locais, ajuda e PIN
 
-[Preferências por perfil](../.docs/acompanhamento.md) em memória no Tutors. A tela Hoje usa os horários e as rodadas já recebidos. O painel também traz instruções para explorar atividades com a criança.
+[Preferências por perfil](../.docs/product/acompanhamento.md) em memória no Tutors. A tela Hoje usa os horários e as rodadas já recebidos. O painel também traz instruções para explorar atividades com a criança.
 
 - Passaram os 29 testes com npm --prefix Apps/Tutors test, tsc --noEmit e a exportação Expo web. A regra de avisos foi separada em reminderRules.ts para evitar ambiguidade de importação no Windows.
 - Os roteiros [principal](../scripts/browser/tutors.cjs) e [complementar](../scripts/browser/tutors-followup.cjs) passaram em Chromium com o build final e banco em memória. Foi conferida a separação dos avisos ao trocar e voltar de perfil, a ajuda, a rejeição de confirmação de PIN divergente, a gravação, a limpeza dos campos, a releitura e a remoção do PIN, além da agenda e entrega individual do diário. Duas imagens verificadas em cada execução. Sem push ou teste em dispositivo físico.
 
 ## 21/12/2026 · Vínculos da equipe
 
-O responsável confirma a abertura e o encerramento de [conversas por dupla](../.docs/conversas.md) em Vínculos. TypeScript, 29 testes, exportação web e [jornada com dois profissionais](../scripts/browser/journey.cjs) passaram. O ensaio é sintético e não valida representação legal.
+O responsável confirma a abertura e o encerramento de [conversas por dupla](../.docs/product/conversas.md) em Vínculos. TypeScript, 29 testes, exportação web e [jornada com dois profissionais](../scripts/browser/journey.cjs) passaram. O ensaio é sintético e não valida representação legal.
 
 ## Em casa · 21/12/2026
 
-[Diário, álbum e rotina](../.docs/familia.md) disponíveis no Tutors com acesso por responsável. TypeScript e 29 testes do Tutors passaram. O teste integrado da API passou com dois responsáveis, isolamento entre perfis, autorização individual de leitura, retirada, novo vínculo, exclusão e repetição por identificador de envio. Sem uso de dados reais.
+[Diário, álbum e rotina](../.docs/product/familia.md) disponíveis no Tutors com acesso por responsável. TypeScript e 29 testes do Tutors passaram. O teste integrado da API passou com dois responsáveis, isolamento entre perfis, autorização individual de leitura, retirada, novo vínculo, exclusão e repetição por identificador de envio. Sem uso de dados reais.

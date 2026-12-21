@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const test = require('node:test')
 const { metrics } = require('../src/core/metrics')
 const { openDatabase } = require('../src/core/db')
-const { summary } = require('../src/operations')
+const { summary } = require('../src/admin/operations')
 
 test('janela limitada, p95 pelo posto mais próximo e descarte da medição antiga', () => {
   const m = metrics(20)
@@ -54,7 +54,7 @@ test('projeção exclui contratos vencidos, suspensos e versões anteriores', (t
 })
 
 test('perda mensal não inventa histórico e respeita vencimento, suspensão, nova adesão e reativação', (t) => {
-  const { retention } = require('../src/operations')
+  const { retention } = require('../src/admin/operations')
   const db = openDatabase(':memory:')
   t.after(() => db.close())
   assert.equal(retention(db), null)

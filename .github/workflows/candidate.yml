@@ -43,7 +43,7 @@ jobs:
       - name: Comparar o site na mesma pasta e revisão
         run: |
           npm run ops -- build site dev web
-          node scripts/check-site-hashes.mjs
+          node scripts/release/check-site-hashes.mjs
   windows:
     runs-on: windows-latest
     timeout-minutes: 10

@@ -1,0 +1,21 @@
+# Inventário técnico para avaliação de impacto
+
+[Documentação](../README.md) / [Privacidade e segurança](README.md)
+
+Rascunho local de 21/12/2026 para revisão do controlador. Este documento não constitui aprovação jurídica, certificação LGPD ou autorização para tratar dados reais. A equipe precisa identificar controlador, operadores, responsáveis, finalidades, fundamento por operação, prazos, destinatários e canal de atendimento antes do piloto.
+
+| Tratamento e finalidade | Acesso e mitigação implementada | Risco residual e decisão pendente |
+| --- | --- | --- |
+| Conta, vínculo, licença e representação da criança | Licença concedida ao profissional, convites e revogação por vínculo. [Sessões](../admin/dispositivos.md) e MFA da equipe | Confirmar identidade e poderes de representação, inclusive em conflitos entre responsáveis. |
+| Rodadas, avatar e fila local para continuidade | [Kids](../product/universo.md) e [proteção do dispositivo](../product/avatar.md) | Dispositivo compartilhado, perfil de navegador e cópias locais. Ensaiar perda, troca de conta e descarte. |
+| Metas, atividades, observações e conversas | [Oficina](../product/studio.md), observação restrita ao autor e [autorização por dupla](../product/conversas.md) | Texto livre pode identificar terceiros. Definir guarda por categoria e revisar compartilhamento e impressões. |
+| Rotina e acolhimento da família | [Diário privado](../product/familia.md) separado das mensagens. Compartilhamento individual de um passo da rotina | A revogação impede consultas futuras. Confirmar compreensão da família e processo para cópias já lidas. |
+| Recursos e contratos | [Permissões institucionais](../product/recursos.md) e [operação comercial](../admin/comercial.md) separadas | Restringir exportações, revisar acessos e evitar informação clínica em campos comerciais. |
+| Auditoria, incidentes e continuidade | Identificadores de correlação, [retenção manual](../admin/central.md), [cópias](../operations/backup.md) e restrições de acesso | O arquivo SQLite é legível por operadores com acesso ao volume. Proteger host, chaves e cópias. Definir descarte e reconciliação após restauração. |
+
+## Atendimento e incidentes
+
+1. Verificar identidade e representação por procedimento autorizado. Registrar o pedido com o mínimo de dados e levantar os vínculos afetados. Separar dados de terceiros antes de entregar uma resposta.
+2. Decidir o alcance da correção, retenção ou remoção e registrar justificativa e responsável. A pseudonimização de adulto bloqueado substitui nome, e-mail e credencial sob condições restritas. Exige pedido de remoção respondido e análise de vínculos e pendências. Preserva identificadores e histórico. Não apaga a criança nem garante anonimização.
+3. Em incidente, restringir acesso, registrar horário, categoria e correlação, preservar evidências protegidas e apurar pessoas e dados afetados. Encaminhar ao responsável designado a avaliação de comunicações e prazos. Evitar transcrever relatos, senhas ou tokens no registro operacional.
+4. Ensaiar com dados sintéticos uma revogação durante conversa, perda de dispositivo e retorno de uma cópia anterior ao pedido. Antes de reabrir o acesso, conferir permissões, exclusões e solicitações posteriores à cópia. Documentar resultado, risco residual e decisão humana.

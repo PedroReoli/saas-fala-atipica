@@ -4,11 +4,11 @@ import { AuthenticatorField, Button, Field, Notice } from '../../shared/web'
 import '../../shared/web/base.css'
 import '../../shared/web/workspace.css'
 import { login, message, type Client, type Organization } from './client'
-import { Directory } from './Directory'
-import { Dashboard } from './Dashboard'
-import { Facilities } from './Facilities'
-import { Units } from './Units'
-import { Management } from './Management'
+import { Directory } from './management/Directory'
+import { Dashboard } from './dashboard/Dashboard'
+import { Facilities } from './resources/Facilities'
+import { Units } from './resources/Units'
+import { Management } from './management/Management'
 
 export function App() {
   const [client, setClient] = useState<Client>()

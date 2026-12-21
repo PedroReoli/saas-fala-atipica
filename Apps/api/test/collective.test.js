@@ -6,7 +6,7 @@ const express = require('express')
 const { z } = require('zod')
 const { openDatabase } = require('../src/core/db')
 const { mount, handleError } = require('../src/core/http')
-const collective = require('../src/collective')
+const collective = require('../src/institution/collective')
 
 const month = '2024-02'
 const start = month + '-01T00:00:00.000Z'

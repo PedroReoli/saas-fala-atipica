@@ -1,5 +1,7 @@
 # FalaAtípica · Site
 
+[Aplicativos](../README.md) · [Documentação](../../.docs/README.md) · [Scripts](../../scripts/README.md)
+
 ## Jornada comercial
 
 O [PRO](src/app/profissionais/page.tsx) explica a licença e o convite familiar. [Parcerias](src/app/parcerias/page.tsx) recebe propostas de pilotos e [Patrocínio](src/app/patrocinio/page.tsx) apresenta modalidades de apoio. Os [rascunhos](src/contact.ts) abrem no aplicativo de e-mail. Nenhuma conta ou cobrança é criada no site.
@@ -12,7 +14,7 @@ Até 710 px, a página inicial abre uma demonstração interativa com três pala
 
 Veja [início](../../.SPRINTS/evidencias/prontidao/inicio-390.png) e [perfis](../../.SPRINTS/evidencias/prontidao/perfis-390.png). O [teste no navegador](../../scripts/browser/site.cjs) verifica os quatro tamanhos, as três palavras, repetição, troca de perfil, contato, teclado e acessibilidade automatizada. O [teste de imagens](../../scripts/browser/images.cjs) exige decodificação dos arquivos e marca legível sem cortar a palavra.
 
-[Início](src/app/page.tsx) · [Conteúdo dos módulos](src/products.ts) · [Metadados](src/publication.ts) · [Guia de operação](../../.docs/operations.md)
+[Início](src/app/page.tsx) · [Conteúdo dos módulos](src/products.ts) · [Metadados](src/publication.ts) · [Guia de operação](../../.docs/operations/operations.md)
 
 A partir da raiz, use `npm run site` para desenvolvimento e `npm run ops -- build site dev web` para exportar em uma pasta isolada. O pacote não consome dados da API. O endereço do aplicativo de e-mail é o contato público de Pedro. Conferir a titularidade e a disponibilidade antes de publicar. Nenhuma mensagem é enviada pelo site.
 

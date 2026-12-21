@@ -1,8 +1,10 @@
 # FalaAtípica · Kids
 
+[Aplicativos](../README.md) · [Documentação](../../.docs/README.md) · [Scripts](../../scripts/README.md)
+
 Jogos para crianças em Expo e React Native.
 
-A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e execute `npm run kids`. Para testar a integração, inicie `npm run api` em outro terminal.
+A partir da raiz, siga o [guia de instalação](../../.docs/operations/operations.md) e execute `npm run kids`. Para testar a integração, inicie `npm run api` em outro terminal.
 
 [Navegação](src/navigation/AppNavigator.tsx) · [Jogos](src/screens/DashboardScreen.tsx) · [Integração](src/sync/client.ts) · [Imagens](src/assets/images/README.md)
 
@@ -16,7 +18,7 @@ Em desenvolvimento, o endereço padrão é `http://127.0.0.1:3001/api`. Para mud
 
 ## Verificação local
 
-Finalizar uma partida e conferir o resultado do lado da família. Reiniciar o aplicativo para verificar a persistência. A fila de rodadas concluídas usa AsyncStorage por origem, conta e criança. A sessão nativa usa SecureStore e a web exige novo login após recarregar. Na web, o aplicativo cifra novas rodadas com chave não exportável no IndexedDB. Confira os [limites e os registros anteriores](../../.docs/avatar.md#rodadas-offline-na-web). Usar apenas perfis sintéticos em ambiente isolado.
+Finalizar uma partida e conferir o resultado do lado da família. Reiniciar o aplicativo para verificar a persistência. A fila de rodadas concluídas usa AsyncStorage por origem, conta e criança. A sessão nativa usa SecureStore e a web exige novo login após recarregar. Na web, o aplicativo cifra novas rodadas com chave não exportável no IndexedDB. Confira os [limites e os registros anteriores](../../.docs/product/avatar.md#rodadas-offline-na-web). Usar apenas perfis sintéticos em ambiente isolado.
 
 Na raiz, execute `npm --prefix Apps/Kids test` e `npm --prefix Apps/Kids run typecheck`. Para verificar a fila na web, siga a [S07](../../.SPRINTS/07-kids.md).
 

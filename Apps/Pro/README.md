@@ -1,8 +1,10 @@
 # FalaAtípica · Pro
 
+[Aplicativos](../README.md) · [Documentação](../../.docs/README.md) · [Scripts](../../scripts/README.md)
+
 Painel web para profissionais em React, TypeScript e Vite.
 
-A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e execute `npm run pro`. Para testar a integração, inicie `npm run api` em outro terminal.
+A partir da raiz, siga o [guia de instalação](../../.docs/operations/operations.md) e execute `npm run pro`. Para testar a integração, inicie `npm run api` em outro terminal.
 
 [Painel](src/clinical/Dashboard.tsx) · [Anotações](src/clinical/Notes.tsx) · [Relatórios](src/clinical/Reports.tsx)
 

@@ -2,27 +2,27 @@
 
 **21/12/2026** · [Rodada local S13–S22](13-22-local.md) até a migração 036, com testes descartáveis e limites de validação. O aceite das etapas originais continua separado.
 
-[Quadro das 12 etapas](README.md) · [S01](01-baseline.md) · [Guia de operação](../.docs/operations.md)
+[Quadro das 12 etapas](README.md) · [S01](01-baseline.md) · [Guia de operação](../.docs/operations/operations.md)
 
 ## Checkpoint de 21/12/2026
 
-O [Sandbox do Swagger](../.docs/api.md#swagger-descartável) executa o contrato REST em processo local descartável com nove perfis sintéticos.
+O [Sandbox do Swagger](../.docs/api/api.md#swagger-descartável) executa o contrato REST em processo local descartável com nove perfis sintéticos.
 
-Novos recursos de [unidades](../.docs/unidades.md), [planos PRO](../.docs/pro-plans.md), [objetivos simultâneos](../.docs/objetivos.md) e [conversas da equipe](../.docs/conversas.md) até a migração 025.
+Novos recursos de [unidades](../.docs/product/unidades.md), [planos PRO](../.docs/admin/pro-plans.md), [objetivos simultâneos](../.docs/product/objetivos.md) e [conversas da equipe](../.docs/product/conversas.md) até a migração 025.
 
-Árvore local com [Docker](../.docs/docker.md), [MFA da equipe](../.docs/mfa.md), [avatar, PIN e fila cifrada](../.docs/avatar.md), [acompanhamento e suporte](../.docs/acompanhamento.md) e [contratos da API](../.docs/api.md). Consulte [testes e limites](evidencias/local/execucao.txt). A implantação continua bloqueada. O daemon Docker recusou o acesso. Nenhuma instalação, envio ou migração de produção.
+Árvore local com [Docker](../.docs/release/docker.md), [MFA da equipe](../.docs/privacy/mfa.md), [avatar, PIN e fila cifrada](../.docs/product/avatar.md), [acompanhamento e suporte](../.docs/product/acompanhamento.md) e [contratos da API](../.docs/api/api.md). Consulte [testes e limites](evidencias/local/execucao.txt). A implantação continua bloqueada. O daemon Docker recusou o acesso. Nenhuma instalação, envio ou migração de produção.
 
 ## Checkpoint de 20/12/2026
 
-Última rodada com [plano e recomendações](07-kids.md), [continuidade](08-tutors.md), [assinatura](09-pro.md), [patrocínio](10-institution.md), [privacidade](11-site.md) e [evidências](evidencias/equipe/execucao.txt). Conferir [compatibilidade](../.docs/compatibilidade.md) antes de qualquer implantação. A migração 014 suspende licenças legadas até nova conferência. Não houve alteração de dados reais.
+Última rodada com [plano e recomendações](07-kids.md), [continuidade](08-tutors.md), [assinatura](09-pro.md), [patrocínio](10-institution.md), [privacidade](11-site.md) e [evidências](evidencias/equipe/execucao.txt). Conferir [compatibilidade](../.docs/api/compatibilidade.md) antes de qualquer implantação. A migração 014 suspende licenças legadas até nova conferência. Não houve alteração de dados reais.
 
 ## Rodada anterior de licenciamento
 
-**S12 EM VALIDAÇÃO. Publicação BLOQUEADA.** O [fluxo de licença PRO](../.docs/product.md), o [site comercial](11-site.md) e a [verificação ReoliCode](../.docs/reolicode.md) foram validados em etapas na branch codex/fala-atipica-product. Consulte os [resultados](evidencias/licencas/execucao.txt). O pacote de homologação 654f624 antecede esse trabalho. Sem implantação, migração de dados pessoais ou publicação em lojas.
+**S12 EM VALIDAÇÃO. Publicação BLOQUEADA.** O [fluxo de licença PRO](../.docs/product/product.md), o [site comercial](11-site.md) e a [verificação ReoliCode](../.docs/engineering/reolicode.md) foram validados em etapas na branch codex/fala-atipica-product. Consulte os [resultados](evidencias/licencas/execucao.txt). O pacote de homologação 654f624 antecede esse trabalho. Sem implantação, migração de dados pessoais ou publicação em lojas.
 
-Etapa anterior — [preparação](../.docs/producao.md), [site móvel](evidencias/prontidao/inicio-390.png) e [atalhos do T3](../.docs/operations.md#atalhos-no-t3). A [auditoria npm](evidencias/prontidao/auditoria.json) não apontou vulnerabilidades nos oito diretórios. As substituições de dependências Expo devem ser reavaliadas nas atualizações. Ver [próximos passos](../TODO.md) e [ordem de atualização das famílias](../.docs/compatibilidade.md).
+Etapa anterior — [preparação](../.docs/release/producao.md), [site móvel](evidencias/prontidao/inicio-390.png) e [atalhos do T3](../.docs/operations/operations.md#atalhos-no-t3). A [auditoria npm](evidencias/prontidao/auditoria.json) não apontou vulnerabilidades nos oito diretórios. As substituições de dependências Expo devem ser reavaliadas nas atualizações. Ver [próximos passos](../TODO.md) e [ordem de atualização das famílias](../.docs/api/compatibilidade.md).
 
-Na VPS a porta 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. Para reproduzir, seguir o [roteiro do clone](../.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento). Os pacotes de desenvolvimento em artifacts são locais e os resultados sanitizados ficam no Git.
+Na VPS a porta 3001 pertence a outro serviço e NODE_ENV vem como production. Usar loopback e dependências de desenvolvimento explícitas. Para reproduzir, seguir o [roteiro do clone](../.docs/operations/operations.md#reproduzir-a-candidata-de-desenvolvimento). Os pacotes de desenvolvimento em artifacts são locais e os resultados sanitizados ficam no Git.
 
 ## Leitura histórica de 20/12/2026
 
@@ -64,7 +64,7 @@ A leitura inicial contou 215 arquivos de JS, TS e Python, incluindo variantes JS
 ## Roteiro original anterior à S01
 
 1. Conferir `git status --short --branch` e `git log -3 --oneline`. No Windows havia uma alteração local de integração Trello em `package.json`. Não depender dela no clone da VPS.
-2. Ler [AGENTS.md](../AGENTS.md), [S01](01-baseline.md) e [operação local](../.docs/operations.md). Reproduzir o MVP sem dados pessoais e sem iniciar formulários externos.
+2. Ler [AGENTS.md](../AGENTS.md), [S01](01-baseline.md) e [operação local](../.docs/operations/operations.md). Reproduzir o MVP sem dados pessoais e sem iniciar formulários externos.
 3. Registrar a matriz dos cinco pacotes e o primeiro defeito reproduzido na ficha S01. Se encontrar dados privados, interromper a divulgação do material afetado e registrar apenas localização e impacto.
 4. Nas etapas S02 e S03 revisar o que já foi adiantado, incluindo os artefatos antigos rastreados em `site/` e `Apps/Apps/logs/`, as regras divergentes e os guias de operação.
 

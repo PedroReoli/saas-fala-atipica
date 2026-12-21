@@ -1,6 +1,6 @@
 # S06 · Redesenho e acessibilidade
 
-[Quadro](README.md) · [Etapa anterior](05-api-data.md) · [Próxima etapa](07-kids.md) · [Guia relacionado](../.docs/design.md)
+[Quadro](README.md) · [Etapa anterior](05-api-data.md) · [Próxima etapa](07-kids.md) · [Guia relacionado](../.docs/product/design.md)
 
 **Objetivo** — Validar uma jornada por perfil antes de expandir a reformulação.
 
@@ -10,7 +10,7 @@
 
 ## Por onde começar
 
-Usar o [guia de interface](../.docs/design.md). Recolher telas do MVP antes da troca. Preservar as cores e a ideia central, com liberdade para refazer toda a composição.
+Usar o [guia de interface](../.docs/product/design.md). Recolher telas do MVP antes da troca. Preservar as cores e a ideia central, com liberdade para refazer toda a composição.
 
 ## Ordem de execução
 
@@ -38,7 +38,7 @@ Retornar ao protótipo da tarefa que falhou antes de replicar o componente. Se a
 
 ### 20/12/2026 · EM VALIDAÇÃO
 
-Codex aplicou `frontend-design` e `testar` à [bancada de jornadas](evidencias/design/index.html). `subagentes` separou os componentes móveis e web e o inventário anterior ao Kids. A [direção de interface](../.docs/design.md) contém os passos por perfil, decisões de cor e comandos.
+Codex aplicou `frontend-design` e `testar` à [bancada de jornadas](evidencias/design/index.html). `subagentes` separou os componentes móveis e web e o inventário anterior ao Kids. A [direção de interface](../.docs/product/design.md) contém os passos por perfil, decisões de cor e comandos.
 
 - dd06705 · Playwright com Chromium 160, movimento reduzido, 4 perfis × 6 estados × 3 larguras (320, 768, 1440). As 72 combinações couberam sem rolagem horizontal. Ações com Enter, imagens carregadas e nota mantida no modo offline. Axe em 320 px não sinalizou violações nos grupos automatizados wcag2a, wcag2aa, wcag21a e wcag21aa. A primeira execução pelo pacote exigiu definir CHROME para o executável instalado, pois a revisão esperada 1260 não estava no cache. Repetição retornou 0.
 - 889ff22 · Componentes em fixtures Expo web, 320 e 1366 px. Teclado, estado sem rede, retorno, rascunho e texto a 200%. Sem novos erros de tipos. Permanecem 10 no Kids e 4 no Tutors.

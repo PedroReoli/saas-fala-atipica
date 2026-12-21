@@ -1,6 +1,6 @@
 # S02 · Repositório e ReoliCode
 
-[Quadro](README.md) · [Etapa anterior](01-baseline.md) · [Próxima etapa](03-documentation.md) · [Guia relacionado](../.docs/engineering.md)
+[Quadro](README.md) · [Etapa anterior](01-baseline.md) · [Próxima etapa](03-documentation.md) · [Guia relacionado](../.docs/engineering/engineering.md)
 
 **Objetivo** — Preparar um clone limpo com regras consistentes e configuração privada separada.
 
@@ -10,7 +10,7 @@
 
 ## Por onde começar
 
-Comparar o [padrão de engenharia](../.docs/engineering.md) com as regras instaladas. O repositório era público na revisão. Conferir a visibilidade novamente antes de publicar.
+Comparar o [padrão de engenharia](../.docs/engineering/engineering.md) com as regras instaladas. O repositório era público na revisão. Conferir a visibilidade novamente antes de publicar.
 
 ## Ordem de execução
 
@@ -65,16 +65,22 @@ Revisão estática de imports, chamadas e caminhos com `git grep` e `git ls-file
 
 Codex com `subagentes` para inventário e configuração por pacote e `testar` para regressões de configuração e logs. Base caa53e0. As seis remoções acima foram do índice, preservando cópias locais. Em 0e4b48f o arquivo de ambiente continha 22 entradas com prefixo NEXT_PUBLIC_. Em 5706f52 o log continha 46 requisições com caminhos e metadados. O histórico público conserva os dois objetos. Não houve confirmação de segredo ativo, rotação ou reescrita. Revisão de finalidade e de eventual revogação cabe aos proprietários das integrações.
 
-- c4b9e64 · `node scripts/check-repository.mjs` retornou 0 em Linux. Conferiu 185 skills, 33 regras, caixa dos caminhos, presença no índice e exclusões, incluindo exemplos permitidos. Sem memórias privadas no índice. Falta repetir em Windows.
+- c4b9e64 · `node scripts/checks/check-repository.mjs` retornou 0 em Linux. Conferiu 185 skills, 33 regras, caixa dos caminhos, presença no índice e exclusões, incluindo exemplos permitidos. Sem memórias privadas no índice. Falta repetir em Windows.
 - aa5109d · `node --test Apps/api/test/logging.test.js` passou. Subir com PORT=18306 mostrou somente 127.0.0.1 no ss. Health online e docs.json com servidor relativo. Marcador da query ausente em Apps/logs. Não cobre as mensagens de todos os roteadores do legado.
 - f297b66 · `node --test Apps/Pro/tests/endpoints.test.mjs` passou em 3 casos. Vite isolado rejeitou ausência da URL e aceitou porta 18301 com barra final. Tipo do projeto completo continua com os mesmos 111 erros.
 - Para desfazer uma alteração funcional, reverter o commit do pacote em branch de teste. Preservar a exclusão dos artefatos históricos. Revisão humana e execução em Windows pendentes.
-- `node --test scripts/mobile-config.test.mjs` passou nos dois pacotes, dez entradas por aplicativo. Exportações web com EXPO_PUBLIC_API_BASE_URL terminada em :18379/api/ passaram. Chromium interceptou HTTP e Socket.IO na porta correta. Sem dist, a S01 tinha dez erros de tipos no Kids. A exclusão do bundle gerado mantém os mesmos dez com dist presente e elimina o estouro. Tutors caiu de cinco para quatro erros após corrigir a URL do perfil.
+- `node --test scripts/checks/mobile-config.test.mjs` passou nos dois pacotes, dez entradas por aplicativo. Exportações web com EXPO_PUBLIC_API_BASE_URL terminada em :18379/api/ passaram. Chromium interceptou HTTP e Socket.IO na porta correta. Sem dist, a S01 tinha dez erros de tipos no Kids. A exclusão do bundle gerado mantém os mesmos dez com dist presente e elimina o estouro. Tutors caiu de cinco para quatro erros após corrigir a URL do perfil.
 
 ### 20/12/2026 · Nova verificação ReoliCode v0.1
 
-[Relatório e comandos](../.docs/reolicode.md). Na base 5832b34, Linux com Node 22.23.5, a análise encontrou 124 módulos e 221 arestas locais, sem ciclos ou dependências proibidas no recorte. A primeira execução classificou indevidamente imports do índice de shared/web. Corrigida a resolução da pasta e incluída regressão. Três testes do verificador passaram. A única ocorrência de 750 linhas ou mais é a automação de usabilidade de 831 linhas, com revisão manual registrada.
+[Relatório e comandos](../.docs/engineering/reolicode.md). Na base 5832b34, Linux com Node 22.23.5, a análise encontrou 124 módulos e 221 arestas locais, sem ciclos ou dependências proibidas no recorte. A primeira execução classificou indevidamente imports do índice de shared/web. Corrigida a resolução da pasta e incluída regressão. Três testes do verificador passaram. A única ocorrência de 750 linhas ou mais é a automação de usabilidade de 831 linhas, com revisão manual registrada.
 
 Em cópia de Apps/api extraída de 5832b34 com as dependências locais e dados sintéticos, 20 testes de contrato, logs, identidade, instituição, recuperação e privacidade passaram sem falhas ou saltos. O recorte antecede o novo licenciamento. Permanecem pendentes a confirmação Windows, o tratamento da fila legada e web, revisão humana e validação no ambiente de destino.
 
-Nova leitura após integrar licença profissional e site comercial. A [saída do verificador](evidencias/licencas/arquitetura.json) registra 130 módulos, 234 dependências e uma revisão de modularização. Passaram os três testes do verificador e os 31 testes da raiz. O [roteiro da candidata](../scripts/verify-candidate.mjs) passa a conferir as fronteiras após instalar e checar as dependências. O ensaio local por etapas não substitui a CI do commit final.
+Nova leitura após integrar licença profissional e site comercial. A [saída do verificador](evidencias/licencas/arquitetura.json) registra 130 módulos, 234 dependências e uma revisão de modularização. Passaram os três testes do verificador e os 31 testes da raiz. O [roteiro da candidata](../scripts/release/verify-candidate.mjs) passa a conferir as fronteiras após instalar e checar as dependências. O ensaio local por etapas não substitui a CI do commit final.
+
+## Reorganização local após o PR 1
+
+O inventário passou de 221 módulos e 459 dependências para 222 módulos e 460 dependências. A nova política operacional remove a dependência do núcleo HTTP e Socket.IO em relação ao módulo administrativo. A primeira análise encontrou sete imports da interface compartilhada na Institution com profundidade incorreta. Corrigidos os caminhos, npm run check:architecture passou sem erros. A revisão por tamanho continua limitada ao script histórico de usabilidade. Os testes do verificador cobrem a direção da dependência entre núcleo e domínio.
+
+Validação local em etapas com dados sintéticos. A API passou em 109 testes. Admin e Institution passaram em cinco testes cada, lint e build. npm run check passou em 31 testes. Oito testes de arquitetura, inventário e push passaram. npm run check:concurrency passou e a verificação offline do pacote de desenvolvimento da API confirmou 36 migrações e 94 caminhos. A candidata completa exige Git limpo e não foi gerada. Nenhuma publicação.

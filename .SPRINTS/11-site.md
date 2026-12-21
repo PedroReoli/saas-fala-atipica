@@ -1,6 +1,6 @@
 # S11 · Site e comunicação
 
-[Quadro](README.md) · [Etapa anterior](10-institution.md) · [Próxima etapa](12-release.md) · [Guia relacionado](../.docs/design.md)
+[Quadro](README.md) · [Etapa anterior](10-institution.md) · [Próxima etapa](12-release.md) · [Guia relacionado](../.docs/product/design.md)
 
 **Objetivo** — Explicar a proposta por público e permitir um próximo passo real.
 
@@ -10,7 +10,7 @@
 
 ## Por onde começar
 
-Comparar a [home](../.old-archives/mvp/site-1b1dec6/src/components/templates/LandingPageTemplate.tsx) com a [página de aplicações](../Apps/site/src/app/aplicacoes/page.tsx). Levantar cada promessa, dado e destino de botão. Usar o [guia editorial e visual](../.docs/design.md).
+Comparar a [home](../.old-archives/mvp/site-1b1dec6/src/components/templates/LandingPageTemplate.tsx) com a [página de aplicações](../Apps/site/src/app/aplicacoes/page.tsx). Levantar cada promessa, dado e destino de botão. Usar o [guia editorial e visual](../.docs/product/design.md).
 
 ## Ordem de execução
 

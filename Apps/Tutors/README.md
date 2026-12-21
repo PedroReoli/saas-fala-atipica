@@ -1,8 +1,10 @@
 # FalaAtípica · Tutors
 
+[Aplicativos](../README.md) · [Documentação](../../.docs/README.md) · [Scripts](../../scripts/README.md)
+
 Acompanhamento da criança por pais e responsáveis em Expo e React Native.
 
-A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e execute `npm run tutors`. Para testar a integração, inicie `npm run api` em outro terminal.
+A partir da raiz, siga o [guia de instalação](../../.docs/operations/operations.md) e execute `npm run tutors`. Para testar a integração, inicie `npm run api` em outro terminal.
 
 [Navegação](src/navigation/AppNavigator.tsx) · [Progresso](src/family/Activity.tsx) · [Agenda](src/family/Family.tsx)
 

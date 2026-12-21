@@ -1,7 +1,7 @@
 {
   "scripts": {
     "install:all": "node scripts/ops/index.mjs install all",
-    "demo": "node scripts/demo.mjs",
+    "demo": "node scripts/ops/demo.mjs",
     "api": "cd Apps/api && npm start",
     "api:dev": "cd Apps/api && npm run dev",
     "kids": "cd Apps/Kids && npm start",
@@ -13,9 +13,13 @@
     "build:site": "cd Apps/site && npm run build",
     "trello": "reoli-central sync",
     "ops": "node scripts/ops/index.mjs",
+    "check:docs": "node scripts/checks/check-docs.mjs",
+    "check:architecture": "node scripts/checks/check-reolicode.mjs",
+    "check:concurrency": "node scripts/checks/check-concurrency.cjs",
+    "sbom": "node scripts/release/sbom.mjs",
     "check": "node scripts/ops/index.mjs check repo",
     "institution": "npm --prefix Apps/Institution run dev -- --host 127.0.0.1 --strictPort",
-    "candidate": "node scripts/verify-candidate.mjs",
+    "candidate": "node scripts/release/verify-candidate.mjs",
     "admin": "npm --prefix Apps/Admin run dev -- --host 127.0.0.1 --strictPort"
   },
   "name": "fala-atipica",

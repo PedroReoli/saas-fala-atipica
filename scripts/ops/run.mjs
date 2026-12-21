@@ -19,10 +19,10 @@ function npm(app, ...args) {
 
 function check(app) {
   if (app === 'repo') {
-    node(['scripts/check-repository.mjs'])
-    node(['scripts/check-docs.mjs'])
+    node(['scripts/checks/check-repository.mjs'])
+    node(['scripts/checks/check-docs.mjs'])
     const tests = readdirSync('scripts/ops').filter(f => f.endsWith('.test.mjs'))
-    node(['--test', 'scripts/mobile-config.test.mjs', ...tests.map(f => 'scripts/ops/' + f)])
+    node(['--test', 'scripts/checks/mobile-config.test.mjs', ...tests.map(f => 'scripts/ops/' + f)])
     return
   }
   const { scripts } = manifest(app)
@@ -53,7 +53,7 @@ function help() {
   Exemplo de pacote local sem publicar
   npm run ops -- build api dev server
 Aplicações disponíveis · ${apps.join(', ')}
-Guia · ${resolve('.docs/operations.md')}`)
+Guia · ${resolve('.docs/operations/operations.md')}`)
 }
 
 async function execute(job) {

@@ -1,6 +1,6 @@
 # S07 · Kids
 
-[Quadro](README.md) · [Etapa anterior](06-design.md) · [Próxima etapa](08-tutors.md) · [Guia relacionado](../.docs/product.md)
+[Quadro](README.md) · [Etapa anterior](06-design.md) · [Próxima etapa](08-tutors.md) · [Guia relacionado](../.docs/product/product.md)
 
 **Objetivo** — Permitir que a criança jogue, receba incentivo e retome sem perder a rodada.
 
@@ -52,7 +52,7 @@ Em 4ad12ee, revisão de Apps/Kids/src, JSON de conteúdo e PNG rastreados em src
 
 **Áudio e retomada.** Nenhum áudio mp3, wav, m4a, aac ou ogg rastreado no Kids. Considerar voz local opcional em português com alternativa visual, repetir e parar na pausa, perda de foco e saída. Memória Auditiva pode reaproveitar pares de nomes e imagens. Testar aparelho sem voz offline. O hook useAPIIntegration abandona envios sem rede, progressService não persiste e temporizadores podem enviar o estado anterior ao toque. Persistir seleção e ordem por conta e criança, consolidar a resposta antes de concluir e gravar a tentativa imutável antes da rede. Repetir requestId, playedAt e conteúdo em POST /api/v1/children/:childId/attempts. Só remover da fila após resposta confirmada. Conferir expiração, revogação e troca de perfil.
 
-**Navegação.** Login, pedido de acesso, início, lembretes e saída precisam de estado explícito. Reservar gestão de conta a adultos. Lembretes infantis e confirmação de leitura seguem sem contrato v1 conforme .docs/migration.md. Não simular recebimento ou envio. A validação de uso e dos direitos das mídias permanece pendente.
+**Navegação.** Login, pedido de acesso, início, lembretes e saída precisam de estado explícito. Reservar gestão de conta a adultos. Lembretes infantis e confirmação de leitura seguem sem contrato v1 conforme .docs/api/migration.md. Não simular recebimento ou envio. A validação de uso e dos direitos das mídias permanece pendente.
 
 ### Entrega em validação
 
@@ -71,7 +71,7 @@ Passaram 55 testes do Kids, verificação de tipos e exportação web pelo Expo.
 
 O [PRO](../Apps/Pro/src/clinical/CarePlan.tsx) edita um objetivo corrente por profissional com orientação para casa, jogo e evolução de estado. O editor começa privado. A opção em andamento compartilha com a equipe e os responsáveis vinculados e recomenda o jogo. Concluir retira a sugestão e preserva o texto compartilhado. Pausar retira o texto da equipe e da família. A [migração 015](../Apps/api/migrations/015-care-plan.sql) pausa a meta ao encerrar o vínculo do autor. A licença vencida interrompe a visibilidade enquanto durar o impedimento. Uma edição concorrente exige releitura.
 
-A [API do plano](../Apps/api/src/care-plan.js) não consulta as notas clínicas. A visualização infantil recebe apenas identificadores de jogos ativos, sem repetição e sem nomes ou orientações. O Kids consulta na sincronização, prioriza os jogos sugeridos e mantém todas as outras escolhas. A API compatível deve ser instalada antes do Kids. A resposta 404 é interpretada como perda do vínculo.
+A [API do plano](../Apps/api/src/care/care-plan.js) não consulta as notas clínicas. A visualização infantil recebe apenas identificadores de jogos ativos, sem repetição e sem nomes ou orientações. O Kids consulta na sincronização, prioriza os jogos sugeridos e mantém todas as outras escolhas. A API compatível deve ser instalada antes do Kids. A resposta 404 é interpretada como perda do vínculo.
 
 As [preferências](../Apps/Kids/src/navigation/usePreferences.ts) de som, ritmo de fala, dificuldade e menu tranquilo são locais. No navegador, duram apenas a sessão em memória. No app nativo, o responsável pode escolher salvar ou apagar no SecureStore por origem, conta e perfil. O menu tranquilo usa fundo neutro e oculta as estrelas. A área do responsável não comprova identidade adulta. Faltam testes de persistência e voz nos dispositivos reais.
 
@@ -81,28 +81,28 @@ No ensaio integrado em Chromium, a primeira seleção do campo obrigatório agua
 
 ### 21/12/2026 · Avatar, comunicação e apoio à rotina
 
-O [editor](../Apps/Kids/src/avatar/Studio.tsx) oferece nove categorias, miniaturas, sorteio, desfazer e descarte. O desenho acompanha o início e a conclusão da rodada. O [guia do módulo](../.docs/avatar.md) descreve a separação dos dados por perfil, a exclusão local, as oito mensagens, as três rotinas e a dificuldade adaptável opcional por jogo.
+O [editor](../Apps/Kids/src/avatar/Studio.tsx) oferece nove categorias, miniaturas, sorteio, desfazer e descarte. O desenho acompanha o início e a conclusão da rodada. O [guia do módulo](../.docs/product/avatar.md) descreve a separação dos dados por perfil, a exclusão local, as oito mensagens, as três rotinas e a dificuldade adaptável opcional por jogo.
 
-Passaram `npm --prefix Apps/Kids run typecheck`, `NODE_ENV=test npm --prefix Apps/Kids test` (64 testes) e exportação web Expo com API em loopback. A primeira localização do teste cruzava a fronteira do app. Após mover o [fluxo de teste](../scripts/browser/avatar.cjs) para a pasta do navegador, `node scripts/check-reolicode.mjs` retornou sem erros. O teste em Chromium com SQLite em memória passou nas larguras de 320, 390 e 1280 px para os limites dos botões. Em 390 px conferimos visualmente o editor, salvamento, sorteio, desfazer, descarte, remoção, comunicação sem som, conclusão e retorno na rotina de lavar as mãos. O ensaio decodificou 54 imagens.
+Passaram `npm --prefix Apps/Kids run typecheck`, `NODE_ENV=test npm --prefix Apps/Kids test` (64 testes) e exportação web Expo com API em loopback. A primeira localização do teste cruzava a fronteira do app. Após mover o [fluxo de teste](../scripts/browser/avatar.cjs) para a pasta do navegador, `node scripts/checks/check-reolicode.mjs` retornou sem erros. O teste em Chromium com SQLite em memória passou nas larguras de 320, 390 e 1280 px para os limites dos botões. Em 390 px conferimos visualmente o editor, salvamento, sorteio, desfazer, descarte, remoção, comunicação sem som, conclusão e retorno na rotina de lavar as mãos. O ensaio decodificou 54 imagens.
 
 Continuam pendentes o teste do SecureStore em Android e iOS, a síntese de voz nos aparelhos e a validação supervisionada da compreensão dos símbolos e do ajuste de dificuldade. A área do responsável ainda não verifica identidade adulta.
 
 ### 21/12/2026 · PIN opcional pelo Tutors
 
-A [trava de ajustes](../.docs/avatar.md#trava-opcional-dos-ajustes) usa o recurso [settings-pin](../Apps/api/src/settings-pin.js) da API com a migração 019. A área do responsável agora consulta a proteção a cada abertura. Sem PIN, o aviso indica como ativar. Sem confirmação, os ajustes ficam indisponíveis. A primeira execução do ensaio de suspensão mostrou que a sincronização também ficou bloqueada. Movemos a ação para fora da trava, junto com a saída da conta, para que a perda do vínculo possa ser confirmada.
+A [trava de ajustes](../.docs/product/avatar.md#trava-opcional-dos-ajustes) usa o recurso [settings-pin](../Apps/api/src/identity/settings-pin.js) da API com a migração 019. A área do responsável agora consulta a proteção a cada abertura. Sem PIN, o aviso indica como ativar. Sem confirmação, os ajustes ficam indisponíveis. A primeira execução do ensaio de suspensão mostrou que a sincronização também ficou bloqueada. Movemos a ação para fora da trava, junto com a saída da conta, para que a perda do vínculo possa ser confirmada.
 
 Em ambiente sintético, passaram os três testes de contrato e PIN da API, 65 do Kids e 26 do Tutors, checagem de tipos dos dois clientes, exportações Expo web, arquitetura e os ensaios Chromium [Kids](../scripts/browser/kids.cjs), [avatar](../scripts/browser/avatar.cjs), [PIN no Kids](../scripts/browser/settings-pin.cjs) e [PIN no Tutors](../scripts/browser/tutor-pin.cjs). Os cenários cobrem licença suspensa, PIN errado, configuração, remoção, bloqueio offline e saída. Resta validar em aparelhos. A trava limita o acesso casual aos ajustes nas versões atualizadas. Não substitui autorização na API.
 
 ### 21/12/2026 · Fila web protegida
 
-Novas tentativas na web usam [AES-GCM e chave não exportável por origem](../.docs/avatar.md#rodadas-offline-na-web). Passaram 68 testes Kids, verificação de tipos e exportação Expo web. O [ensaio Kids](../scripts/browser/kids.cjs) conferiu o formato cifrado e a chave no IndexedDB, recarregou a página, conferiu a fila, simulou perda do recibo e verificou a remoção após reenvio único. O [ensaio isolado](../scripts/browser/queue.cjs) passou em Chromium com duas abas iniciando o mesmo cofre e recusou nova chave após perda da anterior com conteúdo pendente. Só usamos registros sintéticos. Permanecem pendentes a política de retenção e a validação em navegadores dos dispositivos de destino. Registros JSON antigos continuam legíveis até a sincronização.
+Novas tentativas na web usam [AES-GCM e chave não exportável por origem](../.docs/product/avatar.md#rodadas-offline-na-web). Passaram 68 testes Kids, verificação de tipos e exportação Expo web. O [ensaio Kids](../scripts/browser/kids.cjs) conferiu o formato cifrado e a chave no IndexedDB, recarregou a página, conferiu a fila, simulou perda do recibo e verificou a remoção após reenvio único. O [ensaio isolado](../scripts/browser/queue.cjs) passou em Chromium com duas abas iniciando o mesmo cofre e recusou nova chave após perda da anterior com conteúdo pendente. Só usamos registros sintéticos. Permanecem pendentes a política de retenção e a validação em navegadores dos dispositivos de destino. Registros JSON antigos continuam legíveis até a sincronização.
 
 ## 21/12/2026 · Mapa e personalização
 
-[Mapa, companheiro e apoio visual](../.docs/universo.md) com doze finais. 71 testes do Kids passaram nesta fase. O primeiro TypeScript aguardava o módulo Practice da frente paralela.
+[Mapa, companheiro e apoio visual](../.docs/product/universo.md) com doze finais. 71 testes do Kids passaram nesta fase. O primeiro TypeScript aguardava o módulo Practice da frente paralela.
 
 A nova execução do TypeScript com Practice passou. O roteiro do avatar em Chromium verificou o mapa com pausa, cenário, companheiro e personalização de frases e passos.
 
 ## 21/12/2026 · Minhas atividades
 
-O [cliente de atividades](../Apps/Kids/src/screens/Practice.tsx) abre apenas prescrições disponíveis, com figuras vetoriais ou palavras, áudio opcional e ordem sorteada. O TypeScript passou. A API conferiu que não envia gabarito e que o reenvio da resposta não conta uma segunda rodada. As atividades da [Oficina](../.docs/studio.md) exigem rede, separadas dos onze jogos offline.
+O [cliente de atividades](../Apps/Kids/src/screens/Practice.tsx) abre apenas prescrições disponíveis, com figuras vetoriais ou palavras, áudio opcional e ordem sorteada. O TypeScript passou. A API conferiu que não envia gabarito e que o reenvio da resposta não conta uma segunda rodada. As atividades da [Oficina](../.docs/product/studio.md) exigem rede, separadas dos onze jogos offline.

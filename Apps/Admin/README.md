@@ -1,10 +1,12 @@
 # Painel administrativo
 
+[Aplicativos](../README.md) · [Documentação](../../.docs/README.md) · [Scripts](../../scripts/README.md)
+
 [Veja a tela de licenças com dados sintéticos](../../.SPRINTS/evidencias/expansao/admin.png). Aplicação web separada para a equipe de operação. Use uma base de desenvolvimento com dados fictícios. A conta do painel é independente dos quatro perfis do produto.
 
 ## Abrir o painel
 
-1. Instale os pacotes e inicialize a base pelo [menu](../../.docs/operations.md). Siga o [primeiro acesso](../api/ADMIN.md) para criar a conta administrativa no servidor. Esse passo inicial é feito no terminal. As operações cotidianas abaixo são feitas pelo navegador.
+1. Instale os pacotes e inicialize a base pelo [menu](../../.docs/operations/operations.md). Siga o [primeiro acesso](../api/ADMIN.md) para criar a conta administrativa no servidor. Esse passo inicial é feito no terminal. As operações cotidianas abaixo são feitas pelo navegador.
 2. Na raiz, abra dois terminais. Execute `npm run ops -- start api` em um e `npm run ops -- start Admin` no outro. Se a porta 3001 já estiver ocupada, defina a mesma PORT livre nos dois terminais antes de iniciar cada processo.
 3. Abra [Admin local](http://127.0.0.1:5175) e entre com e-mail e senha. Encerre a sessão ao terminar. O token fica em memória e expira em 15 minutos. Recarregar exige entrar novamente.
 
@@ -19,12 +21,12 @@ Para habilitar o botão Google, cadastre a origem exata do painel no cliente web
 - Crie uma conta de produto e confira o papel. Ela nasce sem vínculos. Bloquear encerra as sessões. Desbloquear exige novo login.
 - Selecione uma instituição existente, plano, validade, situação e mensalidade. Em caso de conflito, recarregue antes de editar. A opção FALA_REQUIRE_LICENSE=1 na API exige contrato vigente para criar grupos, convidar e aceitar convites institucionais.
 - Consulte os eventos de auditoria e use o identificador da requisição para cruzar com o log HTTP. O painel não permite editar a trilha.
-- Abra os protocolos de privacidade e siga o [fluxo de atendimento](../../.docs/expansao.md#como-atender-um-pedido). Nunca confirme uma resposta antes de enviá-la pelo canal verificado.
+- Abra os protocolos de privacidade e siga o [fluxo de atendimento](../../.docs/admin/expansao.md#como-atender-um-pedido). Nunca confirme uma resposta antes de enviá-la pelo canal verificado.
 
-A administração não concede leitura clínica. A recuperação do administrador e a troca da identidade Google exigem acesso operacional ao servidor. Para validar, execute `npm --prefix Apps/Admin test` e siga a [verificação integrada](../../.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
+A administração não concede leitura clínica. A recuperação do administrador e a troca da identidade Google exigem acesso operacional ao servidor. Para validar, execute `npm --prefix Apps/Admin test` e siga a [verificação integrada](../../.docs/operations/operations.md#reproduzir-a-candidata-de-desenvolvimento).
 
 ## Patrocínios e auditoria
 
 Em Patrocínios, indique o e-mail de uma conta de gestão autorizada e confirme projeto, trimestre e totais verificados. Use Editar para corrigir ou Retirar para interromper a leitura. A conta consulta o boletim em Institution, na opção Portal do patrocinador. Não vincule a conta a equipes ou turmas para liberar boletins.
 
-Em Auditoria LGPD, filtre por categoria e identificador de requisição. Consulte a [cobertura dos registros](../../.docs/auditoria.md). A tela Privacidade continua sendo o local de tratamento dos protocolos.
+Em Auditoria LGPD, filtre por categoria e identificador de requisição. Consulte a [cobertura dos registros](../../.docs/privacy/auditoria.md). A tela Privacidade continua sendo o local de tratamento dos protocolos.

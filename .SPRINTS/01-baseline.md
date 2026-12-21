@@ -1,6 +1,6 @@
 # S01 · Diagnóstico reproduzível
 
-[Quadro](README.md) · [Contexto](context.md) · [Próxima etapa](02-foundation.md) · [Guia relacionado](../.docs/operations.md)
+[Quadro](README.md) · [Contexto](context.md) · [Próxima etapa](02-foundation.md) · [Guia relacionado](../.docs/operations/operations.md)
 
 **Objetivo** — Reproduzir o MVP e capturar falhas antes de alterar comportamento.
 

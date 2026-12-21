@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { directoryView } from '../src/ManagementModel.ts'
+import { directoryView } from '../src/management/ManagementModel.ts'
 
 test('filtra sem acentos, conserva totais e identifica homônimos mesmo após filtrar por função', () => {
   const rows = [
