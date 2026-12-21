@@ -74,7 +74,7 @@ function reserveAttempt(db, account) {
   })
 }
 
-async function login(db, email, password, requestId) {
+async function login(db, email, password, requestId, otp, client) {
   email = normalizeEmail(email)
   if (!email || !validPassword(password)) return null
   const account = digest(email)
@@ -90,12 +90,18 @@ async function login(db, email, password, requestId) {
       .get(row.id, row.password_hash)
     if (!user) return null
     const now = Date.now()
+    if (!require('./workforce-mfa').consume(db, user, otp, now)) {
+      audit(db, user.id, 'login.mfa.invalid', null, requestId)
+      return null
+    }
     const token = randomBytes(32).toString('base64url')
     const expiry = now + sessionDuration
     db.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').run(now)
     db.prepare('DELETE FROM login_attempts WHERE account_hash = ?').run(account)
     db.prepare('INSERT INTO auth_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
       .run(digest(token), user.id, now, expiry)
+    if (client) db.prepare('UPDATE session_devices SET client=?,release=? WHERE session_hash=?')
+      .run(client.app, client.release, digest(token))
     audit(db, user.id, 'login.accepted', null, requestId)
     return { token, user: { ...user }, expiresAt: new Date(expiry).toISOString() }
   })

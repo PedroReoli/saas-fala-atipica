@@ -4,6 +4,8 @@ const instant = z.iso.datetime()
 const tag = 'Privacidade'
 const groups = {
   denial: "(action GLOB 'denied.*' OR action LIKE '%.denied')",
+  security: "(action GLOB '*authenticator*' OR action GLOB '*settings-pin*' OR action GLOB '*login*' OR action GLOB '*logout*' OR action GLOB 'admin.recovered')",
+  support: "action GLOB '*_support*'",
   privacy: "action GLOB '*_privacy*'",
   commercial: "(action GLOB '*license*' OR action GLOB '*sponsorship*' OR action GLOB '*invoice*' OR action GLOB '*billing*' OR action GLOB '*verification*')",
   all: '1',

@@ -24,6 +24,7 @@ function fixture(t) {
     NODE_ENV: 'production',
     FALA_DB_PATH: file,
     FALA_ADMIN_TOTP_SECRET: new Secret({ size: 20 }).base32,
+    FALA_MFA_KEY: randomBytes(32).toString('base64url'),
     FALA_ADMIN_JWT_SECRET: randomBytes(32).toString('base64url'),
     FALA_ADMIN_ORIGIN: 'https://admin.example.invalid',
     FALA_CORS_ORIGINS: 'https://app.example.invalid',
@@ -61,6 +62,7 @@ test(
       FALA_CORS_ORIGINS: 'http://localhost',
       FALA_ADMIN_TOTP_SECRET: '',
       FALA_ADMIN_JWT_SECRET: '',
+      FALA_MFA_KEY: process.env.FALA_ADMIN_JWT_SECRET,
       FALA_DEMO_PASSWORD: 'demo',
     })) {
       const before = process.env[name]

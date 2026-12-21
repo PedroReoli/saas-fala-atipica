@@ -1,5 +1,7 @@
 # FalaAtípica · API de desenvolvimento
 
+Para testar sem gravar em disco, use o [Swagger Sandbox](../../.docs/api.md#swagger-descartável). A API comum continua usando o arquivo local.
+
 Para o modo persistente com MFA, migrações explícitas e banco externo ao pacote, consulte o [guia de preparação](../../.docs/producao.md).
 
 Na raiz execute `npm run ops -- install api`, confira `npm run ops -- database init` e aplique a inicialização local com `npm run ops -- database init --confirm`. Prossiga pelo [guia de dados sintéticos](../../.docs/operations.md) e execute `npm run ops -- start api`. Use apenas em loopback.

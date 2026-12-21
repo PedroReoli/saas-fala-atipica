@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "sandbox": "node sandbox/start.js",
+    "sandbox:load": "node sandbox/load.js",
     "test": "node --test test/*.test.js",
     "admin:init": "node admin-init.js",
     "admin:recover": "node src/core/admin-recover.js"

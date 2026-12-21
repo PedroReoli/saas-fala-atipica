@@ -87,6 +87,24 @@ function appointments(route) {
       return lookup(ctx, appointmentId)
     },
   })
+  route({
+    method: 'post', path: prefix + '/appointments/series', roles: pro, summary: 'Criar série de atendimentos',
+    description: 'De 2 a 12 horários em ordem crescente, no fuso enviado. Qualquer conflito reverte a série inteira.',
+    body: z.strictObject({ slots: z.array(z.strictObject(schedule)).min(2).max(12) }),
+    example: { slots: [{ startsAt:sampleTime,durationMinutes:30 }, {startsAt:'2027-01-19T14:00:00.000Z',durationMinutes:30}] },
+    output: z.strictObject({count:z.int().min(2).max(12)}), sample:{count:2},
+    handle(ctx) {
+      let previous = ''
+      for (const body of ctx.body.slots) {
+        const interval = slot({...ctx,body})
+        if (interval[0] <= previous) ctx.fail(400,'INVALID_INPUT','Envie os horários em ordem crescente.')
+        previous = interval[0]
+        ctx.db.prepare('INSERT INTO appointments(id,child_id,pro_id,starts_at,ends_at,duration_minutes) VALUES(?,?,?,?,?,?)')
+          .run(randomUUID(),ctx.params.childId,ctx.user.id,...interval)
+      }
+      return {count:ctx.body.slots.length}
+    },
+  })
   const path = prefix + '/appointments/:appointmentId'
   route({
     method: 'get', path, roles: both, summary: 'Abrir atendimento',

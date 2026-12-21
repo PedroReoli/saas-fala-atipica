@@ -68,6 +68,18 @@ function requireLicense(db, orgId, fail) {
   if (!active) fail(403, 'LICENSE_REQUIRED', 'A organização precisa de uma licença ativa para esta operação.')
 }
 
+function insertGroup(db, params, row, fail) {
+  const groupId = randomUUID()
+  const created = db
+    .prepare(
+      `INSERT INTO org_groups(org_id,id,name,kind)
+    VALUES (?,?,?,?) ON CONFLICT DO NOTHING`,
+    )
+    .run(params.orgId, groupId, row.name, row.kind)
+  if (!created.changes) conflict(fail)
+  return { id: groupId, ...row }
+}
+
 function management(route) {
   listing(
     route,
@@ -145,15 +157,44 @@ function management(route) {
       const { db, params, body, fail } = ctx
       if (memberRole(ctx) === 'pro') denied(fail)
       requireLicense(db, params.orgId, fail)
-      const groupId = randomUUID()
-      const created = db
-        .prepare(
-          `INSERT INTO org_groups(org_id,id,name,kind)
-        VALUES (?,?,?,?) ON CONFLICT DO NOTHING`,
-        )
-        .run(params.orgId, groupId, body.name, body.kind)
-      if (!created.changes) conflict(fail)
-      return { id: groupId, ...body }
+      return insertGroup(db, params, body, fail)
+    },
+  })
+  route({
+    method: 'post', path: prefix + '/groups/import', roles: ['manager'],
+    summary: 'Cadastrar até 25 grupos ou turmas em conjunto',
+    description: 'Somente titular ou gestor da organização. Um conflito cancela o lote inteiro. Não aceita matrículas.',
+    body: z.strictObject({items:z.array(z.strictObject({name,kind})).min(1).max(25)}),
+    example: {items:[{name:'Manhã',kind:'class'}]},
+    output: z.strictObject({created:z.int().min(1).max(25)}), sample:{created:1},
+    handle(ctx) {
+      const {db, params, body, fail} = ctx
+      if (memberRole(ctx) === 'pro') denied(fail)
+      requireLicense(db, params.orgId, fail)
+      for (const row of body.items) insertGroup(db, params, row, fail)
+      return {created:body.items.length}
+    },
+  })
+  route({
+    method:'get',path:prefix+'/overview',roles:['manager'],
+    summary:'Consultar estrutura e vigência institucional',
+    description:'Gestão ativa. Não inclui famílias, matrículas, valores ou dados clínicos.',
+    output:z.strictObject({professionals:z.int(),managers:z.int(),groups:z.int(),classes:z.int(),
+      invitations:z.int(),plan:z.enum(['basic','plus','enterprise']).nullable(),
+      status:z.enum(['active','expired','suspended','none']),expiresAt:z.iso.datetime().nullable()}),
+    sample:{professionals:1,managers:1,groups:2,classes:1,invitations:0,plan:null,status:'none',expiresAt:null},
+    handle(ctx) {
+      if (memberRole(ctx) === 'pro') denied(ctx.fail)
+      return ctx.db.prepare(`SELECT
+        (SELECT count(*) FROM org_members WHERE org_id=$org AND revoked_at IS NULL AND role='pro') professionals,
+        (SELECT count(*) FROM org_members WHERE org_id=$org AND revoked_at IS NULL AND role<>'pro') managers,
+        (SELECT count(*) FROM org_groups WHERE org_id=$org AND archived_at IS NULL AND kind='group') groups,
+        (SELECT count(*) FROM org_groups WHERE org_id=$org AND archived_at IS NULL AND kind='class') classes,
+        (SELECT count(*) FROM org_invitations WHERE org_id=$org AND role<>'tutor' AND accepted_at IS NULL
+          AND revoked_at IS NULL AND expires_at>$now) invitations,
+        plan, CASE WHEN status IS NULL THEN 'none' WHEN status='suspended' THEN status
+          WHEN expires_at<=$now THEN 'expired' ELSE status END status, expires_at expiresAt
+        FROM (SELECT $org org_id) LEFT JOIN commercial_licenses USING(org_id)`).get({$org:ctx.params.orgId,$now:now()})
     },
   })
   route({
@@ -396,3 +437,4 @@ function institution(register) {
 }
 module.exports = institution
 module.exports.memberRole = memberRole
+module.exports.requireLicense = requireLicense

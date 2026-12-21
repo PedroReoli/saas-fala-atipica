@@ -27,15 +27,22 @@ function factor() {
   return { fingerprint: digest(secret), totp: new TOTP({ secret, period: 30, digits: 6, algorithm: 'SHA1' }) }
 }
 
-async function recoverAdmin(db, input, otp) {
+const custody = require('./custody')
+function enrollCustody(db, input, otp, keys) {
+  return custody.enroll(db, config.parse(input), otp, factor(), keys)
+}
+function requestRecovery(db, input) {
+  return custody.prepare(db, config.parse(input), factor().fingerprint)
+}
+async function recoverAdmin(db, input, otp, proof) {
   const { fingerprint, totp } = factor()
   const parsed = config.safeParse(input)
   if (!parsed.success || !totp || !/^\d{6}$/.test(otp ?? ''))
     throw Error('Configuração de recuperação inválida.')
   const { email, password, googleSub } = parsed.data
-  const prior = db.prepare('SELECT password_hash FROM admin_accounts WHERE email=?').get(email)
+  const prior = db.prepare('SELECT id,password_hash FROM admin_accounts WHERE email=?').get(email)
   if (await matchesPassword(password, prior?.password_hash)) throw Error('Use uma senha nova.')
-  const hash = await hashPassword(password)
+  const hash = await custody.candidate(db, prior, password)
   return transaction(db, () => {
     const now = Date.now()
     const account = db
@@ -47,6 +54,7 @@ async function recoverAdmin(db, input, otp) {
       totp.validate({ token: otp, timestamp: now, window: 0 }) !== 0
     )
       throw Error('Confira a conta, o novo autenticador e o código.')
+    custody.authorize(db, account, hash, fingerprint, googleSub, proof)
     db.prepare(
       'UPDATE admin_accounts SET password_hash=?,google_sub=?,totp_digest=?,totp_step=? WHERE id=?',
     ).run(hash, googleSub ?? null, fingerprint, Math.floor(now / 30000), account.id)
@@ -104,19 +112,16 @@ function createAdminAuth() {
       .get(claims.jti, claims.sub, claims.exp, Math.floor(Date.now() / 1000), fingerprint)
   }
 
+  function verifyStep(db, id, otp) {
+    const timestamp = Date.now()
+    const step = Math.floor(timestamp / 30000)
+    if (!totp || !otp || totp.validate({ token: otp, timestamp, window: 0 }) !== 0) return false
+    return db.prepare('UPDATE admin_accounts SET totp_step=? WHERE id=? AND totp_step<? AND totp_digest=?')
+      .run(step, id, step, fingerprint).changes === 1
+  }
+
   function issue(db, account, otp, fail) {
-    if (account.totp_digest !== fingerprint) denied(fail)
-    if (totp) {
-      const timestamp = Date.now()
-      const step = Math.floor(timestamp / 30000)
-      if (!otp || totp.validate({ token: otp, timestamp, window: 0 }) !== 0) denied(fail)
-      if (
-        !db
-          .prepare('UPDATE admin_accounts SET totp_step=? WHERE id=? AND totp_step<?')
-          .run(step, account.id, step).changes
-      )
-        denied(fail)
-    }
+    if (account.totp_digest !== fingerprint || (totp && !verifyStep(db, account.id, otp))) denied(fail)
     const user = { id: account.id, name: account.name, email: account.email, role: 'admin' }
     const now = Math.floor(Date.now() / 1000)
     const exp = now + 900
@@ -201,6 +206,6 @@ function createAdminAuth() {
         db.prepare('DELETE FROM admin_sessions WHERE jti=? AND admin_id=?').run(jti, user.id).changes === 1,
     }
   }
-  return { authenticate, password, exchange, logout }
+  return { authenticate, password, exchange, logout, verifyStep }
 }
-module.exports = { bootstrapAdmin, createAdminAuth, recoverAdmin }
+module.exports = { bootstrapAdmin, createAdminAuth, recoverAdmin, enrollCustody, requestRecovery }

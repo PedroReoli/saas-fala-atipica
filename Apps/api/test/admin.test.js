@@ -562,3 +562,130 @@ test('migração comercial suspende concessão antiga sem inventar verificação
     db.close()
   }
 })
+
+test('autenticador PRO e gestor, revalidação, rotação e recuperação sem reativar chave', async (t) => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const admin = new TOTP({ secret: new Secret({ size: 20 }) })
+  const current = (factor) => factor.generate({ timestamp: now })
+  env(t, 'FALA_ADMIN_TOTP_SECRET', admin.secret.base32)
+  env(t, 'FALA_MFA_KEY', randomBytes(32).toString('base64url'))
+  const { db, credentials, call, file, dir } = await fixture(t)
+  const { token } = await call('/admin/login', null, { ...credentials, otp: current(admin) })
+  for (const role of ['tutor', 'manager', 'pro']) {
+    const body = { email: role + '@example.invalid', password: randomUUID() }
+    const { id } = await call('/admin/accounts', token, { ...body, role, name: 'Teste' })
+    const path = '/admin/accounts/' + id + '/authenticator'
+    const provision = (status = 200) => call(path, token, { otp: current(admin), verified: true }, status)
+    if (role === 'tutor') {
+      await provision(404)
+      await call('/login', null, body)
+      continue
+    }
+    await call('/login', null, body, 401)
+    await call(path, null, { otp: current(admin), verified: true }, 401)
+    await call(path, token, { otp: current(admin), verified: false }, 400)
+    await provision(409)
+    now += 30000
+    const state = async () => (await call('/admin/accounts', token)).items.find(a => a.id === id).authenticator
+    assert.equal(await state(), 'pending')
+    const { secret } = await provision()
+    assert.equal(await state(), 'issued')
+    const otp = current(new TOTP({ secret }))
+    await call('/login', null, { ...body, otp: '12' }, 400)
+    const wrong = String((Number(otp) + 1) % 1000000).padStart(6, '0')
+    await call('/login', null, { ...body, otp: wrong }, 401)
+    const session = await call('/login', null, { ...body, otp })
+    await call('/login', null, { ...body, otp }, 401)
+    assert.equal(await state(), 'confirmed')
+    await call(path, session.token, { otp, verified: true }, 401)
+    now += 30000
+    const replacement = await provision()
+    assert.notEqual(replacement.secret, secret)
+    await call('/me', session.token, undefined, 401)
+    const audit = db.prepare('SELECT * FROM audit').all()
+    assert.equal(JSON.stringify(audit).includes(secret), false)
+    assert.ok(audit.some(r => r.action.endsWith('authenticator.rotate') && r.resource_id === id && r.admin_id))
+    assert.ok(audit.some(r => r.action === 'login.mfa.invalid' && r.actor_id === id))
+    assert.equal(Buffer.from(db.prepare('SELECT ciphertext FROM workforce_mfa WHERE user_id=?').get(id).ciphertext).includes(replacement.secret), false)
+    await call('/login', null, { ...body, otp: current(new TOTP({ secret: replacement.secret })) })
+  }
+  const backup = await createBackup(file, dir)
+  const copy = await restoreBackup(backup.filename, dir)
+  const restored = new DatabaseSync(copy.filename, { readOnly: true })
+  try {
+    assert.equal(restored.prepare('SELECT count(*) n FROM workforce_mfa').get().n, 0)
+  } finally {
+    restored.close()
+  }
+})
+
+test('plano individual limita criação e transferência e preserva termos anteriores', async (t) => {
+  const { db, credentials, call } = await fixture(t)
+  const admin = (await call('/admin/login', null, credentials)).token
+  const password = randomUUID()
+  await require('../src/seed').seed(db, password)
+  const login = async id => (await call('/login', null, { email: id + '@example.invalid', password })).token
+  const pro = await login('pro-1')
+  const tutor = await login('tutor-2')
+  const path = '/admin/pro-licenses/pro-1'
+  const plan = { kind: 'trial', label: 'Individual', childLimit: 1 }
+  const decision = { status: 'active', version: 1, expiresAt: '2099-01-01T00:00:00.000Z',
+    verification: 'registry', monthlyCents: 0, plan }
+  const put = (change, status = 200) => call(path, admin, { ...decision, ...change }, status, 'PUT')
+  await call(path, pro, decision, 401, 'PUT')
+  await put({ monthlyCents: 1 }, 400)
+  await put({})
+  await put({ version: 2 }, 409)
+  await call('/children', pro, { name: 'Teste' }, 409)
+  const { code } = await call('/continuity', tutor, {
+    childId: 'child-2', outgoing: 'pro-2', email: 'pro-1@example.invalid', consent: true,
+  })
+  await call('/invitations/accept', pro, { code }, 409)
+  assert.equal(db.prepare("SELECT count(*) n FROM care_links WHERE user_id='pro-2'").get().n, 1)
+  const promo = { ...plan, kind: 'coupon', childLimit: 2, coupon: 'DEMO', discountCents: 2000 }
+  await put({ version: 2, plan: promo, monthlyCents: 1999 }, 400)
+  const offer = { version: 2, plan: promo, monthlyCents: 9900 }
+  assert.equal((await put(offer)).monthlyCents, 7900)
+  await call('/invitations/accept', pro, { code })
+  await put({ ...offer, version: 3 }, 409)
+  await put({ version: 3, plan: { ...plan, kind: 'standard' } }, 409)
+  const row = (await call('/admin/pro-licenses', admin)).items.find(item => item.proId === 'pro-1')
+  assert.equal(row.linkedChildren, 2)
+  assert.deepEqual(row.plan, promo)
+  assert.equal(db.prepare('SELECT count(*) n FROM pro_plans').get().n, 2)
+  assert.equal(db.prepare("SELECT count(*) n FROM audit WHERE action='put_admin_pro-licenses_proId.coupon'").get().n, 1)
+  await put({ version: 3, plan: null, monthlyCents: 9900 })
+  await call('/children', pro, { name: 'Teste' })
+})
+
+test('Admin reconhece e revoga somente a sessão selecionada, sem expor tokens', {timeout:90000}, async t=>{
+ const {db,call,credentials}=await fixture(t)
+ const admin=(await call('/admin/login',null,credentials)).token
+ const body={email:'session@example.invalid',password:randomUUID()}
+ await require('../src/core/identity').createUser(db,{id:'tester',role:'tutor',name:'Teste',...body})
+ const legacy=(await call('/login',null,body)).token
+ const path='/admin/devices'
+ await call(path,legacy,undefined,401)
+ await call('/login',null,{...body,client:{app:'kids',release:'invalid'}},400)
+ const current=(await call('/login',null,{...body,client:{app:'tutors',release:'2.1.0'}})).token
+ const all=await call(path,admin)
+ assert.equal(all.total,2)
+ const row=all.items.find(r=>r.client==='tutors')
+ assert.equal(row.release,'2.1.0')
+ assert.ok(all.items.some(r=>r.client===null))
+ assert.doesNotMatch(JSON.stringify(all),/session_hash|token|password|example.invalid/)
+ const command={id:row.id,version:1,action:'recognize'}
+ await call(path,admin,command)
+ await call(path,admin,command,409)
+ const trusted=(await call(path,admin)).items.find(r=>r.id===row.id)
+ assert.ok(Date.parse(trusted.trustedUntil)<=Date.now()+3600000)
+ assert.ok(Date.parse(trusted.trustedUntil)<=Date.parse(trusted.expires))
+ db.prepare('UPDATE session_devices SET trusted_until=1 WHERE id=?').run(row.id)
+ assert.equal((await call(path,admin)).items.find(r=>r.id===row.id).trustedUntil,null)
+ await call(path,admin,{...command,version:2,action:'revoke'})
+ await call('/me',current,undefined,401)
+ await call('/me',legacy)
+ assert.equal((await call(path,admin)).total,1)
+ assert.ok(db.prepare("SELECT 1 FROM audit WHERE action LIKE '%.revoke' AND target_id='tester'").get())
+})

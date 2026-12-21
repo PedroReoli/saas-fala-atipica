@@ -148,7 +148,7 @@ test(
     assert.deepEqual(restored.revoked, { sessions: 3, invitations: 1, organizationInvitations: 1, transfers: 1 })
     assert.deepEqual(restored.counts, {
       ...backup.counts,
-      auth_sessions: 0,
+      auth_sessions: 0, session_devices: 0,
       invitations: 0,
       org_invitations: 0,
       care_transfers: 0,

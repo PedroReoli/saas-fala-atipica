@@ -23,6 +23,19 @@ test('backup com WAL inclui gravações confirmadas e preserva o banco alterado 
   try {
     db.exec(`PRAGMA journal_mode=WAL;
       INSERT INTO children(id,name) VALUES ('a','Perfil A');
+      INSERT INTO admin_accounts(id,email,name,password_hash) VALUES('test','admin@example.invalid','Admin','x');
+      INSERT INTO admin_custody(admin_id,first_key,second_key,challenge,pending_hash,deadline)
+        VALUES('test','first','second','pending','test',12345);
+      INSERT INTO users(id,email,name,role,password_hash) VALUES
+        ('p1','a@example.invalid','A','pro','x'), ('p2','b@example.invalid','B','pro','x'),
+        ('t1','t@example.invalid','T','tutor','x');
+      INSERT INTO users VALUES ('m1','m@example.invalid','M','manager','x');
+      INSERT INTO orgs VALUES ('org','Escola');
+      INSERT INTO org_members VALUES ('org','m1','manager',NULL);
+      INSERT INTO org_facility_config VALUES ('org','Escola','blue',1,1);
+      INSERT INTO reservation_access VALUES ('org','m1','org',NULL,1);
+      INSERT INTO team_channels(id,child_id,first_id,second_id,tutor_id) VALUES('pair','a','p1','p2','t1');
+      INSERT INTO settings_pins VALUES ('a','previous');
       BEGIN IMMEDIATE;
       INSERT INTO children(id,name) VALUES ('b','Perfil B');`)
     const saved = await createBackup(file, dir)
@@ -35,6 +48,17 @@ test('backup com WAL inclui gravações confirmadas e preserva o banco alterado 
     assert.equal(recovered.version, saved.version)
     const copy = new DatabaseSync(recovered.filename, { readOnly: true })
     try {
+      assert.equal(copy.prepare('SELECT managers FROM org_facility_config').get().managers, 0)
+      assert.equal(copy.prepare('SELECT scope FROM reservation_access').get().scope, 'read')
+      assert.equal(db.prepare('SELECT managers FROM org_facility_config').get().managers, 1)
+      assert.equal(db.prepare('SELECT scope FROM reservation_access').get().scope, 'org')
+      assert.ok(copy.prepare('SELECT closed_at FROM team_channels').get().closed_at)
+      assert.equal(db.prepare('SELECT closed_at FROM team_channels').get().closed_at, null)
+      assert.equal(copy.prepare('SELECT challenge FROM admin_custody').get().challenge, null)
+      assert.equal(copy.prepare('SELECT first_key FROM admin_custody').get().first_key, 'first')
+      assert.equal(db.prepare('SELECT challenge FROM admin_custody').get().challenge, 'pending')
+      assert.equal(copy.prepare('SELECT pin_hash FROM settings_pins').get().pin_hash, 'reset-required')
+      assert.equal(db.prepare('SELECT pin_hash FROM settings_pins').get().pin_hash, 'previous')
       assert.equal(copy.prepare('SELECT name FROM children').get().name, 'Perfil A')
     } finally {
       copy.close()
@@ -143,7 +167,7 @@ test('operações recuperam as relações das famílias sem expor credenciais', 
   writeFileSync(file, 'falha')
   await assert.rejects(storage('database', ['status']))
   const restored = await storage('backup', ['restore', basename(saved.filename), '--confirm'])
-  assert.deepEqual(restored.counts, { ...saved.counts, auth_sessions: 0, invitations: 1, org_invitations: 0 })
+  assert.deepEqual(restored.counts, { ...saved.counts, auth_sessions: 0, session_devices: 0, invitations: 1, org_invitations: 0 })
   assert.deepEqual(restored.revoked, { sessions: 1, invitations: 1, organizationInvitations: 1 })
   assert.deepEqual(status(saved.filename).counts, saved.counts)
   assert.equal(readFileSync(file, 'utf8'), 'falha')

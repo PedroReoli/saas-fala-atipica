@@ -54,6 +54,7 @@ function mount(app, db, events, modules) {
       }
       if (r.roles.length && !user) fail(401, 'NO_SESSION', 'Entre novamente.')
       if (user && !r.roles.includes(user.role)) fail(403, 'FORBIDDEN', 'Acesso negado.')
+      if (!r.admin) require('../governance').allowed(db,user,r.path,fail)
       if (r.body && !req.is('application/json')) fail(415, 'JSON_REQUIRED', 'Envie JSON.')
       const params = input(r.params, req.params)
       const query = input(r.query ?? z.strictObject({}), req.query)
@@ -65,6 +66,7 @@ function mount(app, db, events, modules) {
         body,
         db,
         adminAuth,
+        metrics: app.locals.metrics,
         requestId: req.id ?? null,
         user,
         token,

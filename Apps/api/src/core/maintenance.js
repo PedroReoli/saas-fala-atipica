@@ -128,6 +128,26 @@ function invalidateAccess(filename) {
       if (db.prepare("PRAGMA table_info(admin_accounts)").all().some(col => col.name === 'totp_step')) {
         db.exec('UPDATE admin_accounts SET totp_step=max(totp_step,unixepoch()/30) WHERE totp_digest IS NOT NULL')
       }
+      if (expected.counts.admin_custody)
+        db.exec('UPDATE admin_custody SET challenge=NULL,pending_hash=NULL,deadline=NULL')
+      // Não restaurar autorização de escrita na agenda a partir de uma cópia antiga.
+      if (expected.counts.org_facility_config)
+        db.exec('UPDATE org_facility_config SET managers=0,version=version+1 WHERE managers=1')
+      if (expected.counts.reservation_access)
+        db.exec("UPDATE reservation_access SET scope='read',unit_id=NULL,revision=revision+1 WHERE scope<>'read'")
+      // Uma revogação posterior ao backup não pode reabrir conversas privadas.
+      if (expected.counts.family_entries)
+        db.exec('UPDATE family_entries SET reader=NULL WHERE reader IS NOT NULL')
+      if (expected.counts.team_channels)
+        db.exec('UPDATE team_channels SET closed_at=CURRENT_TIMESTAMP WHERE closed_at IS NULL')
+      // Manter a trava fechada até o responsável definir outro PIN no Tutors.
+      if (expected.counts.settings_pins)
+        db.exec("UPDATE settings_pins SET pin_hash='reset-required'")
+      // Um fator substituído após a cópia não pode voltar a autorizar acessos.
+      if (expected.counts.workforce_mfa) {
+        db.exec('DELETE FROM workforce_mfa')
+        expected.counts.workforce_mfa = 0
+      }
       const result = {
         sessions: db.prepare('DELETE FROM auth_sessions').run().changes,
         invitations: db.prepare('DELETE FROM invitations WHERE accepted IS NULL').run().changes,
@@ -142,6 +162,7 @@ function invalidateAccess(filename) {
     })
     if (revoked.transfers) expected.counts.care_transfers = 0
     expected.counts.auth_sessions = 0
+    if (Object.hasOwn(expected.counts, 'session_devices')) expected.counts.session_devices = 0
     if (Object.hasOwn(expected.counts, 'admin_sessions')) expected.counts.admin_sessions = 0
     expected.counts.invitations -= revoked.invitations
     if (revoked.organizationInvitations) expected.counts.org_invitations -= revoked.organizationInvitations

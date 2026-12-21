@@ -13,14 +13,29 @@ const { openDatabase } = require('./src/core/db')
 const modules = [
   require('./src/admin'),
   require('./src/pro-licenses').routes,
+  require('./src/operations'),
+  require('./src/devices').routes,
+  require('./src/governance'),
+  require('./src/permissions'),
   require('./src/privacy'),
   require('./src/privacy-audit'),
+  require('./src/privacy-record'),
   require('./src/sponsorship'),
+  require('./src/support'),
+  require('./src/commercial'),
   require('./src/access'),
   require('./src/activity'),
   require('./src/care-plan'),
+  require('./src/observations'),
+  require('./src/studio'),
+  require('./src/followup'),
+  require('./src/settings-pin'),
+  require('./src/family'),
   require('./src/clinical'),
+  require('./src/team-chat'),
   require('./src/institution'),
+  require('./src/units'),
+  require('./src/facilities'),
   require('./src/collective'),
 ]
 
@@ -39,6 +54,7 @@ function createService(db, origins = [], runtime = null) {
   if (!['0', '1', undefined].includes(process.env.FALA_REQUIRE_LICENSE))
     throw Error('FALA_REQUIRE_LICENSE aceita apenas 0 ou 1.')
   const app = express()
+  app.locals.metrics = require('./src/core/metrics').metrics()
   const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, app)
   if (runtime) {
     app.set('trust proxy', '127.0.0.1')
@@ -139,7 +155,7 @@ function createService(db, origins = [], runtime = null) {
   return { app, server, io, contract, routes }
 }
 
-if (require.main === module) {
+function start() {
   const production = process.env.NODE_ENV === 'production'
   if (!production) require('dotenv').config({ quiet: true })
   if (!production && !['development', 'test'].includes(process.env.NODE_ENV))
@@ -164,4 +180,5 @@ if (require.main === module) {
   process.once('SIGINT', close)
   process.once('SIGTERM', close)
 }
-module.exports = { createService }
+if (require.main === module) start()
+module.exports = { createService, start }

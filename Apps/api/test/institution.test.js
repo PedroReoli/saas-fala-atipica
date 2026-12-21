@@ -70,6 +70,41 @@ test('organizações em base sintética isolada', { timeout: 60000 }, async (t) 
     return { code: result.code }
   }
 
+  await t.test('unidades isoladas, vagas concorrentes, edição e distribuição sem privilégios', async () => {
+    const url = school + '/units'
+    const roster = url + '/directory'
+    const unit = await owner(url, { name: 'Centro', capacity: 1 })
+    const remote = await other(foreign + '/units', { name: 'Centro', capacity: 1 })
+    await other(url, undefined, 404)
+    await tutor(roster, undefined, 403)
+    await owner(url, { name: 'CENTRO', capacity: 5 }, 409)
+    await owner(url, { name: 'Centro', capacity: 0 }, 400)
+    const allocation = { kind: 'group', id: a.id, previous: null, unitId: unit.id }
+    await owner(roster, { ...allocation, unitId: remote.id }, 404)
+    await owner(roster, { ...allocation, id: b.id }, 404)
+    await owner(roster, allocation)
+    await owner(roster, allocation, 409)
+    assert.equal((await owner(roster + '?limit=1')).items[0].unitId, unit.id)
+    db.prepare("INSERT INTO org_members(org_id,user_id,role) VALUES(?,'pro-1','pro'),(?,'pro-2','pro')").run(org.id, org.id)
+    await pro(url, undefined, 403)
+    const assign = id => ({ ...allocation, kind: 'pro', id })
+    const race = await Promise.all(['pro-1', 'pro-2'].map(id => owner(roster, assign(id), [200,409])))
+    assert.deepEqual(race.sort(), [200,409])
+    const edited = {name:'Centro', capacity:2, edit:{id:unit.id, revision:unit.revision}}
+    const result = await owner(url, edited)
+    assert.equal(result.staff, 1)
+    assert.equal(result.groups, 1)
+    await owner(url, edited, 409)
+    for (const item of (await owner(roster)).items.filter(row=>row.kind==='pro'&&!row.unitId))
+      await owner(roster, assign(item.id))
+    await owner(url,{...edited,capacity:1,edit:{id:unit.id,revision:result.revision}},409)
+    db.prepare("UPDATE org_members SET revoked_at='2025-01-01' WHERE role='pro' AND org_id=?").run(org.id)
+    assert.equal((await owner(url)).items[0].staff,0)
+    await owner(roster,{...allocation,previous:unit.id,unitId:null})
+    assert.equal((await owner(url)).items[0].groups,0)
+    assert.ok(db.prepare("SELECT 1 FROM audit WHERE action LIKE '%.group.release' AND resource_id=? AND target_id=?").get(unit.id,a.id))
+  })
+
   await t.test(
     'escopo do grupo, nomes, parâmetros, chaves compostas e ausência de acesso clínico',
     async () => {
@@ -193,5 +228,23 @@ test('organizações em base sintética isolada', { timeout: 60000 }, async (t) 
     assert.deepEqual(await tutor(enrollment), { items: [] })
     assert.deepEqual(await other(foreign + '/groups'), { items: [b] })
     assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
+  })
+  await t.test('importação atômica e resumo restrito à gestão local', async () => {
+    const path = school + '/groups/import'
+    const batch = { items: [{ name: 'B', kind:'class' }, { name:'C',kind:'group' }] }
+    await other(path, batch, 404)
+    await other(school + '/overview', undefined, 404)
+    await tutor(school + '/overview', undefined, 403)
+    await pro(path, batch, 403)
+    await owner(path, {items:Array(26).fill(batch.items[0])}, 400)
+    await owner(path, {items:[batch.items[0], {name:'b',kind:'class'}]},409)
+    assert.deepEqual(await owner(school+'/groups'), {items:[]})
+    assert.deepEqual(await owner(path,batch),{created:2})
+    await owner(path,batch,409)
+    const stats = await owner(school+'/overview')
+    assert.equal(stats.classes,1)
+    assert.equal(stats.groups,1)
+    assert.equal((await other(foreign+'/overview')).classes,0)
+    assert.equal(db.prepare("SELECT count(*) n FROM audit WHERE action='post_organizations_orgId_groups_import' AND resource_id=?").get(org.id).n,1)
   })
 })

@@ -1,6 +1,6 @@
 const { z } = require('zod')
 const { randomUUID } = require('node:crypto')
-const { prepareUser } = require('./core/identity')
+const { prepareUser, reserveAttempt } = require('./core/identity')
 
 const otp = z
   .string()
@@ -14,7 +14,8 @@ const name = z
   .max(120)
   .regex(/^[^\x00-\x1f\x7f]+$/)
 const roles = z.enum(['kid', 'tutor', 'pro', 'manager'])
-const account = z.strictObject({ id: z.string(), name, email, role: roles, blocked: z.boolean() })
+const account = z.strictObject({ id: z.string(), name, email, role: roles, blocked: z.boolean(),
+  authenticator: z.enum(['pending','issued','confirmed']).optional() })
 const admin = z.strictObject({ id: z.string(), name: z.string(), email, role: z.literal('admin') })
 const login = z.strictObject({ token: z.string(), expiresAt: z.iso.datetime(), user: admin })
 const demo = { id: 'admin-demo', name: 'Administrador', email: 'admin@example.invalid', role: 'admin' }
@@ -51,13 +52,18 @@ const pagination = z.strictObject({
   limit: z.coerce.number().int().min(1).max(100).default(25),
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 })
-const accountSql = `SELECT u.id,u.name,u.email,u.role,b.user_id IS NOT NULL blocked
-  FROM users u LEFT JOIN blocked_accounts b ON b.user_id=u.id`
+const accountSql = `SELECT u.id,u.name,u.email,u.role,b.user_id IS NOT NULL blocked, f.last_step
+  FROM users u LEFT JOIN blocked_accounts b ON b.user_id=u.id LEFT JOIN workforce_mfa f ON f.user_id=u.id`
 const licenseSql = `SELECT o.id orgId,o.name,coalesce(l.plan,'basic') plan,
   CASE WHEN l.org_id IS NULL THEN 'none' WHEN l.expires_at<=? THEN 'expired' ELSE l.status END status,
   coalesce(l.monthly_cents,0) monthlyCents,l.expires_at expiresAt,coalesce(l.version,0) version
   FROM orgs o LEFT JOIN commercial_licenses l ON o.id=l.org_id`
-const visible = (row) => ({ ...row, blocked: Boolean(row.blocked) })
+const visible = ({ last_step, ...row }) => ({
+  ...row, blocked: Boolean(row.blocked),
+  ...(process.env.FALA_MFA_KEY && ['pro', 'manager'].includes(row.role) && {
+    authenticator: last_step == null ? 'pending' : last_step < 0 ? 'issued' : 'confirmed',
+  }),
+})
 const now = () => new Date().toISOString()
 const missing = (fail) => fail(404, 'NOT_FOUND', 'Registro indisponível.')
 const conflict = (fail) => fail(409, 'CONFLICT', 'Registro duplicado ou alterado. Atualize a lista.')
@@ -194,7 +200,31 @@ function adminRoutes(register) {
           .get(body.email, body.email)
       )
         conflict(fail)
-      return { ...prepared(db), blocked: false }
+      return visible({ ...prepared(db), blocked: false })
+    },
+  })
+  route({
+    method: 'post',
+    path: '/accounts/:id/authenticator',
+    summary: 'Gerar ou substituir autenticador de profissional ou gestor',
+    description: 'Exige um novo código do administrador e identidade conferida. A chave aparece uma vez. Encerra todas as sessões da conta.',
+    body: z.strictObject({ otp: otp.unwrap(), verified: z.literal(true) }),
+    example: { otp: '000000', verified: true },
+    output: z.strictObject({ id: z.string(), secret: z.string().regex(/^[A-Z2-7]{32}$/) }),
+    sample: { id: 'pro-1', secret: 'A'.repeat(32) },
+    prepare({ db, user, fail }) {
+      if (!process.env.FALA_MFA_KEY) fail(503, 'MFA_UNAVAILABLE', 'Autenticador indisponível.')
+      if (!reserveAttempt(db, 'step:' + user.id)) fail(429, 'RATE_LIMIT', 'Aguarde um minuto.')
+    },
+    handle(ctx) {
+      const { db, params: { id }, user, body, adminAuth, fail } = ctx
+      if (!db.prepare(`SELECT 1 FROM users WHERE id=? AND role IN ('pro','manager')
+        AND NOT EXISTS (SELECT 1 FROM blocked_accounts WHERE user_id=users.id)`).get(id)) missing(fail)
+      if (!adminAuth.verifyStep(db, user.id, body.otp))
+        fail(409, 'FRESH_OTP', 'Use um novo código do administrador.')
+      ctx.refreshSockets = true
+      ctx.auditAction = db.prepare('SELECT 1 FROM workforce_mfa WHERE user_id=?').get(id) ? 'rotate' : 'issue'
+      return require('./core/workforce-mfa').issue(db, id)
     },
   })
   route({
@@ -214,6 +244,8 @@ function adminRoutes(register) {
         fail,
       } = ctx
       if (!db.prepare('SELECT 1 FROM users WHERE id=?').get(id)) missing(fail)
+      if (!body.blocked && db.prepare('SELECT 1 FROM redactions WHERE user_id=?').get(id))
+        fail(409,'REDACTED','Conta desativada permanentemente.')
       if (body.blocked)
         db.prepare('INSERT INTO blocked_accounts(user_id) VALUES (?) ON CONFLICT DO NOTHING').run(id)
       else db.prepare('DELETE FROM blocked_accounts WHERE user_id=?').run(id)

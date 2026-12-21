@@ -106,7 +106,7 @@ function document(routes) {
       title: 'FalaAtípica · API local',
       version: '1.0.0',
       description:
-        'Contratos de desenvolvimento. Exemplos sintéticos. Uso do token pelo cabeçalho Authorization: Bearer.',
+        'Desenvolvimento local. As gravações usam o banco desta API. Para simulação descartável, inicie o Sandbox separado com npm --prefix Apps/api run sandbox e abra o endereço informado no terminal. Uso do token pelo cabeçalho Authorization: Bearer.',
     },
     paths,
     components: {

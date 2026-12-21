@@ -1,3 +1,4 @@
+const { checkCapacity } = require('./pro-plans')
 const { requireLicense } = require('./pro-licenses')
 const continuity = require('./continuity')
 const { z } = require('zod')
@@ -30,14 +31,14 @@ module.exports = function access(register) {
     summary: 'Iniciar sessão',
     roles: [],
     description:
-      'Credenciais individuais. Até cinco tentativas por conta em um minuto. O token expira em oito horas.',
-    body: z.strictObject({ email: z.email().max(254), password: z.string().min(1).max(256) }),
+      'Credenciais individuais. Até cinco tentativas por conta em um minuto. O token expira em oito horas. Em produção, profissionais e gestores enviam otp de seis dígitos do autenticador.',
+    body: z.strictObject({ email: z.email().max(254), password: z.string().min(1).max(256), client: require('./devices').metadata.optional(), otp: z.string().regex(/^\d{6}$/).optional() }),
     example: { email: sample.email, password: 'exemplo-nao-utilizavel' },
     output: z.strictObject({ token: z.string().length(43), user: profile, expiresAt: z.iso.datetime() }),
     sample: { token: 'Z'.repeat(43), user: sample, expiresAt: '2026-12-20T16:00:00.000Z' },
     async handle({ body, db, fail, requestId }) {
       return (
-        (await login(db, body.email, body.password, requestId)) ??
+        (await login(db, body.email, body.password, requestId, body.otp, body.client)) ??
         fail(401, 'INVALID_LOGIN', 'Confira suas credenciais ou aguarde para tentar novamente.')
       )
     },
@@ -96,6 +97,7 @@ module.exports = function access(register) {
     sample: demo,
     handle({ db, body, user, fail }) {
       requireLicense(db, user.id, fail)
+      checkCapacity(db, user.id, fail)
       const id = randomUUID()
       db.prepare('INSERT INTO children(id,name) VALUES (?,?)').run(id, body.name)
       db.prepare('INSERT INTO links(user_id,child_id) VALUES (?,?)').run(user.id, id)
@@ -160,6 +162,9 @@ module.exports = function access(register) {
         db.prepare('SELECT 1 FROM links WHERE user_id=? AND revoked_at IS NULL').get(user.id)
       )
         fail(409, 'LINK_EXISTS', 'Perfil infantil já vinculado.')
+      if (user.role === 'pro' && !db.prepare(
+        'SELECT 1 FROM links WHERE user_id=? AND child_id=? AND revoked_at IS NULL',
+      ).get(user.id, row.id)) checkCapacity(db, user.id, fail)
       // A transação IMMEDIATE serializa dois aceites para a última vaga.
       if (user.role === 'pro' && db.prepare(`SELECT count(*) total FROM links l
         JOIN users u ON u.id=l.user_id WHERE u.role='pro' AND l.child_id=?

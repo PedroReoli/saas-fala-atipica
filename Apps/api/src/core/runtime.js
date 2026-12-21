@@ -27,6 +27,7 @@ function databasePath(create = false) {
   return file
 }
 function settings() {
+  require('./workforce-mfa').key()
   const e = process.env
   if (
     !/^[A-Z2-7]{32}$/.test(e.FALA_ADMIN_TOTP_SECRET || '') ||

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FalaAtípica · Sandbox do Swagger</title>
+    <link rel="stylesheet" href="/api/docs/swagger-ui.css" />
+    <link rel="stylesheet" href="/sandbox/panel.css" />
+    <script src="/api/docs/swagger-ui-bundle.js" defer></script>
+    <script src="/sandbox/panel.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <div class="title">
+          <strong>FalaAtípica</strong><span>Sandbox · em memória</span><time id="expiry"></time>
+        </div>
+        <h1>Experimente a API</h1>
+        <p>
+          Use apenas dados fictícios. Todas as abas desta instância compartilham os dados até a redefinição ou
+          o fim da sessão.
+        </p>
+        <div class="controls">
+          <label for="profile">Testar como</label>
+          <select id="profile">
+            <optgroup label="Criança 1 · child-1">
+              <option value="pro-1">Profissional 1</option>
+              <option value="tutor-1">Responsável 1</option>
+              <option value="kid-1">Criança 1</option>
+            </optgroup>
+            <optgroup label="Criança 2 · child-2">
+              <option value="pro-2">Profissional 2</option>
+              <option value="tutor-2">Responsável 2</option>
+              <option value="kid-2">Criança 2</option>
+            </optgroup>
+            <option value="manager-1">Gestão · escola-1</option>
+            <option value="manager-2">Gestão · clinica-2</option>
+            <option value="admin">Administrador</option>
+          </select>
+          <button id="login">Usar perfil</button>
+          <button class="secondary" id="clear">Remover autorização</button>
+          <button class="secondary" id="reset">Zerar dados</button>
+        </div>
+        <p id="result" role="status">Carregando o contrato…</p>
+        <details>
+          <summary>Laboratório de cenários</summary>
+          <p>
+            O novo cenário substitui a base temporária para todas as abas. Com pacientes adicionais, são
+            criados seis meses de atendimentos e 180 partidas de child-1.
+          </p>
+          <div class="controls">
+            <label for="patients">Pacientes adicionais</label>
+            <select id="patients">
+              <option>0</option>
+              <option>100</option>
+              <option>500</option>
+              <option>1000</option>
+            </select>
+            <label for="days">Avançar vigência do PRO 1</label>
+            <select id="days">
+              <option value="0">Hoje · 30 dias restantes</option>
+              <option value="29">29 dias · véspera</option>
+              <option value="31">31 dias · vencida</option>
+            </select>
+            <label for="fault">Serviço</label>
+            <select id="fault">
+              <option value="none">Normal</option>
+              <option value="slow">Atraso de 1,5 s</option>
+              <option value="unstable">Falha a cada 3 requisições</option>
+              <option value="down">Indisponível</option>
+            </select>
+            <button id="generate">Criar cenário</button>
+          </div>
+          <p>
+            O avanço desloca os dados de teste e a validade da licença. Não altera o relógio da máquina nem os
+            tokens. O login e os controles continuam disponíveis durante falhas.
+          </p>
+        </details>
+        <details>
+          <summary>Como testar uma gravação?</summary>
+          <p>
+            Use Profissional 1. Abra POST /api/v1/children, clique em Try it out e Execute. Depois execute GET
+            /api/v1/children para ver o cadastro. Ao trocar para Profissional 2, o novo cadastro fica fora da
+            lista.
+          </p>
+        </details>
+      </div>
+    </header>
+    <main id="swagger-ui"></main>
+  </body>
+</html>

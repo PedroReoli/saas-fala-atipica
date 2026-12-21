@@ -1,13 +1,13 @@
 const { join } = require('node:path')
 const { openDatabase } = require('./db')
 const { checkFiles } = require('./maintenance')
-const { recoverAdmin } = require('./admin-auth')
+const { recoverAdmin, enrollCustody, requestRecovery } = require('./admin-auth')
 
 async function main() {
   if (
     !['production', 'development'].includes(process.env.NODE_ENV) ||
     process.argv.length !== 3 ||
-    process.argv[2] !== '--confirm'
+    !['--confirm','--enroll-custody','--request'].includes(process.argv[2])
   )
     throw Error('Confirmação necessária.')
   const filename =
@@ -17,15 +17,27 @@ async function main() {
   checkFiles(filename)
   const db = openDatabase(filename, { migrateSchema: process.env.NODE_ENV !== 'production' })
   try {
-    await recoverAdmin(
-      db,
-      {
-        email: process.env.FALA_ADMIN_EMAIL,
-        password: process.env.FALA_ADMIN_PASSWORD,
-        googleSub: process.env.FALA_ADMIN_GOOGLE_SUB,
-      },
-      process.env.FALA_ADMIN_TOTP_CODE,
-    )
+    const input = {
+      email: process.env.FALA_ADMIN_EMAIL,
+      password: process.env.FALA_ADMIN_PASSWORD,
+      googleSub: process.env.FALA_ADMIN_GOOGLE_SUB,
+    }
+    const otp = process.env.FALA_ADMIN_TOTP_CODE
+    if (process.argv[2] === '--enroll-custody') {
+      await enrollCustody(db, input, otp, {
+        first: process.env.FALA_CUSTODY_PUBLIC_A,
+        second: process.env.FALA_CUSTODY_PUBLIC_B,
+      })
+      return console.log('Custódia dupla ativada.')
+    }
+    if (process.argv[2] === '--request') {
+      process.stdout.write(await requestRecovery(db, input))
+      return
+    }
+    await recoverAdmin(db, input, otp, {
+      first: process.env.FALA_CUSTODY_SIGNATURE_A,
+      second: process.env.FALA_CUSTODY_SIGNATURE_B,
+    })
     console.log('Credenciais administrativas substituídas. Sessões revogadas.')
   } finally {
     db.close()
@@ -33,7 +45,7 @@ async function main() {
 }
 main().catch(() => {
   console.error(
-    'Recuperação recusada. Confira --confirm, ambiente, base, conta, nova chave e código do autenticador.',
+    'Recuperação recusada. Confira a operação, o ambiente, a conta, o autenticador e as autorizações de custódia.',
   )
   process.exitCode = 1
 })
