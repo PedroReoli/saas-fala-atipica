@@ -21,6 +21,7 @@ export async function rehearsal(apiRoot, port = 18401) {
   delete process.env.FALA_DEMO_PASSWORD
   delete process.env.FALA_ADMIN_PASSWORD
   delete process.env.FALA_GOOGLE_CLIENT_ID
+  delete process.env.FALA_MFA_KEY
   delete process.env.FALA_ADMIN_JWT_SECRET
   delete process.env.FALA_ADMIN_TOTP_SECRET
   delete process.env.FALA_SYNTHETIC_REPORTS

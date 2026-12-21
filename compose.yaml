@@ -1,0 +1,105 @@
+name: fala
+x-runtime: &runtime
+  image: fala-api:${FALA_RELEASE:-local}
+  build:
+    context: .
+    dockerfile: deploy/docker/Dockerfile
+    target: api
+  environment:
+    DOMAIN: ${FALA_DOMAIN:-localhost}
+    FALA_REQUIRE_LICENSE: "1"
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  tmpfs: [/tmp:mode=1777,size=64m]
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "4"}
+services:
+  gateway:
+    pull_policy: never
+    image: fala-web:${FALA_RELEASE:-local}
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: gateway
+      args:
+        DOMAIN: ${FALA_DOMAIN:-localhost}
+    environment:
+      DOMAIN: ${FALA_DOMAIN:-localhost}
+    ports:
+      - "${FALA_BIND:-127.0.0.1}:80:80"
+      - "${FALA_BIND:-127.0.0.1}:443:443"
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - tls:/data
+      - config:/config
+    logging:
+      driver: local
+      options: {max-size: "10m", max-file: "4"}
+  api:
+    pull_policy: never
+    <<: *runtime
+    environment:
+      DOMAIN: ${FALA_DOMAIN:-localhost}
+      FALA_REQUIRE_LICENSE: "1"
+      FALA_BACKUP_STATUS: "1"
+    network_mode: service:gateway
+    depends_on:
+      gateway:
+        condition: service_started
+        restart: true
+    volumes:
+      - state:/state
+      - keys:/keys:ro
+      - signals:/signals:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "deploy/docker/control.cjs", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+  snapshots:
+    pull_policy: never
+    <<: *runtime
+    network_mode: none
+    depends_on:
+      api:
+        condition: service_healthy
+    command: [schedule]
+    restart: unless-stopped
+    volumes:
+      - state:/state:ro
+      - vault:/vault:ro
+      - copies:/copies
+      - signals:/signals
+    healthcheck:
+      test: ["CMD", "node", "deploy/docker/control.cjs", "fresh"]
+      interval: 1h
+      start_interval: 5s
+      start_period: 1m
+      timeout: 10s
+      retries: 1
+  maintenance:
+    pull_policy: never
+    <<: *runtime
+    profiles: [tools]
+    logging: {driver: none}
+    network_mode: none
+    command: [status]
+    volumes:
+      - state:/state
+      - keys:/keys
+      - vault:/vault
+      - copies:/copies
+volumes:
+  state:
+  vault:
+  keys:
+  copies:
+  signals:
+  tls:
+  config:

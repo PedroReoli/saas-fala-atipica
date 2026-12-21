@@ -35,9 +35,9 @@ const entries = {
   Admin: vite,
 }
 
-function command(name) {
+function command(name,demoPassword) {
   const cwd = resolve('Apps', name)
-  const entry = entries[name]
+  const entry = demoPassword && name==='api' ? 'sandbox/demo.js' : entries[name]
   if (!existsSync(resolve(cwd, 'package.json'))) throw Error(`${name} indisponível neste clone.`)
   if (!existsSync(resolve(cwd, entry)) || !existsSync(resolve(cwd, 'node_modules'))) {
     throw Error(`Faltam arquivos de ${name}. Confira o clone e instale as dependências.`)
@@ -60,6 +60,13 @@ function command(name) {
     NEXT_TELEMETRY_DISABLED: '1',
     EXPO_NO_TELEMETRY: '1',
   }
+  if(demoPassword){
+    for(const key of Object.keys(env))if(key.startsWith('FALA_'))delete env[key]
+    if(name==='api')env.FALA_DEMO_PASSWORD=demoPassword
+    env.VITE_GOOGLE_CLIENT_ID=''
+    env.EXPO_NO_DOTENV='1'
+    env.BROWSER='none'
+  }
   return { name, cwd, args, env }
 }
 
@@ -78,13 +85,13 @@ function stop(child, signal) {
   }
 }
 
-export async function start(app) {
+export async function start(app,demoPassword) {
   if (app !== 'all' && !Object.hasOwn(entries, app)) throw Error('Aplicação inválida.')
   if (process.env.PORT !== undefined && (!/^\d{1,5}$/.test(process.env.PORT) || Number(process.env.PORT) !== ports.api)) {
     throw Error('PORT inválida. Use uma porta da API entre 1 e 65535.')
   }
   const names = app === 'all'
-    ? Object.keys(entries).filter(name => !['Institution','Admin'].includes(name) || existsSync('Apps/' + name + '/package.json'))
+    ? Object.keys(entries).filter(name=>!demoPassword||name!=='site').filter(name => !['Institution','Admin'].includes(name) || existsSync('Apps/' + name + '/package.json'))
     : [app]
   const used = new Set()
   for (const name of new Set(['api', ...names])) {
@@ -96,7 +103,7 @@ export async function start(app) {
       throw Error(`Porta ${port} de ${name} ocupada ou indisponível. Nenhum processo foi iniciado.`)
     }
   }
-  const commands = names.map(command)
+  const commands = names.map(name=>command(name,demoPassword))
   const children = []
   const exits = []
   let cancel
@@ -116,7 +123,7 @@ export async function start(app) {
       }))
     }
     const first = await Promise.race([interrupted, ...exits])
-    if (first && (first.code !== 0 || commands.length > 1)) {
+    if (first && (first.code !== 0 || (commands.length > 1 && !(demoPassword && first.name==='api')))) {
       throw Error(`${first.name} encerrou inesperadamente (${first.reason}).`)
     }
   } finally {

@@ -30,7 +30,7 @@ jobs:
           npm --prefix scripts/browser ci --include=dev
           scripts/browser/node_modules/.bin/playwright install --with-deps chromium
       - name: Testar homologação privada
-        run: node --test deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs deploy/production/*.test.mjs scripts/push-dev.test.mjs
+        run: node --test deploy/docker/*.test.mjs deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs deploy/production/*.test.mjs scripts/push-dev.test.mjs
       - name: Conferir contratos, testes, recuperação, builds e jornadas
         run: npm run candidate
       - name: Verificar dependências

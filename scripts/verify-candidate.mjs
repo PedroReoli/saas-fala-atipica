@@ -18,6 +18,7 @@ process.env.FALA_API_URL_DEV = 'http://127.0.0.1:18309/api'
 delete process.env.FALA_SITE_ORIGIN
 delete process.env.FALA_SYNTHETIC_REPORTS
 delete process.env.FALA_REQUIRE_LICENSE
+delete process.env.FALA_MFA_KEY
 delete process.env.FALA_ADMIN_JWT_SECRET
 delete process.env.FALA_ADMIN_TOTP_SECRET
 delete process.env.FALA_GOOGLE_CLIENT_ID
@@ -29,6 +30,8 @@ run('--test', 'scripts/check-reolicode.test.mjs')
 run('scripts/check-reolicode.mjs')
 run('scripts/check-concurrency.cjs')
 run('scripts/browser/design.cjs')
+run('scripts/browser/queue.cjs')
+run('scripts/browser/sandbox.cjs')
 const packages = []
 for (const app of ['api', 'Pro', 'Institution', 'Admin', 'site', 'Kids', 'Tutors']) {
   clean()
@@ -43,6 +46,8 @@ for (const app of ['api', 'Pro', 'Institution', 'Admin', 'site', 'Kids', 'Tutors
 const paths = ['Kids', 'Tutors', 'Pro'].map((app) =>
   join('artifacts', packages.find((item) => item.app === app).path, 'payload'),
 )
+for (const [index, name] of [[0,'avatar'],[0,'settings-pin'],[1,'tutor-pin'],[1,'tutors-followup'],[2,'pro-followup']])
+  run('scripts/browser/' + name + '.cjs', paths[index])
 run('scripts/browser/journey.cjs', ...paths)
 clean()
 for (const { path, ...manifest } of packages) verifyArtifact(join('artifacts', path), manifest)

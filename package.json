@@ -1,6 +1,7 @@
 {
   "scripts": {
     "install:all": "node scripts/ops/index.mjs install all",
+    "demo": "node scripts/demo.mjs",
     "api": "cd Apps/api && npm start",
     "api:dev": "cd Apps/api && npm run dev",
     "kids": "cd Apps/Kids && npm start",

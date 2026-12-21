@@ -6,5 +6,6 @@ FALA_ADMIN_ORIGIN=https://admin.example.invalid
 FALA_REQUIRE_LICENSE=0
 # Provisionar fora do Git. Valores vazios impedem a inicialização.
 FALA_ADMIN_TOTP_SECRET=
+FALA_MFA_KEY=
 FALA_ADMIN_JWT_SECRET=
 # FALA_GOOGLE_CLIENT_ID=

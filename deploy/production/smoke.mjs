@@ -21,6 +21,7 @@ const env = {
   NODE_ENV: 'production',
   FALA_DB_PATH: join(root, 'teste.sqlite'),
   FALA_ADMIN_TOTP_SECRET: new Secret({ size: 20 }).base32,
+  FALA_MFA_KEY: randomBytes(32).toString('base64url'),
   FALA_ADMIN_JWT_SECRET: randomBytes(32).toString('base64url'),
   FALA_CORS_ORIGINS: product,
   FALA_ADMIN_ORIGIN: admin,
@@ -140,6 +141,7 @@ try {
   await call('v1/admin/login', admin, 401, { email, password })
   const otp = new TOTP({ secret: env.FALA_ADMIN_TOTP_SECRET }).generate()
   const session = await call('v1/admin/login', admin, 200, { email, password, otp })
+  await call('v1/login', product, 401, { email: 'pro-1@example.invalid', password: familyPassword })
   const user = await call('v1/login', product, 200, {
     email: 'tutor-1@example.invalid',
     password: familyPassword,
