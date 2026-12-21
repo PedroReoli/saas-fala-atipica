@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-20",
+  "command": "npm audit --include=dev --audit-level=high",
+  "reports": {
+    "Admin": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "packages": []
+    },
+    "Institution": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "packages": []
+    },
+    "Kids": {
+      "info": 0,
+      "low": 0,
+      "moderate": 7,
+      "high": 0,
+      "critical": 0,
+      "total": 7,
+      "packages": [
+        "@expo/fingerprint",
+        "css-select",
+        "css-what",
+        "expo",
+        "lucide-react-native",
+        "minimatch",
+        "react-native-svg"
+      ]
+    },
+    "Pro": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "packages": []
+    },
+    "Tutors": {
+      "info": 0,
+      "low": 0,
+      "moderate": 7,
+      "high": 0,
+      "critical": 0,
+      "total": 7,
+      "packages": [
+        "@expo/fingerprint",
+        "css-select",
+        "css-what",
+        "expo",
+        "lucide-react-native",
+        "minimatch",
+        "react-native-svg"
+      ]
+    },
+    "api": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "packages": []
+    },
+    "browser": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "packages": []
+    },
+    "site": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "packages": []
+    }
+  }
+}

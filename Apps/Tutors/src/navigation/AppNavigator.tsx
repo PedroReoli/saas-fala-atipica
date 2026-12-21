@@ -1,76 +1,173 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { SplashScreen } from '../screens/SplashScreen';
-import { LoginScreen } from '../screens/LoginScreen';
-import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
-import { RequestAccessScreen } from '../screens/RequestAccessScreen';
-import { DashboardScreen } from '../screens/DashboardScreen';
-import { AgendaScreen } from '../screens/AgendaScreen';
-import { ProgressScreen } from '../screens/ProgressScreen';
-import { SupportScreen } from '../screens/SupportScreen';
-import { FAQScreen } from '../screens/FAQScreen';
-import { TipsScreen } from '../screens/TipsScreen';
-import { ProfileScreen } from '../screens/ProfileScreen';
-import { ChildProfileScreen } from '../screens/ChildProfileScreen';
-import { ChangePasswordScreen } from '../screens/ChangePasswordScreen';
-import { RegisterDeviceScreen } from '../screens/RegisterDeviceScreen';
-import { AboutAppScreen } from '../screens/AboutAppScreen';
-import { TermsPrivacyScreen } from '../screens/TermsPrivacyScreen';
-import { SubscriptionScreen } from '../screens/SubscriptionScreen';
-import { GamesScreen } from '../screens/GamesScreen';
+import { preferencesForSession } from '../family/reminderRules'
+import { Continuity } from '../family/Continuity'
+import { Privacy } from '../family/Privacy'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Screen, Action, Field, Header, QueryState } from '../ui'
+import { Logo } from '../components/Logo'
+import * as api from '../family/api'
+import type { Child, Session } from '../family/types'
+import { Family } from '../family/Family'
 
-export type RootStackParamList = {
-  Splash: undefined;
-  Login: undefined;
-  ResetPassword: undefined;
-  RequestAccess: undefined;
-  Dashboard: undefined;
-  Agenda: undefined;
-  Progress: undefined;
-  Support: undefined;
-  FAQ: undefined;
-  Tips: undefined;
-  Games: undefined;
-  Profile: undefined;
-  ChildProfile: { childId: string };
-  ChangePassword: undefined;
-  RegisterDevice: undefined;
-  AboutApp: undefined;
-  TermsPrivacy: undefined;
-  Subscription: undefined;
-};
-
-const Stack = createStackNavigator<RootStackParamList>();
-
-export const AppNavigator: React.FC = () => {
+export function AppNavigator() {
+  const [session, setSession] = useState<Session>()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function enter() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const value = await api.login(email.trim(), password)
+      setPassword('')
+      setSession(value)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Confira os dados e tente novamente.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  function leave() {
+    if (!session) return
+    setSession(undefined)
+    setBusy(true)
+    api
+      .logout(session)
+      .catch(() => setError('A saída neste aparelho foi concluída. O servidor não confirmou o encerramento.'))
+      .finally(() => setBusy(false))
+  }
+  if (session) return <Profiles key={session.token} session={session} leave={leave} />
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Splash"
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen name="Splash" component={SplashScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
-        <Stack.Screen name="RequestAccess" component={RequestAccessScreen} />
-        <Stack.Screen name="Dashboard" component={DashboardScreen} />
-        <Stack.Screen name="Agenda" component={AgendaScreen} />
-        <Stack.Screen name="Progress" component={ProgressScreen} />
-        <Stack.Screen name="Support" component={SupportScreen} />
-        <Stack.Screen name="FAQ" component={FAQScreen} />
-        <Stack.Screen name="Tips" component={TipsScreen} />
-        <Stack.Screen name="Games" component={GamesScreen} />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
-        <Stack.Screen name="ChildProfile" component={ChildProfileScreen} />
-        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
-        <Stack.Screen name="RegisterDevice" component={RegisterDeviceScreen} />
-        <Stack.Screen name="AboutApp" component={AboutAppScreen} />
-        <Stack.Screen name="TermsPrivacy" component={TermsPrivacyScreen} />
-        <Stack.Screen name="Subscription" component={SubscriptionScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
-  );
-};
+    <Screen>
+      <Logo color="#054776" />
+      <Header
+        title="Acompanhe em família"
+        subtitle="Use sua conta de responsável. Para começar, peça um convite ao profissional da criança."
+      />
+      <Field
+        label="E-mail"
+        value={email}
+        autoCapitalize="none"
+        inputMode="email"
+        autoComplete="email"
+        onChangeText={setEmail}
+      />
+      <Field
+        label="Senha"
+        secureTextEntry
+        value={password}
+        autoComplete="current-password"
+        onChangeText={setPassword}
+        onSubmitEditing={enter}
+      />
+      {!!error && <QueryState state="error" message={error} />}
+      <Action label="Entrar" busy={busy} disabled={!email.trim() || !password} onPress={enter} />
+    </Screen>
+  )
+}
+
+function Profiles({ session, leave }: { session: Session; leave: () => void }) {
+  const [preferences] = useState(preferencesForSession)
+  const [profiles, setProfiles] = useState<Child[]>()
+  const [active, setActive] = useState<Child>()
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [code, setCode] = useState('')
+  const request = useRef(0)
+  const list = useCallback(
+    async (auto = false, warning = '') => {
+      const ticket = ++request.current
+      setProfiles(undefined)
+      setActive(undefined)
+      setError('')
+      setNotice(warning)
+      setCode('')
+      try {
+        const result = await api.children(session)
+        if (ticket !== request.current) return
+        preferences.retain(new Set(result.map(item => item.id)))
+        setProfiles(result)
+        if (auto && result.length) setActive(result[0])
+      } catch (e) {
+        if (ticket === request.current)
+          setError(e instanceof Error ? e.message : 'Não foi possível carregar os perfis.')
+      }
+    },
+    [session, preferences],
+  )
+  useEffect(() => {
+    void list(true)
+    return () => {
+      request.current++
+    }
+  }, [list])
+  async function acceptInvite() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const child = await api.accept(session, code.trim())
+      setCode('')
+      setActive(child)
+    } catch (e) {
+      setError(
+        (e instanceof Error ? e.message : 'Não houve confirmação.') + ' Atualize a lista antes de repetir.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  if (active)
+    return (
+      <Family
+        key={active.id}
+        preferences={preferences}
+        session={session}
+        child={active}
+        leave={leave}
+        change={() => void list()}
+        denied={() => void list(false, 'Confira os vínculos, a conta e a função antes de tentar novamente.')}
+      />
+    )
+  return (
+    <Screen>
+      <Logo color="#054776" />
+      <Header title="Quem você acompanha?" subtitle={session.user.name} />
+      {!!notice && <QueryState state="denied" message={notice} />}
+      {!!error && <QueryState state="error" message={error} onRetry={() => void list()} />}
+      {!profiles && !error && <QueryState state="loading" />}
+      {profiles && (
+        <>
+          {profiles.map((child) => (
+            <Action key={child.id} label={child.name} disabled={busy} onPress={() => setActive(child)} />
+          ))}
+          {!profiles.length && (
+            <QueryState
+              state="empty"
+              message="Peça o código de convite ao profissional que acompanha a criança. A família entra por convite e não precisa comprar uma licença."
+            />
+          )}
+          <Field
+            label="Código de convite"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={code}
+            onChangeText={setCode}
+          />
+          <Action
+            label="Aceitar convite"
+            busy={busy}
+            disabled={code.trim().length !== 43}
+            variant="secondary"
+            onPress={acceptInvite}
+          />
+        </>
+      )}
+      {profiles && <Continuity session={session} done={() => void list()} />}
+      <Privacy session={session} />
+      <Action label="Sair da conta" disabled={busy} variant="secondary" onPress={leave} />
+    </Screen>
+  )
+}

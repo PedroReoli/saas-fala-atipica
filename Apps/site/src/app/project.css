@@ -1,0 +1,67 @@
+.story img {
+  width: 100%;
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #ffdf82;
+}
+.story h1 {
+  font-size: clamp(2.3rem, 4.4vw, 4.1rem);
+}
+.story + .info {
+  border-top: 1px solid var(--line);
+}
+.press, .support {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  width: 100%;
+}
+.press a, .support li {
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--line);
+}
+.press a, .support strong {
+  color: var(--navy);
+  font-size: 1.25rem;
+  font-weight: 850;
+}
+.press span, .support strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.press span {
+  color: var(--body);
+  font-size: 1rem;
+}
+.team {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(32px, 5vw, 70px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem;
+}
+.team p, .connection p {
+  margin-top: 1rem;
+}
+.connection {
+  padding-top: 2rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 711px) and (max-width: 960px) {
+  header .brand { font-size: 1.17rem; }
+  header .bar, header .bar nav { gap: 0.65rem; }
+  header .bar nav a, header .quiet { font-size: 0.9rem; }
+  header .quiet { padding-inline: 0.7rem; }
+}
+@media (max-width: 710px) {
+  .prose .button { text-align: center; width: 100%; }
+  .story img { border-radius: 15px; }
+  .story { gap: 1.6rem; }
+  .story .lead { margin-top: 1rem; }
+  .story .actions { gap: 0.6rem 1rem; margin-top: 1rem; }
+  .partner-shortcut { white-space: nowrap; }
+  footer nav { gap: 0.3rem 1rem; }
+}

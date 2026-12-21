@@ -1,5 +1,7 @@
 # 🎮 Imagens do Jogo: IGUAL-DIFERENTE
 
+> Proposta de criação do MVP. Os nomes, as quantidades e os exemplos abaixo são referências de desenho. Consulte o [mapeamento em uso](../README.md) antes de alterar os arquivos.
+
 ## 📁 Estrutura de Pastas
 
 ```

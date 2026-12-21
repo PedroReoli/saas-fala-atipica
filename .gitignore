@@ -1,34 +1,40 @@
-/Apps/api/node_modules
-/Apps/Kids/node_modules
-/Apps/Pro/node_modules
-/Apps/site/node_modules
-/Apps/Tutors/node_modules
-/.cursor
-.expo
-/.expo
-/api/node_modules
-/Kids/node_modules
-/logs
-/Pro/dist
-/Pro/node_modules
-/site/.next
-/site/node_modules
-/site/out
-/Tutors/node_modules
-# Catálogo compartilhado. Dados da máquina ficam fora do clone.
+# Dependências, caches e saídas locais
+node_modules/
+.expo/
+.next/
+dist/
+out/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+/artifacts/
+
+# Estado da máquina e credenciais por ambiente
+/.cursor/
 /.agents/memory/
 /.agents/templates/
 /.privado/
+/.trello/
+/.reoli-central.local.json
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+
+# Diagnóstico e persistência local
 *.log
+/logs/
 /Apps/Apps/logs/
 /Apps/logs/**/*.json
-*.tsbuildinfo
-node_modules/
-dist/
-.next/
-out/
-/.trello/
-/.reoli-central.local.json
+/backups/
+*.sqlite
+*.sqlite-*
+/Apps/api/.local/
+
+# Domínio da instalação local do Compose
+/.fala-domain

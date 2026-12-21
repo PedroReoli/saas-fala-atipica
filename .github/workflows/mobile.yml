@@ -1,0 +1,43 @@
+name: Compatibilidade móvel
+on:
+  pull_request:
+    paths:
+      - Apps/Kids/**
+      - Apps/Tutors/**
+      - .github/workflows/mobile.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [Kids, Tutors]
+    defaults:
+      run:
+        working-directory: Apps/${{ matrix.app }}
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_API_BASE_URL: https://ensaio.example.invalid/api
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22.23.5
+          package-manager-cache: false
+      - run: npm ci --include=dev
+      - if: matrix.app == 'Tutors'
+        run: npm --prefix ../api ci --include=dev
+      - run: npm audit --include=dev --audit-level=moderate
+      - run: node_modules/.bin/expo install --check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Conferir pacotes Hermes sem assinatura ou envio
+        run: |
+          node_modules/.bin/expo export --platform android --platform ios --max-workers 1 --output-dir "$RUNNER_TEMP/bundles"
+          node -e 'const m=require(process.env.RUNNER_TEMP+"/bundles/metadata.json");for(const os of ["ios","android"])require("node:assert").ok(require("node:fs").statSync(process.env.RUNNER_TEMP+"/bundles/"+m.fileMetadata[os].bundle).size>0)'

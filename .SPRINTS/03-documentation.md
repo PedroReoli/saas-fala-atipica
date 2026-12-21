@@ -14,11 +14,11 @@ Começar pelo [README](../README.md) e percorrer o [índice técnico](../.docs/R
 
 ## Ordem de execução
 
-- [ ] **S03.1** · Conferir cada comando documentado com o manifest e os resultados da S01. Corrigir caminhos, versão compatível, porta e saída quando houver evidência.
-- [ ] **S03.2** · Confrontar regras do produto com telas e contratos atuais. Manter decisões pendentes explícitas e preservar requisitos úteis da documentação acadêmica.
-- [ ] **S03.3** · Separar instruções vigentes, histórico e propostas. Verificar guias auxiliares de assets e exemplos. Adicionar links em vez de repetir procedimentos.
+- [x] **S03.1** · Conferir cada comando documentado com o manifest e os resultados da S01. Corrigir caminhos, versão compatível, porta e saída quando houver evidência.
+- [x] **S03.2** · Confrontar regras do produto com telas e contratos atuais. Manter decisões pendentes explícitas e preservar requisitos úteis da documentação acadêmica.
+- [x] **S03.3** · Separar instruções vigentes, histórico e propostas. Verificar guias auxiliares de assets e exemplos. Adicionar links em vez de repetir procedimentos.
 - [ ] **S03.4** · Pedir a um segundo operador que encontre o projeto, inicie um pacote e localize a próxima tarefa sem orientação oral. Anotar onde parou.
-- [ ] **S03.5** · Conferir o TODO e as fichas. Remover percentuais sem evidência da comunicação de produto. Registrar decisões relevantes e suas condições de revisão.
+- [x] **S03.5** · Conferir o TODO e as fichas. Remover percentuais sem evidência da comunicação de produto. Registrar decisões relevantes e suas condições de revisão.
 
 ## Aceite verificável
 
@@ -36,4 +36,10 @@ Se faltar contexto, reabrir o arquivo histórico correspondente e conferir a imp
 
 ## Registro da execução
 
-Usar o [modelo de evidência](README.md#registro-de-evidência). Guias e arquivo histórico preparados nesta rodada. Falta validar os procedimentos em clone limpo e com outra pessoa.
+### 20/12/2026 · EM VALIDAÇÃO
+
+Codex aplicou `documentacao-checklists` ao roteiro de primeiro uso e `subagentes` à revisão dos contratos, links e segundo operador automatizado. Em b87564c, um clone Linux com espaços no caminho seguiu o README. Instalação da API com dev retornou 0. O npm apontou 16 vulnerabilidades, uma crítica, para triagem na S05. Com PORT=18301, health, Swagger e JSON responderam 200, seis testes passaram e o agente localizou a S03 pelo TODO. SIGINT liberou a porta. Git limpo. Falta convidar um operador humano.
+
+Em bed0727, `node scripts/check-docs.mjs` conferiu 35 guias, 330 links locais, 10 âncoras e 41 comandos npm, sem falhas após corrigir a referência de Adivinha. Cinco erros introduzidos em cópia de teste geraram saída 1. Escopo limitado a links em linha, títulos ATX e comandos da raiz ou com --prefix. Conferir a [arquitetura](../.docs/architecture.md) para contratos e o [produto](../.docs/product.md) para decisões abertas.
+
+Removidas barras e porcentagens de andamento da home e de /aplicacoes/. TypeScript do site passou na cópia da S01 com os dois arquivos novos. A validação visual da reformulação e a falha na exportação permanecem para S11. Reverter o commit específico se surgir regressão.

@@ -1,0 +1,71 @@
+20/12/2026 · Linux · Node 22.23.5 · dados sintéticos · execução por etapas
+Resultados das suítes locais
+Repositório · 31
+Arquitetura · 3
+API · 78
+Kids · 58
+Tutors · 23
+Pro · 20
+Admin · 4
+Institution · 5
+Site · 4
+226 testes aprovados. A recuperação teve seu cenário ampliado após a rodada da API. Os sete testes de manutenção e recuperação repetidos não foram somados novamente.
+{"parallel":8,"reads":48,"writes":48,"uniqueAttempts":24,"denied":1,"correlated":97,"elapsedMs":773,"p95Ms":103}
+
+node --test deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs
+ok 1 - exporta lotes incrementais sem dados de recursos, retoma sem duplicar e preserva a base
+ok 2 - bloqueia restauração antiga e alteração de linha anterior com último evento idêntico
+ok 3 - recusa montagem inválida, adulteração externa, chave trocada e truncamento do destino
+ok 4 - pseudônimo estável sem expor ator, senha, e-mail ou correlação livre
+ok 5 - cópia em outro volume permite recuperação isolada e detecta atraso e perda de arquivo
+ok 6 - falha fechada sem montagem, concorrência, diretório vinculado e configuração inválida
+ok 7 - retenção opt-in só remove antigas autenticadas e preserva a cópia anterior
+ok 8 - separa sete saídas da mesma revisão e rejeita mistura, repetição e alteração
+ok 9 - instância sintética restringe ambiente e origens e autentica Socket.IO e administrador
+ok 10 - configuração restringe endereços e separa as raízes web da API
+ok 11 - Caddy valida configuração e certificado de teste sem iniciar o serviço
+# pass 11
+# fail 0
+# skipped 0
+
+node --test Apps/api/test/recovery.test.js Apps/api/test/maintenance.test.js
+ok 1 - backup com WAL inclui gravações confirmadas e preserva o banco alterado depois
+ok 2 - corrupção ou referências órfãs bloqueiam a cópia
+ok 3 - um SQLite de outro produto não é aceito como base local
+ok 4 - prévia sem gravação, rejeição de caminhos e bloqueio de links
+ok 5 - operações recuperam as relações das famílias sem expor credenciais
+ok 6 - falha no segundo vínculo desfaz toda a carga de demonstração
+ok 7 - reversão local após falha da próxima migração e retomada em cópia separada
+# pass 7
+# fail 0
+# skipped 0
+
+Admin OK · patrocínio, retirada, filtro LGPD, conta, bloqueio, contrato em centavos, auditoria, axe e logout
+Imagens verificadas 1
+
+Institution OK · isolamento do patrocínio, turma, prévia, matrícula, revogação e troca de organização
+Imagens verificadas 1
+
+Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário
+Imagens verificadas 4
+
+Kids OK · convite, suspensão, pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio
+Imagens verificadas 54
+
+Tutors OK · transferência, privacidade, plano, troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação
+Imagens verificadas 2
+
+Kids axe []
+Tutors axe []
+Pro axe []
+Jornada OK · plano compartilhado, sugestão infantil, pausa, rodada pelo Socket.IO, mensagem, histórico profissional e expiração
+Imagens verificadas 54
+
+Imagens verificadas 20
+Mobile OK 320 três palavras, repetição, quatro perfis e contato
+ok 320 12 rotas, recargas, axe, links, teclado e 404
+Mobile OK 390 três palavras, repetição, quatro perfis e contato
+ok 390 12 rotas, recargas, axe, links, teclado e 404
+ok 768 12 rotas, recargas, axe, links, teclado e 404
+ok 1440 12 rotas, recargas, axe, links, teclado e 404
+OK · objetivo, recomendação, ajustes, pausa e retirada. Axe e largura conferidos.

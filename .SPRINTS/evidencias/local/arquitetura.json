@@ -1,0 +1,25 @@
+{
+  "modules": {
+    "api": 55,
+    "Kids": 53,
+    "Tutors": 28,
+    "Pro": 29,
+    "Institution": 13,
+    "Admin": 17,
+    "site": 21,
+    "shared": 5
+  },
+  "edges": 459,
+  "consumers": [
+    "Admin",
+    "Institution",
+    "Pro"
+  ],
+  "reviews": [
+    {
+      "file": "auto/Usabilidade/analise-usabilidade.py",
+      "lines": 831
+    }
+  ],
+  "errors": []
+}

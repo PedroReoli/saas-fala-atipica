@@ -1,0 +1,31 @@
+{
+  "format": "Hermes bytecode",
+  "signed": false,
+  "installed": false,
+  "bundles": [
+    {
+      "app": "Kids",
+      "target": "android",
+      "bytes": 3739091,
+      "sha256": "9bafeb84f8200b0a1952cb81fe3005035c8f3db41028d9859ae538a33e1c14ad"
+    },
+    {
+      "app": "Kids",
+      "target": "ios",
+      "bytes": 3733697,
+      "sha256": "ae86a5624f828c741a20b285dc88567ea77d40f7c89239d74e7959ba9c9af694"
+    },
+    {
+      "app": "Tutors",
+      "target": "android",
+      "bytes": 4426321,
+      "sha256": "b5ac346ef6fde4ff000b3e49f3ea7e68b9d17db4451660e82d462a760b783c87"
+    },
+    {
+      "app": "Tutors",
+      "target": "ios",
+      "bytes": 4421048,
+      "sha256": "238808addc10a95539394700d5dbfb24a849e156a4d67e6d91b84688e005a3ad"
+    }
+  ]
+}

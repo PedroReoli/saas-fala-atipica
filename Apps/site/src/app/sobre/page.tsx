@@ -1,160 +1,53 @@
-"use client"
-import { motion } from "framer-motion"
-import { Container } from "@/components/atoms/Container"
-import { Heading } from "@/components/atoms/Heading"
-import { Text } from "@/components/atoms/Text"
-import { Button } from "@/components/atoms/Button"
-import { Navbar } from "@/components/layout/Navbar"
-import { Award, Brain, Users, Heart } from "lucide-react"
+import Image from 'next/image'
+import Link from 'next/link'
+import { metadata as describe } from '@/publication'
 
-export default function SobrePage() {
-  const testimonials = [
-    {
-      quote: "Uma proposta inovadora e emocionalmente poderosa.",
-      author: "Banca Avaliadora UniFOA",
-    },
-    {
-      quote: "Tecnologia que une ciência, empatia e inclusão.",
-      author: "Prof. Dr. Especialista em TEA",
-    },
-    {
-      quote: "Um projeto com potencial real de impacto social.",
-      author: "Coordenador de Curso",
-    },
-  ]
+export const metadata = describe(
+  '/sobre/',
+  'Pedro Lucas e a história do FalaAtípica | Do TCC ao projeto',
+  'Da experiência em família ao TCC de Sistemas de Informação no UniFOA. Conheça a trajetória de Pedro Lucas e leia as reportagens sobre o FalaAtípica.',
+)
 
-  const achievements = [
-    { icon: Award, title: "Aprovado com Excelência", desc: "Aprovado na banca do UniFOA", color: "#1e88e5" },
-    { icon: Brain, title: "Case de Inovação", desc: "Reconhecido em tecnologia assistiva", color: "#43a047" },
-    { icon: Users, title: "Parcerias em Andamento", desc: "Clínicas e escolas do RJ", color: "#fbc02d" },
-    { icon: Award, title: "Expansão Nacional", desc: "Prevista para 2026", color: "#e53935" },
-  ]
-
+export default function About() {
   return (
-    <main className="min-h-screen bg-[#f4f6ff]">
-      {/* Hero - Compacto */}
-      <section className="pt-24 pb-12 bg-gradient-to-br from-[#054776] to-[#1e88e5] relative">
-        <Navbar />
-        <Container maxWidth="lg">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-4">
-            <Heading level={1} color="white">
-              Quando inovação encontra propósito
-            </Heading>
-
-            <Text size="lg" color="white" weight="light" className="max-w-3xl mx-auto">
-              Criado por Pedro Lucas Reis, o FalaAtípica nasceu como um TCC em Sistemas de Informação pelo UniFOA,
-              conquistando elogios por unir tecnologia assistiva, design empático e impacto social real.
-            </Text>
-          </motion.div>
-        </Container>
-      </section>
-
-      {/* Depoimentos - Compacto */}
-      <section className="py-12 bg-[#f4f6ff]">
-        <Container maxWidth="lg">
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ scale: 1.05, y: -5 }}
-                className="bg-white border-2 border-[#1e88e5] rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300"
-              >
-                <div className="text-center space-y-3">
-                  <motion.div
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.6 }}
-                    className="w-12 h-12 bg-[#1e88e5]/10 rounded-full flex items-center justify-center mx-auto"
-                  >
-                    <Heart className="w-6 h-6 text-[#1e88e5]" />
-                  </motion.div>
-
-                  <blockquote className="text-base font-medium text-[#054776] italic">"{testimonial.quote}"</blockquote>
-
-                  <Text size="sm" color="gray" weight="medium">
-                    {testimonial.author}
-                  </Text>
-                </div>
-              </motion.div>
-            ))}
+    <article>
+      <div className="hero">
+        <div className="wrap section split story">
+          <div>
+            <p className="eyebrow">O projeto · Pedro Lucas</p>
+            <h1>Uma pergunta que nasceu <em>em casa.</em></h1>
+            <p className="lead">Como ajudar uma criança a contar o que quer quando as palavras ainda estão chegando?</p>
           </div>
-        </Container>
-      </section>
-
-      {/* Conquistas - Compacto */}
-      <section className="py-12 bg-white">
-        <Container maxWidth="xl">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mb-8"
-          >
-            <Heading level={2} color="primary">
-              De um TCC à transformação social
-            </Heading>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {achievements.map((achievement, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ scale: 1.05, y: -5 }}
-                className="bg-[#f4f6ff] border-2 rounded-xl p-5 text-center hover:shadow-lg transition-all duration-300"
-                style={{ borderColor: achievement.color }}
-              >
-                <motion.div
-                  whileHover={{ rotate: 360 }}
-                  transition={{ duration: 0.6 }}
-                  className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3"
-                  style={{ backgroundColor: `${achievement.color}20` }}
-                >
-                  <achievement.icon className="w-6 h-6" style={{ color: achievement.color }} />
-                </motion.div>
-
-                <Heading level={4} color="primary" className="mb-1 text-base">
-                  {achievement.title}
-                </Heading>
-                <Text size="sm" color="gray">
-                  {achievement.desc}
-                </Text>
-              </motion.div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* CTA - Compacto */}
-      <section className="py-12 bg-gradient-to-r from-[#054776] to-[#1e88e5]">
-        <Container maxWidth="lg">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center space-y-6"
-          >
-            <Heading level={2} color="white">
-              A voz é o primeiro passo para a inclusão
-            </Heading>
-
-            <Text size="base" color="white" className="max-w-2xl mx-auto">
-              O FalaAtípica não nasceu apenas para ensinar palavras. Ele nasceu para reconectar o mundo das crianças com
-              o mundo das possibilidades.
-            </Text>
-
-            <Button variant="secondary" size="lg" href="/parcerias">
-              Acompanhar o desenvolvimento
-            </Button>
-          </motion.div>
-        </Container>
-      </section>
-    </main>
+          <figure>
+            <Image src="/images/pedro-falaatipica.png" width={1024} height={512} priority
+              alt="Pedro Lucas diante da projeção do FalaAtípica, com o símbolo do cérebro colorido." />
+            <figcaption>Pedro Lucas Reis de Oliveira Sousa, criador do FalaAtípica.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div className="wrap section prose">
+        <h2>Uma prima, uma dúvida e o começo da pesquisa</h2>
+        <p>Ao acompanhar uma prima com atraso de fala, Pedro Lucas começou a pesquisar como as crianças desenvolvem a comunicação. Como estudante de Sistemas de Informação no Centro Universitário de Volta Redonda (UniFOA), ele tinha uma pergunta prática. O que um jogo poderia fazer pela conversa entre uma criança e sua família?</p>
+        <h2>O TCC no UniFOA</h2>
+        <p>Pedro levou a pergunta para o Trabalho de Conclusão de Curso (TCC). Pesquisou a literatura e conversou com profissionais para entender o que cada pessoa precisava observar antes, durante e depois de uma brincadeira.</p>
+        <p>A professora Lú Jasmin ajudou a pensar a acessibilidade e a organização das telas. Com o professor Venício, Pedro trabalhou na documentação dos fluxos e das decisões do projeto.</p>
+        <h2>Depois da apresentação</h2>
+        <p>O trabalho continuou. Jogos como Adivinha, Igual ou Diferente, Cena Certa e Palavras ganharam um lugar em uma rotina maior. Se uma criança gosta de formar palavras com figuras, como a família pode contar isso na próxima sessão? Como levar uma sugestão do profissional de volta para casa?</p>
+        <p>Hoje, o projeto em desenvolvimento reúne o Kids, o Tutors, o PRO e o Institution. A API conecta os quatro aplicativos e verifica os vínculos de acesso. A próxima etapa envolve testar essa rotina com profissionais e instituições parceiras.</p>
+        <Link className="text-link" href="/aplicacoes/">Explorar os quatro aplicativos →</Link>
+        <h2 id="imprensa">O FalaAtípica na imprensa</h2>
+        <div className="press">
+          <a href="https://www.unifoa.edu.br/noticias/egresso-plataforma-apoiar-criancas-fala/">
+            <span>UniFOA · 20 de julho de 2026</span>
+            Egresso do UniFOA cria plataforma para apoiar crianças com atraso de fala ↗
+          </a>
+          <a href="https://www.correiodamanha.com.br/sul-fluminense/educacao/2026/07/303632-egresso-do-unifoa-cria-plataforma-de-auxilio-infantil.html">
+            <span>Correio da Manhã · 21 de julho de 2026</span>
+            Egresso do UniFOA cria plataforma de auxílio infantil ↗
+          </a>
+        </div>
+        <Link className="button" href="/patrocinio/">Quero apoiar o projeto</Link>
+      </div>
+    </article>
   )
 }

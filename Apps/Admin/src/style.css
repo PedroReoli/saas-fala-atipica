@@ -1,0 +1,255 @@
+:root {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: #123650;
+  background: #f4f6ff;
+  --ink: #054776;
+  --blue: #0868ab;
+  --line: #d4e2ee;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+body {
+  min-width: 300px;
+}
+h1,
+h2 {
+  color: var(--ink);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+h1 {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+h2 {
+  font-size: 1.35rem;
+}
+button,
+input,
+select {
+  font: inherit;
+  min-height: 46px;
+  border: 1px solid #7996af;
+  border-radius: 10px;
+  padding: 0.63rem 0.9rem;
+  color: inherit;
+  background: white;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--blue);
+  color: white;
+  border-color: transparent;
+  font-weight: 650;
+}
+button.light {
+  background: white;
+  color: var(--ink);
+  border-color: #a4bfd5;
+}
+button:enabled:hover {
+  background: var(--ink);
+  color: white;
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #9c27b0;
+  outline-offset: 3px;
+}
+header,
+.actions,
+nav,
+.buttons,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+header {
+  background: var(--ink);
+  color: white;
+  padding: 1.1rem max(5vw, calc((100% - 1120px) / 2));
+}
+.brand {
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  margin-right: auto;
+}
+header .brand img {
+  background: white;
+  padding: 3px;
+  border-radius: 50%;
+}
+.content {
+  width: min(1120px, 92%);
+  margin: 2rem auto;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.card,
+article,
+dialog {
+  background: white;
+  border: 1px solid var(--line);
+  color: inherit;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px #163a6308;
+  padding: clamp(1rem, 3vw, 1.7rem);
+  overflow-wrap: anywhere;
+}
+article {
+  border-top: 4px solid #1e88e5;
+  font-weight: 600;
+}
+article:nth-child(2) {
+  border-top-color: #43a047;
+}
+article:last-child {
+  border-top-color: #fbc02d;
+}
+strong {
+  display: block;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--ink);
+  margin: 0.25rem 0;
+}
+small,
+p {
+  display: block;
+  color: #465f74;
+  font-weight: 400;
+}
+p {
+  margin: 0.9rem 0;
+}
+.actions {
+  justify-content: space-between;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1rem;
+  background: linear-gradient(155deg, #054776 38%, #e2f0ff 38%);
+}
+.login .card,
+dialog {
+  width: min(100%, 450px);
+  padding: clamp(1.2rem, 4vw, 2.3rem);
+}
+.login .brand {
+  margin-bottom: 2rem;
+  color: var(--ink);
+}
+.google:not(:empty) {
+  margin-top: 1rem;
+}
+form,
+label {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+label {
+  gap: 0.35rem;
+  font-weight: 600;
+}
+input,
+select {
+  font-weight: 400;
+  width: 100%;
+}
+dialog::backdrop {
+  background: #042b4c88;
+}
+[role='alert'] {
+  color: #9b2316;
+}
+[role='status'] {
+  color: #095834;
+}
+@media (max-width: 740px) {
+  .stats,
+  li {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+  header span {
+    display: none;
+  }
+  .content {
+    gap: 1rem;
+    margin: 1rem auto;
+  }
+  nav {
+    gap: 0.35rem;
+  }
+  nav button {
+    flex: auto;
+    padding: 0.6rem;
+  }
+  nav svg {
+    display: none;
+  }
+  article {
+    padding: 0.8rem 1rem;
+  }
+  strong {
+    margin: 0;
+  }
+  .buttons {
+    flex-wrap: nowrap;
+  }
+  li button {
+    justify-self: start;
+  }
+}
+li .buttons {
+  flex-wrap: wrap;
+}
+.control-center {display:grid;gap:1rem;min-width:0;overflow-wrap:anywhere}
+.control-center summary {font-weight:700;cursor:pointer;color:var(--ink)}
+.control-center form {display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin-block:1rem}
+.control-center label {min-width:0;max-width:100%}
+.control-center .card > * + * {margin-top:1rem}

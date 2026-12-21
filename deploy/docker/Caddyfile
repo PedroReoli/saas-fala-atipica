@@ -1,0 +1,49 @@
+{
+	admin off
+}
+(web) {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Cache-Control "no-store"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+	}
+	file_server
+}
+api.{$DOMAIN} {
+	@allowed path /api/health /api/v1/* /socket.io/*
+	handle @allowed {
+		reverse_proxy 127.0.0.1:18401 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto https
+			header_up -Forwarded
+		}
+	}
+	respond 404
+}
+admin.{$DOMAIN} {
+	root * /srv/Admin
+	import web
+}
+pro.{$DOMAIN} {
+	root * /srv/Pro
+	import web
+}
+instituicao.{$DOMAIN} {
+	root * /srv/Institution
+	import web
+}
+kids.{$DOMAIN} {
+	root * /srv/Kids
+	import web
+}
+familia.{$DOMAIN} {
+	root * /srv/Tutors
+	import web
+}
+www.{$DOMAIN} {
+	root * /srv/site
+	import web
+}

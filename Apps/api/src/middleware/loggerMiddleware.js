@@ -1,49 +1,29 @@
-// Middleware de Logging para Express
 const logger = require('../utils/logger');
 
-// Middleware para registrar todas as requisições
-const loggerMiddleware = (req, res, next) => {
-  const startTime = Date.now();
-  
-  // Identificar qual app está fazendo a requisição
-  const identifyApp = () => {
-    const userAgent = req.headers['user-agent'] || '';
-    const referer = req.headers['referer'] || '';
-    const appType = req.body?.appType || req.query?.appType;
-    
-    if (appType) return appType.toLowerCase();
-    if (userAgent.includes('Kids')) return 'kids';
-    if (userAgent.includes('Tutors')) return 'tutors';
-    if (userAgent.includes('Pro')) return 'pro';
-    if (referer.includes('kids')) return 'kids';
-    if (referer.includes('tutors')) return 'tutors';
-    if (referer.includes('pro')) return 'pro';
-    
-    return 'unknown';
-  };
+const clients = new Set(['kids', 'tutors', 'pro', 'institution', 'admin']);
 
-  // Interceptar o método send para capturar a resposta
-  const originalSend = res.send;
-  res.send = function (data) {
-    const responseTime = Date.now() - startTime;
-    
-    // Registrar log
+module.exports = function loggerMiddleware(req, res, next) {
+  const start = performance.now();
+  const client = req.body?.appType ?? req.query?.appType;
+  const app = typeof client === 'string' ? client.toLowerCase() : '';
+
+  res.once('finish', () => {
+    // Somente o padrão declarado pelo roteador, sem parâmetros nem query string.
+    const endpoint = typeof req.route?.path === 'string' ? req.route.path : 'unknown';
+    const elapsed = Math.round(performance.now() - start);
+    if (req.path !== '/api/health') req.app.locals.metrics?.record(res.statusCode, elapsed, req.id, endpoint);
     logger.logRequest({
-      app: identifyApp(),
+      level: res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info',
+      component: 'api',
+      requestId: req.id,
+      app: clients.has(app) ? app : 'unknown',
       method: req.method,
-      endpoint: req.originalUrl || req.url,
+      endpoint,
       status: res.statusCode,
-      responseTime: `${responseTime}ms`,
+      responseTime: `${elapsed}ms`,
       success: res.statusCode >= 200 && res.statusCode < 400,
       error: res.statusCode >= 400 ? `HTTP ${res.statusCode}` : null
     });
-    
-    // Chamar o send original
-    originalSend.call(this, data);
-  };
-  
+  });
   next();
 };
-
-module.exports = loggerMiddleware;
-

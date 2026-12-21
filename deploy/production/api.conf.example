@@ -1,0 +1,11 @@
+NODE_ENV=production
+PORT=18401
+FALA_DB_PATH=/var/lib/fala/app.sqlite
+FALA_CORS_ORIGINS=https://kids.example.invalid,https://familia.example.invalid,https://pro.example.invalid,https://instituicao.example.invalid
+FALA_ADMIN_ORIGIN=https://admin.example.invalid
+FALA_REQUIRE_LICENSE=0
+# Provisionar fora do Git. Valores vazios impedem a inicialização.
+FALA_ADMIN_TOTP_SECRET=
+FALA_MFA_KEY=
+FALA_ADMIN_JWT_SECRET=
+# FALA_GOOGLE_CLIENT_ID=

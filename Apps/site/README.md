@@ -1,13 +1,23 @@
 # FalaAtípica · Site
 
-Site público em Next.js com exportação estática.
+## Jornada comercial
 
-A partir da raiz, siga o [guia de instalação](../../.docs/operations.md) e execute `npm run site`.
+O [PRO](src/app/profissionais/page.tsx) explica a licença e o convite familiar. [Parcerias](src/app/parcerias/page.tsx) recebe propostas de pilotos e [Patrocínio](src/app/patrocinio/page.tsx) apresenta modalidades de apoio. Os [rascunhos](src/contact.ts) abrem no aplicativo de e-mail. Nenhuma conta ou cobrança é criada no site.
 
-[Home](src/app/page.tsx) · [Composição](src/components/templates/LandingPageTemplate.tsx) · [Exportação](next.config.ts)
+A página [Projeto](src/app/sobre/page.tsx) usa a imagem enviada por Pedro e referencia as matérias do [UniFOA](https://www.unifoa.edu.br/noticias/egresso-plataforma-apoiar-criancas-fala/) e do [Correio da Manhã](https://www.correiodamanha.com.br/sul-fluminense/educacao/2026/07/303632-egresso-do-unifoa-cria-plataforma-de-auxilio-infantil.html). Não há download externo ao abrir a página. Não atribuir à pesquisa acadêmica resultados clínicos.
 
-## Verificação local
+## Jornada móvel
 
-Verificar links diretos na saída Apps/site/out. Usar formulários isolados. Não misturar respostas sintéticas com pesquisa real.
+Até 710 px, a página inicial abre uma demonstração interativa com três palavras e imagens do próprio Kids. A atividade roda no navegador, sem conta, pontuação, gravação de áudio ou envio de respostas. O visitante pode tentar de novo ou mudar de página. A barra inferior dá acesso ao início, apps, projeto e contato. A tela de aplicativos agrupa as informações por público e mantém links diretos para cada perfil. No computador, a abertura conserva as telas e o passo a passo.
 
-[Etapa de evolução](../../.SPRINTS/11-site.md) · [Índice de documentação](../../.docs/README.md)
+Veja [início](../../.SPRINTS/evidencias/prontidao/inicio-390.png) e [perfis](../../.SPRINTS/evidencias/prontidao/perfis-390.png). O [teste no navegador](../../scripts/browser/site.cjs) verifica os quatro tamanhos, as três palavras, repetição, troca de perfil, contato, teclado e acessibilidade automatizada. O [teste de imagens](../../scripts/browser/images.cjs) exige decodificação dos arquivos e marca legível sem cortar a palavra.
+
+[Início](src/app/page.tsx) · [Conteúdo dos módulos](src/products.ts) · [Metadados](src/publication.ts) · [Guia de operação](../../.docs/operations.md)
+
+A partir da raiz, use `npm run site` para desenvolvimento e `npm run ops -- build site dev web` para exportar em uma pasta isolada. O pacote não consome dados da API. O endereço do aplicativo de e-mail é o contato público de Pedro. Conferir a titularidade e a disponibilidade antes de publicar. Nenhuma mensagem é enviada pelo site.
+
+Não definir FALA_SITE_ORIGIN no desenvolvimento padrão. A ausência de uma origem válida mantém todas as rotas em noindex. Apenas após validar o domínio, a configuração pode receber uma origem HTTPS sem caminho. O build produz canônica e entradas de sitemap apenas para início, aplicações, sobre, parcerias, profissionais, patrocínio e privacidade. Servir caminhos com barra final, index.html por pasta e status 404 para páginas ausentes.
+
+As imagens em [demo](public/images/demo) são capturas das aplicações com contas sintéticas. Cada roteiro de navegador aceita o caminho do pacote e um caminho de imagem como argumentos. Revisar a imagem antes de incorporá-la. Não substituir por imagens de participantes.
+
+[Ensaios e limitações](../../.SPRINTS/11-site.md)

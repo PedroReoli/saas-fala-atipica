@@ -1,173 +1,96 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
-import { Brain, Gamepad2, Eye, Film } from 'lucide-react-native';
-import { Header } from '../components/Header';
-import { HomeFooter } from '../components/HomeFooter';
-import { COLORS } from '../constants/colors';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { mockAuthService } from '../services/mockAuthService';
+import { Portrait } from '../avatar/Portrait'
+import type { Look } from '../avatar/model'
+import { Logo } from '../components/Logo'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Volume2, VolumeX } from 'lucide-react-native'
+import { Action, Header, Screen } from '../ui'
+import type { GameId } from '../games/types'
+import { orderGames } from '../navigation/preferences'
+import { choices } from './choices'
 
-type DashboardScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
-
-export const DashboardScreen: React.FC = () => {
-  const navigation = useNavigation<DashboardScreenNavigationProp>();
-  const [userName, setUserName] = useState('Criança');
-
-  useEffect(() => {
-    // Buscar nome do usuário logado
-    const currentUser = mockAuthService.getCurrentUser();
-    if (currentUser) {
-      setUserName(currentUser.nome);
-    }
-  }, []);
-
-  const handleNavigateToGame = (gameType: 'igual' | 'cena' | 'adivinha' | 'palavras') => {
-    if (gameType === 'igual') {
-      navigation.navigate('IgualDiferente');
-    } else if (gameType === 'cena') {
-      navigation.navigate('CenaCerta');
-    } else if (gameType === 'adivinha') {
-      navigation.navigate('GuessGame');
-    } else if (gameType === 'palavras') {
-      // Por enquanto, sempre inicia com categoria "animais"
-      // Futuramente pode ter tela de seleção de categoria
-      navigation.navigate('PalavrasGame', { categoryId: 'animais' });
-    }
-  };
-
-  const handleLogout = () => {
-    mockAuthService.logout();
-    
-    // Limpa o histórico de navegação e vai para Login
-    // Isso impede que o usuário volte para Dashboard ao clicar em "voltar"
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Login' }],
-    });
-  };
-
-
-
+type Props = {
+  look: Look
+  open: (panel:'world'|'avatar'|'board'|'routine'|'practice')=>void
+  start: (game: GameId) => void
+  settings: () => void
+  sound: boolean
+  toggle: () => void
+  calm: boolean
+  suggested: GameId[]
+  pending: number
+  achievements: string[]
+}
+export function DashboardScreen({ look, open, start, settings, sound, toggle, pending, achievements, calm, suggested }: Props) {
   return (
-    <SafeAreaView style={styles.container}>
-      <Header 
-        showProfile={true}
-        showLogo={true}
-        userName={userName}
-        onLogout={handleLogout}
-        onNotificationsPress={() => navigation.navigate('Reminders')}
-        showNotifications={true}
-      />
-
-      {/* Conteúdo Principal - Grid 2x2 */}
-      <View style={styles.content}>
-        <View style={styles.gamesGrid}>
-          {/* 1º - Igual-Diferente */}
-          <TouchableOpacity 
-            style={[styles.gameCard, { borderColor: COLORS.YELLOW }]}
-            onPress={() => handleNavigateToGame('igual')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.gameIconContainer, { backgroundColor: '#FFF9E6' }]}>
-              <Eye size={40} color={COLORS.YELLOW} />
-            </View>
-            <Text style={styles.gameTitle}>IGUAL-DIFERENTE</Text>
-          </TouchableOpacity>
-
-          {/* 2º - Cena Certa */}
-          <TouchableOpacity 
-            style={[styles.gameCard, { borderColor: COLORS.RED }]}
-            onPress={() => handleNavigateToGame('cena')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.gameIconContainer, { backgroundColor: '#FFE8E8' }]}>
-              <Film size={40} color={COLORS.RED} />
-            </View>
-            <Text style={styles.gameTitle}>CENA CERTA</Text>
-          </TouchableOpacity>
-
-          {/* 3º - Adivinha */}
-          <TouchableOpacity 
-            style={[styles.gameCard, { borderColor: COLORS.BLUE }]}
-            onPress={() => handleNavigateToGame('adivinha')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.gameIconContainer, { backgroundColor: '#E3F2FD' }]}>
-              <Gamepad2 size={40} color={COLORS.BLUE} />
-            </View>
-            <Text style={styles.gameTitle}>ADIVINHA</Text>
-          </TouchableOpacity>
-
-          {/* 4º - Jogo das Palavras */}
-          <TouchableOpacity 
-            style={[styles.gameCard, { borderColor: COLORS.GREEN }]}
-            onPress={() => handleNavigateToGame('palavras')}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.gameIconContainer, { backgroundColor: '#E8F5E8' }]}>
-              <Brain size={40} color={COLORS.GREEN} />
-            </View>
-            <Text style={styles.gameTitle}>PALAVRAS</Text>
-          </TouchableOpacity>
+    <Screen>
+      <Logo color="#054776" />
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12}}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Meu avatar" onPress={()=>open('avatar')}>
+          <Portrait size={88} {...{look,calm}}/>
+          <Text style={styles.title}>Meu avatar</Text>
+        </Pressable>
+        <View style={{flexShrink:1,gap:8}}>
+          <Action label="Quero dizer" variant="secondary" onPress={()=>open('board')}/>
+          <Action label="Mapa de aventuras" variant="secondary" onPress={()=>open('world')}/>
+          <Action label="Minha rotina"  variant="secondary" onPress={()=>open('routine')}/>
         </View>
       </View>
-
-      <HomeFooter />
-    </SafeAreaView>
-  );
-};
-
+      <Action label="Minhas atividades" variant="secondary" onPress={()=>open('practice')}/>
+      <Header title="Vamos brincar?" subtitle="Escolha uma figura para começar." />
+      <View style={styles.grid}>
+        {orderGames(Object.keys(choices) as GameId[], suggested).map((id) => {
+          const [name, source, backgroundColor] = choices[id]
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={suggested.includes(id) ? undefined : name}
+              onPress={() => start(id)}
+              style={({ pressed }) => [
+                styles.tile,
+                { backgroundColor: calm ? '#fff' : backgroundColor, borderColor: pressed ? '#054776' : calm ? '#dce5ee' : backgroundColor },
+              ]}
+            >
+              {suggested.includes(id) && <Text style={styles.note}>Sugestão da equipe</Text>}
+              <Image source={source} resizeMode="contain" style={styles.image} accessible={false} />
+              <Text style={styles.title}>{name}</Text>
+            </Pressable>
+          )
+        })}
+      </View>
+      {!calm && achievements.map((text) => (
+        <Text style={styles.title} key={text}>
+          ★ {text}
+        </Text>
+      ))}
+      <Action
+        variant="secondary"
+        label={sound ? 'Desligar som' : 'Ligar som'}
+        onPress={toggle}
+        icon={sound ? <Volume2 color="#054776" /> : <VolumeX color="#054776" />}
+      />
+      <Action variant="secondary" label="Área do responsável" onPress={settings} />
+      {pending > 0 && (
+        <Text accessibilityLiveRegion="polite" style={styles.note}>
+          Rodadas salvas neste aparelho para enviar depois: {pending}
+        </Text>
+      )}
+    </Screen>
+  )
+}
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.BACKGROUND_WHITE,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-    justifyContent: 'center',
-  },
-  gamesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 16,
-  },
-  gameCard: {
-    backgroundColor: COLORS.TEXT_WHITE,
-    borderRadius: 16,
-    padding: 16,
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  tile: {
+    width: '48%',
+    minHeight: 142,
+    borderRadius: 24,
+    borderWidth: 3,
+    padding: 8,
     alignItems: 'center',
-    borderWidth: 4,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 5,
-    width: '47%', // 2 cards por linha
-    minHeight: 150,
     justifyContent: 'center',
-    gap: 10,
+    gap: 6,
   },
-  gameIconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  gameTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: COLORS.TEXT_BLACK,
-    textAlign: 'center',
-    letterSpacing: 0.5,
-  },
-});
+  image: { width: '100%', height: 86, borderRadius: 12 },
+  title: { fontSize: 18, fontWeight: '800', color: '#054776', textAlign: 'center' },
+  note: { fontSize: 16, color: '#3c3c3c', textAlign: 'center' },
+})

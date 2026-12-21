@@ -1,0 +1,74 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+action=${1:-help}
+if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$action" != install ] && [ "$action" != check ] && [ "$action" != doctor ]; }; then
+  echo 'Apenas install, doctor e check aceitam um domínio.' >&2; exit 2
+fi
+domain=${2:-localhost}
+if [ -e .fala-domain ]; then
+  [ ! -L .fala-domain ] || exit 2
+  saved=$(cat .fala-domain)
+  if [ "$#" -eq 2 ] && [ "$saved" != "$domain" ]; then
+    echo 'O domínio difere da instalação atual.' >&2; exit 2
+  fi
+  domain=$saved
+fi
+case "$domain" in
+  localhost) export FALA_BIND=127.0.0.1 ;;
+  *) printf '%s\n' "$domain" | LC_ALL=C grep -Exq '([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}' &&
+     [ "$(printf '%s' "$domain" | wc -l)" -eq 0 ] && [ "${#domain}" -le 235 ] || { echo 'Domínio inválido.' >&2; exit 2; }
+     export FALA_BIND=0.0.0.0 ;;
+esac
+export FALA_DOMAIN="$domain"
+compose() { docker compose --env-file /dev/null -f compose.yaml "$@"; }
+maintain() { compose run --rm --no-deps maintenance "$@"; }
+start_stack() {
+  compose up -d --wait --wait-timeout 180
+  echo "Site https://www.$domain | Administração https://admin.$domain"
+}
+diagnose() {
+  command -v docker >/dev/null || { echo 'Docker não encontrado no PATH.' >&2; exit 1; }
+  compose --profile tools config -q || { echo 'Confira a instalação do Compose e o arquivo compose.yaml.' >&2; exit 1; }
+  echo "Configuração válida para $domain ($FALA_BIND)."
+  version=$(docker info --format '{{.ServerVersion}}' 2>/dev/null) || {
+    echo 'Sem acesso ao Docker Engine. Confira o serviço, o contexto do Docker e as permissões do usuário.' >&2
+    exit 1
+  }
+  major=${version%%.*}
+  case "$major" in ''|*[!0-9]*) echo 'Versão do Docker Engine desconhecida.' >&2; exit 1 ;; esac
+  [ "$major" -ge 25 ] || { echo 'Atualize o Docker Engine para a versão 25 ou superior.' >&2; exit 1; }
+  echo "Docker Engine $version acessível."
+}
+case "$action" in
+  doctor) diagnose ;;
+  check) compose --profile tools config -q ;;
+  install)
+    if [ -e .fala-domain ]; then echo 'Instalação existente. Use ./fala up.' >&2; exit 1; fi
+    diagnose
+    compose build api gateway
+    maintain init
+    (set -C; printf '%s\n' "$domain" > .fala-domain)
+    maintain backup
+    start_stack
+    ;;
+  up|upgrade-confirmed)
+    [ -f .fala-domain ] || { echo 'Falta o domínio da instalação. Consulte o guia Docker.' >&2; exit 1; }
+    if [ "$action" = upgrade-confirmed ]; then
+      compose build api gateway
+      compose stop snapshots api
+      maintain migrate-confirmed
+    fi
+    start_stack
+    ;;
+  stop) compose stop ;;
+  status) compose ps && maintain status ;;
+  backup|verify|restore-copy) maintain "$action" ;;
+  local-ca)
+    [ "$domain" = localhost ] || exit 2
+    compose exec -T gateway cat /data/caddy/pki/authorities/local/root.crt
+    ;;
+  *) echo 'Uso: ./fala doctor [domínio] | check [domínio] | install [domínio] | up | stop | status | backup | verify | restore-copy | local-ca | upgrade-confirmed'
+     [ "$action" = help ] || exit 2 ;;
+esac

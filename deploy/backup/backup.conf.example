@@ -1,0 +1,8 @@
+FALA_DB_PATH=/var/lib/fala/app.sqlite
+FALA_BACKUP_KEY_FILE=/etc/fala/backup.key
+FALA_BACKUP_DIR=/var/lib/fala-backup
+FALA_BACKUP_MOUNT=/mnt/fala
+FALA_BACKUP_REMOTE_DIR=/mnt/fala/copies
+FALA_BACKUP_MAX_HOURS=26
+# Exemplo opcional. Definir apenas após aprovação do descarte nos dois diretórios exclusivos.
+# FALA_BACKUP_KEEP_DAYS=30

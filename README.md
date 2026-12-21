@@ -1,48 +1,63 @@
 # FalaAtípica
 
-O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. A próxima versão incluirá uma visão por grupos para escolas e clínicas.
+[Site para celular](.SPRINTS/evidencias/prontidao/inicio-390.png) · [Preview e Push no T3](.docs/operations.md#atalhos-no-t3) · [Preparação de produção](.docs/producao.md) · [Pendências](TODO.md)
 
-**Em desenvolvimento · MVP de demonstração**
+O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. Escolas e clínicas podem organizar equipes e turmas no módulo institucional.
 
-Use dados fictícios e uma rede local isolada. A autenticação é simulada, há gravações em JSON e algumas telas exibem exemplos quando uma consulta falha. Não use prontuários reais.
+**Em desenvolvimento · dados sintéticos**
+
+Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e vínculos. Os aplicativos usam o contrato local com perfis sintéticos. Consulte a [transição](.docs/migration.md). Não use prontuários reais.
 
 [Retomar o trabalho](.SPRINTS/context.md) · [Plano das 12 etapas](.SPRINTS/README.md) · [Documentação](.docs/README.md) · [Guia para o Maia](.docs/operations.md)
+
+A [candidata de desenvolvimento](.docs/producao.md) reúne sete pacotes, incluindo o [painel administrativo](Apps/Admin/README.md). A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
+
+## Docker
+
+Use `./fala check` para validar a configuração local. A primeira instalação privada é feita com `./fala install`. O [guia Docker](.docs/docker.md) descreve a instalação por domínio, o primeiro acesso, os volumes e a recuperação. O ensaio em contêiner continua pendente.
+
+Conheça o [editor de avatar e as rotinas](.docs/avatar.md), o [acompanhamento e o suporte](.docs/acompanhamento.md) e a [autenticação da equipe](.docs/mfa.md).
 
 ## O que existe hoje
 
 | Componente | Tecnologia | Entrada a partir da raiz |
 | --- | --- | --- |
 | [API local](Apps/api/README.md) | Node.js, Express, Socket.IO, Swagger | `npm run api` |
+| [Admin](Apps/Admin/README.md) | React, Vite, TypeScript | `npm run ops -- start Admin` |
 | [Kids](Apps/Kids/README.md) | Expo, React Native, TypeScript | `npm run kids` |
 | [Tutors](Apps/Tutors/README.md) | Expo, React Native, TypeScript | `npm run tutors` |
 | [Pro](Apps/Pro/README.md) | React, Vite, TypeScript | `npm run pro` |
 | [Site](Apps/site/README.md) | Next.js, exportação estática | `npm run site` |
-| [Institution](.SPRINTS/10-institution.md) | Planejado para web | Sem aplicação executável |
+| [Institution](Apps/Institution/README.md) | React, Vite, TypeScript | `npm run institution` |
+
+## Operações
+
+Na raiz, execute `npm run ops` ou abra [FalaAtipica.cmd](FalaAtipica.cmd) no Windows. Comece pela opção 01 e veja o [guia do Maia](.docs/operations.md). Instalação, builds e publicação são operações separadas.
 
 ## Primeiro uso local
 
-Com Git, Node.js e npm disponíveis, abra o terminal na raiz do clone. As versões compatíveis ainda precisam ser confirmadas em instalação limpa. Use uma pasta descartável para experimentar o MVP.
+Use um clone descartável e uma porta livre. A [matriz de execução](.SPRINTS/01-baseline.md) usou Node 22.23.5 e npm 10.9.9 no Linux. Comece pela API na raiz do projeto.
 
-```cmd
+```sh
 node --version
 npm --version
-npm run install:all
-npm run api
+npm --prefix Apps/api ci --include=dev
+npm run ops -- database init
+npm run ops -- database init --confirm
+npm run ops -- start api
 ```
 
-Com a API ativa, abra a [verificação de saúde](http://localhost:3001/api/health) e o [Swagger](http://localhost:3001/api/docs). Em outro terminal na raiz, execute `npm run pro`. Para os aplicativos móveis, confira o [endereço da API por dispositivo](.docs/operations.md) antes do teste. A instalação atual usa `npm install` e pode alterar lockfiles.
+Confira o endereço impresso no terminal. Na porta padrão, abra [health](http://127.0.0.1:3001/api/health) e [Swagger](http://127.0.0.1:3001/api/docs). Se a porta estiver ocupada, siga o [guia de operação](.docs/operations.md) antes de abrir o endereço. Use Ctrl+C para encerrar.
 
-## Validação disponível
+## Validação
 
-```cmd
-npm --prefix Apps/Pro run lint
-npm --prefix Apps/Pro run build
-npm --prefix Apps/site run lint
-npm run build:site
-npm --prefix Apps/site run verify-build
+```sh
+node scripts/check-repository.mjs
+npm run check
+npm --prefix Apps/api test
 ```
 
-São comandos declarados no projeto. O teste da API ainda é um placeholder que falha. O menu `npm run ops`, pacotes móveis assinados e publicação automatizada fazem parte do [plano de operações](.SPRINTS/04-operations.md).
+Consulte [falhas conhecidas e capturas](.SPRINTS/01-baseline.md) e [comandos por pacote](.docs/operations.md). Consulte [limites e testes do menu](.SPRINTS/04-operations.md).
 
 ## Contribuir
 

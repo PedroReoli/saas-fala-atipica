@@ -1,0 +1,54 @@
+FalaAtípica · 21/12/2026 · árvore local sobre 15dd96f
+Linux, Node 22.23.5, bases sintéticas em memória ou temporárias. Sem publicação ou dados de produção.
+
+Configuração e infraestrutura
+./fala check e ./fala check exemplo.com.br passaram. docker compose build --print api gateway confirmou os dois alvos.
+Caddy validate passou com DOMAIN=localhost e exemplo.com.br. Docker Compose 5.6.1.
+docker info recusou acesso ao socket. Imagens e instalação real do Compose não exercitadas.
+node --test --test-concurrency=2 deploy/docker/*.test.mjs deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs deploy/production/*.test.mjs scripts/push-dev.test.mjs scripts/check-reolicode.test.mjs passou nos 23 testes em etapas anteriores à 021.
+Os testes do Docker usam configuração real do Compose, CLI simulada para os comandos de escrita e SQLite real em pasta temporária para inicialização, cifra, restauração e retenção. Os seis foram repetidos após 021.
+Smoke do serviço persistente com Caddy, TLS, WSS, MFA, isolamento de origens e reinício em cópia temporária. Ver ficha 05.
+
+Aplicações
+Build, lint e testes locais dos três painéis. TypeScript, testes e Expo web para Kids e Tutors.
+Site Next com lint, quatro testes e duas exportações. A segunda conferiu a origem fictícia www.example.invalid e os quatro links de entrada.
+scripts/browser/site.cjs passou nas 12 rotas, página ausente, axe, teclado, imagens, links e recarga em 320, 390, 768 e 1440 px.
+Admin e Institution passaram no Chromium com leitura de indicadores, abertura e decisão de protocolo, matrículas, importação atômica e download de extrato sintético.
+PRO passou no Chromium com histórico, atendimento, relatório, retry de agenda após erro 503 e falha de gravação. A saída de impressão foi interceptada.
+Kids com fila cifrada, recarga, duas abas, perda de chave, avatar e PIN. Veja ficha 07.
+Jornada Kids, Tutors e PRO com Socket.IO, mensagem, sugestão de jogo, pausa, expiração e axe.
+Na primeira execução, o filtro de comparação duplicou o texto da rodada e o rótulo obrigatório Assunto tinha asterisco. Os seletores foram especificados e ambos os cenários passaram na repetição.
+Concorrência em loopback antes da 021 com scripts/check-concurrency.cjs. Oito tarefas simultâneas, 48 leituras, 48 gravações, 24 partidas únicas, uma negativa, 97 correlações, p95 de 145 ms. Resultado local sem meta de produção.
+
+Não houve assinatura móvel, teste em aparelho físico, ativação de domínio, envio externo, integração de pagamentos ou certificação de segurança ou privacidade. A candidata integrada exige uma revisão limpa.
+
+Verificação final com 021
+NODE_ENV=test node --test --test-concurrency=2 Apps/api/test/*.test.js passou em 91/91.
+Aplicações por pacote, incluindo a API, 227 testes em etapas. Kids 68, Tutors 29, Pro 26, Institution 5, Admin 4 e site 4.
+npm run check passou em 31/31. Suíte de operação, Compose, scripts e arquitetura repetida em 23/23.
+node scripts/check-concurrency.cjs com oito tarefas, 97 correlações, 24 partidas únicas, p95 de 100 ms e 905 ms de execução. Os ensaios ocorreram com outras tarefas na máquina. Não representam comparação controlada.
+Repetidos Admin e a jornada de três aplicativos no Chromium com os avisos do Tutors, dados comerciais da 021 e fila web protegida. Sem violações nas verificações axe selecionadas. O inventário registrou 179 módulos, 361 dependências locais e zero erros de fronteira ou ciclo.
+
+Rodada 025 em 21/12/2026
+Contrato gerado em memória com 98 operações em 73 caminhos. Inventário com 186 módulos, 379 dependências internas e zero erros estruturais.
+NODE_ENV=test node --test --test-concurrency=2 Apps/api/test/*.test.js passou 95/95 em 159,8 s. Depois da proteção de conversas na recuperação, manutenção e Docker passaram em nova execução de 13/13.
+Testes de Kids 68, Tutors 29, Pro 26, Admin 5, Institution 5. TypeScript e Expo web para os dois clientes móveis. Lint e builds dos três painéis. A limpeza do contador de consultas da agenda foi ajustada e o lint do Pro passou sem o aviso inicial.
+Chromium, API local em memória e portas de loopback. Passaram pro-followup, pro, journey, admin, institution, kids, avatar, settings-pin, queue, tutors, tutors-followup e tutor-pin em scripts/browser. Após nova compilação de Pro com atualização em aba visível, journey e pro-followup passaram novamente. Axe não reportou violações nas telas selecionadas da jornada.
+node scripts/check-concurrency.cjs com 8 tarefas, 48 leituras, 48 gravações, 24 partidas únicas, uma negativa e 97 correlações. p95 de 262 ms em 2604 ms totais durante compilação concorrente. Não é referência de capacidade da VPS.
+npm run check passou em 31/31. ./fala check e ./fala check exemplo.com.br passaram. ./fala doctor encerrou com código 1 por falta de acesso ao Docker Engine após conferir o Compose. Sem publicação, instalação, migração real, dados reais ou alteração de credenciais.
+Site 4/4 e operação 24/24 no comando acima com deploy/docker, hosting, backup, audit, production, push-dev e check-reolicode. Total das suítes por pacote, repositório e operação em etapas, sem somar repetições, 287 testes. node scripts/check-docs.mjs passou em 57 guias e 869 links. git diff --check sem erros.
+
+Swagger Sandbox em memória, 21/12/2026
+NODE_ENV=test node --test Apps/api/test/{sandbox,contract,http}.test.js passou 7/7. Foram conferidos arquivo sentinela inalterado, isolamento entre profissionais, sessão comum e administrativa após reset, origem, controle local, recusa de produção e contrato.
+scripts/browser/sandbox.cjs passou em Chromium com larguras de 390 e 1440 px. npm run check passou 31/31. O inventário com o executável e o painel registra 189 módulos, 383 dependências e zero erros. Não foram repetidas todas as suítes da rodada 025.
+
+Rodada S13–S22 · 21/12/2026 · árvore local até 036
+NODE_ENV=test node --test --test-concurrency=2 Apps/api/test/*.test.js passou 109/109 na repetição final, inclusive demo, integridade e isolamento. Contrato em memória com 94 caminhos e 127 operações.
+NODE_ENV=test npm run check passou 31/31. Site 4/4. Kids 71/71 e Tutors 29/29 com tipos e exportações web. PRO 26/26, Admin 5/5, Institution 5/5 com lint, tipos e builds Vite. Build e lint Admin repetidos após ajuste da medição de volume.
+NODE_ENV=test node --test --test-concurrency=2 Apps/api/test/demo.test.js deploy/docker/*.test.mjs deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs deploy/production/*.test.mjs scripts/push-dev.test.mjs scripts/check-reolicode.test.mjs scripts/sbom.test.mjs passou 30/30 com Caddy local no PATH. Descontado demo já incluído na API, total em etapas 309. Avisos de SQLite experimental e anotação removida pelo Rollup em zod.
+Chromium local com scripts/browser em dez cenários distintos. avatar, sandbox, kids, tutors, admin, pro-followup, pro, institution, journey e tutors-followup. Jornada integrada com Oficina, observação privada, fila, canal e revogação, plano e Socket.IO. Axe sem ocorrências nos recortes Kids, Tutors, PRO e Equipe da jornada. Não equivale a certificação de acessibilidade.
+Inicializador da demonstração verificado programaticamente com senha efêmera, seis portas locais e login fictício. Em verificação adicional, npm run demo em terminal interativo ocultou a entrada, abriu seis portas IPv4 de loopback e retornou HTTP 200 em health. Ctrl+C interrompeu o npm com status 1 e todas as seis portas foram liberadas.
+NODE_ENV=test npm --prefix Apps/api run sandbox:load completou 80 leituras com paralelismo 8 e 1.000 pacientes adicionais em 1.035 ms. p95 de 197 ms no processo local sob carga simultânea.
+./fala check e ./fala check exemplo.com.br passaram. docker compose build --print api gateway conferiu os alvos sem construir imagens. node scripts/sbom.mjs inventariou 2.256 entradas de nove lockfiles. node scripts/check-reolicode.mjs registrou 221 módulos, 459 dependências e zero erros nas regras verificadas.
+Sem deploy, migração real, integração externa ou dados de usuários.
+node scripts/check-docs.mjs passou em 70 guias e 983 links locais. git diff --check sem erros.

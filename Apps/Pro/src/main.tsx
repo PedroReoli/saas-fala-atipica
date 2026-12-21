@@ -1,10 +1,6 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './styles/globals.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+import '../../shared/web/base.css'
+import '../../shared/web/workspace.css'
+import { App } from './App'
+document.body.className = 'fa-app'
+createRoot(document.getElementById('root')!).render(<App />)

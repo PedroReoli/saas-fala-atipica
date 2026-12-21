@@ -1,0 +1,89 @@
+{
+	admin off
+	auto_https off
+	default_sni 127.0.0.1
+	servers {
+		protocols h1 h2
+	}
+}
+
+(local) {
+	bind 127.0.0.1
+	tls ./tls/local.crt ./tls/local.key
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex, nofollow"
+	}
+}
+
+(upstream) {
+	reverse_proxy 127.0.0.1:18401 {
+		header_up -X-Forwarded-For
+		header_up -Forwarded
+	}
+}
+
+https://127.0.0.1:18443 {
+	import local
+
+	@admin {
+		path /api/v1/admin/*
+		header Origin https://127.0.0.1:5175
+	}
+	@product {
+		path /api/v1/* /socket.io/*
+		not path /api/v1/admin/*
+		header_regexp Origin ^https://127[.]0[.]0[.]1:(5173|5174|8081|8082)$
+	}
+	route {
+		handle /api/health {
+			import upstream
+		}
+		handle @admin {
+			import upstream
+		}
+		handle @product {
+			import upstream
+		}
+		respond 403
+	}
+}
+
+https://127.0.0.1:5173 {
+	import local
+	root * ./public/Pro
+	file_server
+}
+
+https://127.0.0.1:5174 {
+	import local
+	root * ./public/Institution
+	file_server
+}
+
+https://127.0.0.1:5175 {
+	import local
+	root * ./public/Admin
+	file_server
+}
+
+https://127.0.0.1:8081 {
+	import local
+	root * ./public/Kids
+	file_server
+}
+
+https://127.0.0.1:8082 {
+	import local
+	root * ./public/Tutors
+	file_server
+}
+
+https://127.0.0.1:18444 {
+	import local
+	root * ./public/site
+	file_server
+}

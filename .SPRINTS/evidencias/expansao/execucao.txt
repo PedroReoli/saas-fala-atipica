@@ -1,0 +1,53 @@
+20/12/2026 · Linux · dados sintéticos · 84f660c197e8a02ce0ef4aaf28f65209036ff436
+npm run candidate · clone limpo · Node v22.23.5
+Repositório · 30
+API · 58
+Kids · 49
+Tutors · 19
+Pro · 17
+Site · 4
+Institution · 5
+Admin · 3
+185 testes aprovados, 0 falhas e 0 ignorados.
+
+{"parallel":8,"reads":48,"writes":48,"uniqueAttempts":24,"denied":1,"correlated":97,"elapsedMs":968,"p95Ms":110}
+ok 320 Kids
+ok 320 Tutors
+ok 320 Pro
+ok 320 Institution
+ok 768 Kids
+ok 768 Tutors
+ok 768 Pro
+ok 768 Institution
+ok 1440 Kids
+ok 1440 Tutors
+ok 1440 Pro
+ok 1440 Institution
+API empacotada OK · 11 migrações e 42 caminhos
+Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário
+Institution OK · turma, prévia, matrícula, revogação e troca de organização
+Admin OK · conta, bloqueio, contrato em centavos, auditoria, axe e logout
+ok 320 9 rotas, recargas, axe, links, teclado e 404
+ok 390 9 rotas, recargas, axe, links, teclado e 404
+ok 768 9 rotas, recargas, axe, links, teclado e 404
+ok 1440 9 rotas, recargas, axe, links, teclado e 404
+Kids OK · pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio
+Tutors OK · troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação
+Kids axe []
+Tutors axe []
+Pro axe []
+Jornada OK · rodada pelo Socket.IO, mensagem, histórico profissional e expiração
+
+node --test deploy/hosting.test.mjs · Caddy em PATH
+ok 1 - separa sete saídas da mesma revisão e rejeita mistura, repetição e alteração
+ok 2 - instância sintética restringe ambiente e origens e autentica Socket.IO e administrador
+ok 3 - configuração restringe endereços e separa as raízes web da API
+ok 4 - Caddy valida configuração e certificado de teste sem iniciar o serviço
+# pass 4
+# fail 0
+# skipped 0
+Seis interfaces, health, bloqueios, login e WSS verificados.
+Caddy e API escutaram em 127.0.0.1. Certificado local verificado.
+Arquivo tar.gz extraído, sete diretórios idênticos aos payloads e checksum conferido.
+Cópia isolada da revisão técnica, CLI database init, seed, backup seal, verify e restore com base sintética na versão 11.
+Bump Kids patch em cópia descartável de 1.0.0 para 1.0.1, Android 2 e iOS 2. Prévia posterior exibiu 1.0.2.

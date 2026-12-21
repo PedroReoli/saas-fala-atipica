@@ -1,0 +1,49 @@
+20/12/2026 · Linux · Node 22.23.5 · testes locais em etapas · dados sintéticos
+Repositório · 31
+ReoliCode · 3
+API · 65
+Kids · 55
+Tutors · 22
+PRO · 18
+Institution · 5
+Admin · 3
+Site · 4
+206 testes aprovados nas suítes indicadas.
+
+{"parallel":8,"reads":48,"writes":48,"uniqueAttempts":24,"denied":1,"correlated":97,"elapsedMs":934,"p95Ms":136}
+
+Site
+Imagens verificadas 20
+Mobile OK 320 três palavras, repetição, quatro perfis e contato
+ok 320 11 rotas, recargas, axe, links, teclado e 404
+Mobile OK 390 três palavras, repetição, quatro perfis e contato
+ok 390 11 rotas, recargas, axe, links, teclado e 404
+ok 768 11 rotas, recargas, axe, links, teclado e 404
+ok 1440 11 rotas, recargas, axe, links, teclado e 404
+
+Kids
+Kids OK · convite, suspensão, pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio
+Imagens verificadas 54
+
+pro
+Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário
+Imagens verificadas 4
+
+admin
+Admin OK · conta, bloqueio, contrato em centavos, auditoria, axe e logout
+Imagens verificadas 1
+
+tutors
+Tutors OK · troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação
+Imagens verificadas 2
+
+institution
+Institution OK · turma, prévia, matrícula, revogação e troca de organização
+Imagens verificadas 1
+
+Jornada
+Kids axe []
+Tutors axe []
+Pro axe []
+Jornada OK · rodada pelo Socket.IO, mensagem, histórico profissional e expiração
+Imagens verificadas 54

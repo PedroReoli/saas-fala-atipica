@@ -1,0 +1,84 @@
+20/12/2026 · Linux · Node v22.23.5 · dados sintéticos
+npm run candidate · clone limpo, SIGTERM no build do Tutors. Retomada manual na mesma revisão, com o mesmo ambiente e verificação de todos os manifestos · 654f6245025105bd4bf96a086bdc8ba92363ee74
+Repositório · 30
+API · 63
+Kids · 54
+Tutors · 22
+Pro · 17
+Site · 4
+Institution · 5
+Admin · 3
+198 testes aprovados. Nenhuma falha ou teste ignorado.
+
+{"parallel":8,"reads":48,"writes":48,"uniqueAttempts":24,"denied":1,"correlated":97,"elapsedMs":1386,"p95Ms":182}
+ok 320 Kids
+ok 320 Tutors
+ok 320 Pro
+ok 320 Institution
+ok 768 Kids
+ok 768 Tutors
+ok 768 Pro
+ok 768 Institution
+ok 1440 Kids
+ok 1440 Tutors
+ok 1440 Pro
+ok 1440 Institution
+API empacotada OK · 12 migrações e 42 caminhos
+Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário
+Imagens verificadas 4
+Institution OK · turma, prévia, matrícula, revogação e troca de organização
+Imagens verificadas 1
+Admin OK · conta, bloqueio, contrato em centavos, auditoria, axe e logout
+Imagens verificadas 1
+Imagens verificadas 19
+Mobile OK 320 três palavras, repetição, quatro perfis e contato
+ok 320 9 rotas, recargas, axe, links, teclado e 404
+Mobile OK 390 três palavras, repetição, quatro perfis e contato
+ok 390 9 rotas, recargas, axe, links, teclado e 404
+ok 768 9 rotas, recargas, axe, links, teclado e 404
+ok 1440 9 rotas, recargas, axe, links, teclado e 404
+Kids OK · pausa, fila, troca, reabertura, recibo perdido, reenvio único e cinco jogos sem áudio
+Imagens verificadas 54
+Tutors OK · troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação
+Imagens verificadas 2
+Kids axe []
+Tutors axe []
+Pro axe []
+Jornada OK · rodada pelo Socket.IO, mensagem, histórico profissional e expiração
+Imagens verificadas 54
+
+node --test deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs
+ok 1 - exporta lotes incrementais sem dados de recursos, retoma sem duplicar e preserva a base
+ok 2 - bloqueia restauração antiga e alteração de linha anterior com último evento idêntico
+ok 3 - recusa montagem inválida, adulteração externa, chave trocada e truncamento do destino
+ok 4 - pseudônimo estável sem expor ator, senha, e-mail ou correlação livre
+ok 5 - cópia em outro volume permite recuperação isolada e detecta atraso e perda de arquivo
+ok 6 - falha fechada sem montagem, concorrência, diretório vinculado e configuração inválida
+ok 7 - retenção opt-in só remove antigas autenticadas e preserva a cópia anterior
+ok 8 - separa sete saídas da mesma revisão e rejeita mistura, repetição e alteração
+ok 9 - instância sintética restringe ambiente e origens e autentica Socket.IO e administrador
+ok 10 - configuração restringe endereços e separa as raízes web da API
+ok 11 - Caddy valida configuração e certificado de teste sem iniciar o serviço
+# pass 11
+# fail 0
+# skipped 0
+
+Verificações operacionais adicionais · 26da5bf · há sobreposição com os testes do repositório
+ok 1 - alerta envia somente metadados autorizados e rejeita redirecionamento
+ok 2 - sonda real em loopback e agregação de um lote sem eco de identificadores
+ok 3 - alerta local chega ao stderr durante falha controlada, seguido de recuperação
+ok 4 - sem destinos arbitrários, redirecionamento ou falso positivo com corpo inválido
+ok 5 - campos inválidos, log vazio e p95 pelo método do posto mais próximo
+ok 6 - monitor reconhece login administrativo e verifica saúde persistente via loopback
+ok 7 - Push só inclui o commit revisado da branch de desenvolvimento e nenhum tag
+ok 8 - Push recusa repositório, branch ou revisão divergente e alterações locais
+# pass 8
+# fail 0
+# skipped 0
+
+Sete diretórios conferidos após extração do pacote de homologação. Chave e certificado fornecidos apenas no teste.
+Seis interfaces, health, bloqueios, login e WSS verificados.
+OK · API empacotada, estado privado, TLS, WSS, MFA, origens, reinício, sessão e logout
+Preview Next.js em 127.0.0.1:18600 · GET / 200 · GET /images/brincar/gato.png 200
+Push verificado com --check e chamadas Git simuladas. Configuração do menu igual à do projeto.
+Site reproduzido 2 18982f57e7dcd2f514e0ce2be7a9cfb74ce6e8a3e0faced7776f9aad65475e70

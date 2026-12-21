@@ -1,0 +1,11 @@
+[Unit]
+Description=FalaAtipica copia cifrada diaria
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+Persistent=true
+RandomizedDelaySec=5min
+Unit=fala-backup@run.service
+
+[Install]
+WantedBy=timers.target

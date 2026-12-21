@@ -30,6 +30,9 @@ export const Logo: React.FC<LogoProps> = ({
     <View style={styles.container}>
       {/* Logo do FalaAtípica */}
       <Image
+        testID="brand-logo"
+        accessible={!showText}
+        accessibilityLabel={showText ? undefined : "FalaAtípica"}
         source={require('../../assets/falaatipica-logo.png')}
         style={[styles.logoImage, { width: icon, height: icon }]}
         resizeMode="contain"

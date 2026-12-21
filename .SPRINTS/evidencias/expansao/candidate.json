@@ -1,0 +1,76 @@
+{
+  "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+  "node": "v22.23.5",
+  "packages": [
+    {
+      "app": "api",
+      "env": "dev",
+      "platform": "server",
+      "version": "2.0.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 176494,
+      "sha256": "ed84ede9549505e64ebe8c56b7ab9ed5445a23864058651abab1b8e7e1af6f41",
+      "path": "api-2.0.0-dev-server-84f660c197e8-1juKwY"
+    },
+    {
+      "app": "Pro",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.0.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 2558016,
+      "sha256": "96a70eea7f2ae740d5319d9c883219643b6d313ced63b17cd8061a3157a20859",
+      "path": "Pro-0.0.0-dev-web-84f660c197e8-idb10u"
+    },
+    {
+      "app": "Institution",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.1.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 377636,
+      "sha256": "2eec52e43ed4de385b2af3c715a97b961f3b478dc54f43131b5915c73b897955",
+      "path": "Institution-0.1.0-dev-web-84f660c197e8-RVIXnX"
+    },
+    {
+      "app": "Admin",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.1.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 331680,
+      "sha256": "e5f80dfd57bf3521480f906a0e00bb7a6d22edbc8db6350e89e1c2fff60927c8",
+      "path": "Admin-0.1.0-dev-web-84f660c197e8-JCVC7S"
+    },
+    {
+      "app": "site",
+      "env": "dev",
+      "platform": "web",
+      "version": "0.1.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 1998093,
+      "sha256": "7ee510361976ea63c0a7ed5042565224644aa0192de7468dcf84fa8c6e79b2ca",
+      "path": "site-0.1.0-dev-web-84f660c197e8-BoC15Z"
+    },
+    {
+      "app": "Kids",
+      "env": "dev",
+      "platform": "web",
+      "version": "1.0.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 16366005,
+      "sha256": "eadcfb9e799cc9453548e95b2294c34372ca498b735e709bd4edd3e2d052d9c4",
+      "path": "Kids-1.0.0-dev-web-84f660c197e8-MW49Sh"
+    },
+    {
+      "app": "Tutors",
+      "env": "dev",
+      "platform": "web",
+      "version": "1.0.0",
+      "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+      "bytes": 3034323,
+      "sha256": "cea29f2fad3225b6450e2573a067bb2ad86d69a43d92c1d8e803b0de6beaeea4",
+      "path": "Tutors-1.0.0-dev-web-84f660c197e8-Tls1Rh"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[Unit]
+OnFailure=fala-alert@%n.service
+Description=FalaAtipica auditoria incremental
+After=local-fs.target remote-fs.target
+
+[Service]
+Type=oneshot
+User=fala
+Group=fala
+WorkingDirectory=/opt/fala
+EnvironmentFile=/etc/fala/audit.conf
+ExecStart=/usr/bin/node /opt/fala/deploy/audit/run.mjs run
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/fala-audit /mnt/fala/audit
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fala-audit

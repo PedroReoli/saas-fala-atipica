@@ -1,0 +1,65 @@
+[
+  {
+    "app": "Admin",
+    "env": "staging",
+    "platform": "web",
+    "version": "0.1.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 331681,
+    "sha256": "7e451be8c16fc01c083a6489373e03b1b4a59651ea5e25e40d49954b6c7642dd"
+  },
+  {
+    "app": "Institution",
+    "env": "staging",
+    "platform": "web",
+    "version": "0.1.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 377637,
+    "sha256": "c7686453a60c6f55b1d21893ccea4694de7a0890e3238768c7dbfae4dd5ea3b1"
+  },
+  {
+    "app": "Kids",
+    "env": "staging",
+    "platform": "web",
+    "version": "1.0.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 16366006,
+    "sha256": "e5c866fb2177f1b2fedd10efd9f2714744891dd652bd834c1e06506e29cb5a18"
+  },
+  {
+    "app": "Pro",
+    "env": "staging",
+    "platform": "web",
+    "version": "0.0.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 2558017,
+    "sha256": "dce5a31dfe247082de4884cc925367a0c1c723c5739a2262b4c5883284c8dc63"
+  },
+  {
+    "app": "Tutors",
+    "env": "staging",
+    "platform": "web",
+    "version": "1.0.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 3034324,
+    "sha256": "669c7f2e67dcb93723ad1725026d7beea7d1866348bdced1b8b8d25b33561c8f"
+  },
+  {
+    "app": "api",
+    "env": "staging",
+    "platform": "server",
+    "version": "2.0.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 176494,
+    "sha256": "ed84ede9549505e64ebe8c56b7ab9ed5445a23864058651abab1b8e7e1af6f41"
+  },
+  {
+    "app": "site",
+    "env": "staging",
+    "platform": "web",
+    "version": "0.1.0",
+    "revision": "84f660c197e8a02ce0ef4aaf28f65209036ff436",
+    "bytes": 1998093,
+    "sha256": "ed2aa8c362537fbd9121f431aac11c9a78a914ab426f2ae8f5afcfe5c5665c86"
+  }
+]

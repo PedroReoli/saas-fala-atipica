@@ -1,0 +1,49 @@
+npm run candidate · e143462c34a7f2c1895781916213a3494ec57dec · Linux · saída 0
+# pass 27
+# fail 0
+# skipped 0
+# Da parada ao health: 181 ms. Até login e leitura de controle: 1283 ms.
+# pass 50
+# fail 0
+# skipped 0
+# pass 33
+# fail 0
+# skipped 0
+# pass 16
+# fail 0
+# skipped 0
+# pass 15
+# fail 0
+# skipped 0
+# pass 4
+# fail 0
+# skipped 0
+# pass 3
+# fail 0
+# skipped 0
+ok 320 Kids
+ok 320 Tutors
+ok 320 Pro
+ok 320 Institution
+ok 768 Kids
+ok 768 Tutors
+ok 768 Pro
+ok 768 Institution
+ok 1440 Kids
+ok 1440 Tutors
+ok 1440 Pro
+ok 1440 Institution
+API empacotada OK · 6 migrações e 29 caminhos
+Pro OK · cadastro, busca, agenda, falha do banco, reabertura, relatório e destinatário
+Institution OK · turma, prévia, matrícula, revogação e troca de organização
+Exportação { bytes: 1998093, files: 71 }
+ok 320 9 rotas, recargas, axe, links, teclado e 404
+ok 390 9 rotas, recargas, axe, links, teclado e 404
+ok 768 9 rotas, recargas, axe, links, teclado e 404
+ok 1440 9 rotas, recargas, axe, links, teclado e 404
+Kids OK · pausa, fila, troca, reabertura, recibo perdido e reenvio único
+Tutors OK · troca, atraso, confirmação consultada pelo Pro, relatório privado e revogação
+Kids axe []
+Tutors axe []
+Pro axe []
+Jornada OK · rodada pelo Socket.IO, mensagem, histórico profissional e expiração

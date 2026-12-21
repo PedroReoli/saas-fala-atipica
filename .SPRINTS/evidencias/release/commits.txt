@@ -1,0 +1,51 @@
+b6507b8 test(api): reproduz falhas de persistência e sincronização do mvp
+caa53e0 docs(sprints): registra matriz de execução e regressões dos clientes
+c4b9e64 chore(repo): separa estado local e confere catálogos e exclusões
+aa5109d fix(api): limita escuta local e remove parâmetros dos logs
+f297b66 fix(pro): centraliza endereço da api e valida configuração de build
+3cca47b fix(mobile): unifica origem de rede e isola bundles da análise de tipos
+72d8fc1 docs(sprints): registra revisão de coesão e validações de ambiente
+b87564c docs(produto): alinha operação e contratos às falhas observadas
+bed0727 test(docs): verifica links e comandos e corrige guias de imagens
+5c30be1 fix(site): remove percentuais internos da apresentação dos módulos
+cb465eb docs(sprints): registra ensaio de instalação em clone limpo
+5be8be5 feat(ops): diagnostica ambiente e inicia processos locais isolados
+619909d feat(ops): verifica integridade e identifica pacotes por revisão
+65b2b1b feat(ops): oferece menu interativo e comandos para automação
+25f3814 docs(ops): registra execução do menu e limites de distribuição
+5bb80f3 feat(api): persiste identidades e sessões revogáveis em base local
+dcaf9d5 feat(api): autoriza vínculos e sincroniza rodadas sem duplicar
+c40d266 feat(api): controla agenda e versões de notas e relatórios por vínculo
+96f9cd7 feat(api): substitui rotas simuladas por contratos v1 com controle de acesso
+2ef2bc1 feat(dados): valida backup e restaura cópia sem reativar sessões
+f356037 feat(ops): integra migrações locais e recuperação em cópia separada
+4ad12ee docs(api): mapeia transição dos contratos e ensaios de recuperação
+dd06705 test(design): exercita quatro jornadas em seis estados e três larguras
+889ff22 feat(mobile): cria ações e estados acessíveis por público
+875682c feat(web): compartilha ações, campos e diálogos acessíveis
+4e961bf docs(sprints): registra cenários de acessibilidade e limitações
+9a9d025 fix(ops): isola cache do expo e confere a origem da api
+c935223 feat(kids): integra seis jogos à fila de rodadas por criança
+706ff81 docs(sprints): registra validação do kids e inicia tutors
+7a90b9e feat(tutors): acompanha atividade e atendimento por perfil autorizado
+4fc0043 docs(sprints): registra validação familiar e inicia pro
+becf0d4 feat(pro): confirma atendimento, notas e relatórios por releitura
+5e150e3 docs(sprints): registra validação do pro e decisão institucional
+7a4ce68 feat(api): isola instituições e protege relatórios coletivos
+06c797a feat(institution): gerencia equipes, turmas e autorizações familiares
+1b1dec6 docs(sprints): registra testes institucionais e inicia site
+6d16a0e feat(site): apresenta jornadas reais e contato sem coleta de dados
+63bbf75 docs(sprints): registra verificação do site e abre homologação
+6c6992b test(api): ensaia reversão de migração e retomada do serviço
+4944119 fix(web): corrige dependências do site e remove ferramentas obsoletas do pro
+0b70255 feat(ops): acompanha saúde da api e alerta falhas de gravação
+bcff226 ci: valida candidata isolada e inspeciona pacotes sem publicar
+6131d95 test(web): verifica idioma e jornada entre jogo, família e profissional
+fca1749 fix(mobile): alinha expo e react native e corrige postcss do metro
+63c419e fix(pro): permite descartar rascunho quando o destinatário sai
+4395d39 test(release): inicia cópia isolada do pacote da api e verifica migrações
+72b0136 chore(repo): remove dependências nativas sem consumidores da raiz
+7fd41a3 fix(release): confere cada manifesto e serializa builds pelo menu
+f436358 fix(api): libera agenda ao encerrar vínculo e distingue ações auditadas
+6da3fd0 fix(pro): orienta o último profissional a aguardar aceite familiar
+e143462 fix(mobile): preserve drafts and reconcile pending rounds after interrupted sync
