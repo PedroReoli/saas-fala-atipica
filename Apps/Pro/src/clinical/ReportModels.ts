@@ -49,3 +49,20 @@ export function appendSection(summary: string, heading: string, text: string) {
   const result = [summary.trimEnd(), heading.trim() + '\n' + text.trim()].filter(Boolean).join('\n\n')
   return result.length <= summaryLimit ? result : null
 }
+
+export const topics = models.flatMap(model =>
+  model.sections.map(([title, prompt]) => ({ title, prompt, area: model.name })),
+)
+
+// Persistimos apenas títulos do catálogo fechado. Observações, nomes e textos livres ficam fora.
+export function selectedTopics(raw: string | null): string[] {
+  if (!raw || raw.length > 2000) return []
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!Array.isArray(value) || value.length > topics.length ||
+      value.some(title => !topics.some(topic => topic.title === title))) return []
+    return [...new Set<string>(value)]
+  } catch {
+    return []
+  }
+}

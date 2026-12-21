@@ -1,3 +1,4 @@
+import manifest from '../../app.json' with { type: 'json' }
 import type { GameId } from '../games/types'
 
 export type Session = {
@@ -134,7 +135,7 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
   async function login(email: string, password: string, invitation = ''): Promise<Session> {
     const code = invitation.trim()
     if (code && !/^[\w-]{43}$/.test(code)) throw new ApiError(400, 'Confira o código de convite do Tutors.')
-    const { token, user, expiresAt } = await request('/login', undefined, { email: email.trim(), password })
+    const { token, user, expiresAt } = await request('/login', undefined, { email: email.trim(), password, client: { app: 'kids', release: manifest.expo.version } })
     if (typeof token !== 'string' || !/^[\w-]{43}$/.test(token)) throw invalid()
     try {
       if (!record(user) || !isId(user.id) || typeof expiresAt !== 'string' || !Number.isFinite(Date.parse(expiresAt))) throw invalid()
@@ -177,11 +178,35 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     return '/children/' + encodeURIComponent(session.childId) + '/attempts'
   }
 
+  async function checkSettings(session: Session, pin?: string): Promise<boolean> {
+    if (!(Date.parse(session.expiresAt) > Date.now())) throw expired()
+    const route = '/children/' + encodeURIComponent(session.childId) + '/settings-pin'
+    if (pin === undefined) {
+      const result = await request(route, session.token)
+      if (typeof result.enabled !== 'boolean') throw invalid()
+      return result.enabled
+    }
+    if (!/^[0-9]{6}$/.test(pin)) throw new ApiError(400, 'Use seis números.')
+    const result = await request(route + '/verify', session.token, { pin })
+    if (result.verified !== true) throw invalid()
+    return true
+  }
+
+  async function practice(session: Session, post?: {task:string; id:string; choice:string}) {
+    if (!(Date.parse(session.expiresAt)>Date.now())) throw expired()
+    const root='/children/'+encodeURIComponent(session.childId)+'/studio/'
+    if(!post) return request(root+'play',session.token)
+    if(!uuid.test(post.task)||!uuid.test(post.id)) throw invalid()
+    const data=await request(root+post.task+'/answers',session.token,{id:post.id,choice:post.choice})
+    if(data.id!==post.id||typeof data.correct!=='boolean') throw invalid()
+    return data
+  }
+
   async function recommendations(session: Session): Promise<GameId[]> {
     if (!(Date.parse(session.expiresAt) > Date.now())) throw expired()
-    const result = await request('/children/' + encodeURIComponent(session.childId) + '/recommendations', session.token)
+    const result = await request('/children/' + encodeURIComponent(session.childId) + '/recommendations?scope=all', session.token)
     const ids = result.games
-    if (!Array.isArray(ids) || ids.length > 5 || new Set(ids).size !== ids.length ||
+    if (!Array.isArray(ids) || ids.length > games.length || new Set(ids).size !== ids.length ||
       !ids.every(id => typeof id === 'string' && games.includes(id))) throw invalid()
     return ids
   }
@@ -261,5 +286,5 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     }
   }
 
-  return { login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations }
+  return { practice, checkSettings, login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations }
 }

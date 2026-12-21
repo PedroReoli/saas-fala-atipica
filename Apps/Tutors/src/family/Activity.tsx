@@ -1,3 +1,4 @@
+import { Calendar } from './Calendar'
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Award, CalendarDays, CheckCircle } from 'lucide-react-native'
@@ -128,6 +129,8 @@ function Progress({ data, window }: { data: Overview; window: ReturnType<typeof 
       )}
       <View style={styles.stack}>
         <Heading>Desde o início</Heading>
+        {window.games.length > 1 && <Text style={styles.title}>Exploraram {window.games.length} brincadeiras diferentes nesta semana!</Text>}
+        {days.filter(day => day.count > 0).length > 1 && <Text style={styles.body}>Vocês voltaram a brincar em dias diferentes. Toda pausa é bem-vinda.</Text>}
         <Text style={styles.body}>{rounds(data.total)} no total.</Text>
         {data.average !== null && <Text style={styles.body}>Média de acertos na primeira tentativa por rodada · {data.average}%</Text>}
         {data.achievements.map(name => (
@@ -154,6 +157,7 @@ export function Activity({ data, section, open, confirm, busy }: Props) {
   if (section === 'Agenda') return (
     <>
       <Text style={styles.subtle}>{zoneLabel}</Text>
+      <Calendar now={now} visits={[...started, ...upcoming].sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} />
       <ScheduleGroup title="Em andamento" items={started} {...visitProps} />
       {!upcoming.length && <QueryState state="empty" message="Nenhum atendimento futuro agendado." />}
       <ScheduleGroup title="Próximos atendimentos" items={upcoming} {...visitProps} />
@@ -199,6 +203,9 @@ export function Activity({ data, section, open, confirm, busy }: Props) {
         )}
         {data.contacts.length > 0 && (
           <Action label="Conversar com o profissional" variant="secondary" onPress={() => open('Mensagens')} />
+        )}
+        {data.contacts.length > 0 && (
+          <Action label="Abrir diário de casa" hint="Escolha o profissional com quem deseja compartilhar um registro" variant="secondary" onPress={() => open('Mensagens')} />
         )}
       </View>
     </>

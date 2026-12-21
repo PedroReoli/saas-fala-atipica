@@ -1,5 +1,7 @@
+import { Support } from './license/Support'
+import { SessionControls } from '../../shared/web/SessionControls'
 import { useEffect, useState } from 'react'
-import { Button, Field, Notice } from '../../shared/web'
+import { AuthenticatorField, Button, Field, Notice } from '../../shared/web'
 import { login, message, type Client, type Child } from './clinical/client'
 import { Access } from './license/Access'
 import { contact } from './license/model'
@@ -41,6 +43,7 @@ export function App() {
     try {
       const current = await login(String(form.get('email')).trim(), String(form.get('password')), () =>
         reset('Acesso interrompido. Confira seus vínculos e entre novamente.'),
+        String(form.get('otp') ?? ''),
       )
       setClient(current)
     } catch (e) {
@@ -87,6 +90,7 @@ export function App() {
           <Field label="Senha">
             <input required name="password" autoComplete="current-password" type="password" />
           </Field>
+          <AuthenticatorField />
           {!!error && <Notice state="error">{error}</Notice>}
           <Button type="submit" busy={busy}>
             Entrar
@@ -102,6 +106,7 @@ export function App() {
           {brand}
           <div className="row">
             {client.user.name}
+            <SessionControls client={client} />
             <Button variant="secondary" onClick={leave}>
               Sair da conta
             </Button>
@@ -125,6 +130,7 @@ export function App() {
             <Dashboard client={client} open={setActive} />
           )}
         </Access>
+        <Support client={client} />
       </main>
     </>
   )

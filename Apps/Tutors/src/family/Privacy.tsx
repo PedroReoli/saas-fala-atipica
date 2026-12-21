@@ -1,3 +1,4 @@
+import { Permissions } from './Permissions'
 import { AccountSummary } from './AccountSummary'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
@@ -46,6 +47,7 @@ export function Privacy({ session }: { session: Session }) {
         representação. Abrir um pedido não apaga dados nem muda vínculos.
       </Text>
       <AccountSummary session={session} />
+      <Permissions session={session} />
       {kind ? (
         <>
           <Text>Enviar pedido de “{labels[kind]}” para análise?</Text>

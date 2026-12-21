@@ -1,8 +1,9 @@
+import { z } from 'zod'
 import { useRef, useState, type FormEvent } from 'react'
 import { CalendarPlus, CheckCircle2 } from 'lucide-react'
 import { Button, Dialog, Field, Notice } from '../../../shared/web'
 import { ApiError, appointmentSchema, type Appointment, type Child, type Client } from './client'
-import { localInput, localSlot, orderedVisits, stateNames, writeVisit, type Change } from './AgendaModel'
+import { nextWeek, localInput, localSlot, orderedVisits, stateNames, writeVisit, type Change } from './AgendaModel'
 
 type Props = {
   client: Client
@@ -16,6 +17,7 @@ type Editor = {
   cancel: boolean
   start: string
   minutes: string
+  weeks?: number
 }
 
 const messages = {
@@ -101,10 +103,44 @@ function PatientSchedule({ client, child, appointments, refresh, select }: Props
     }
   }
 
+  async function apply(path:string, body:object, count?:number) {
+    if (lock.current || needsRefresh) return
+    setError('')
+    setSuccess('')
+    lock.current = true
+    setBusy(true)
+    try {
+      const result = await client.request('/children/'+child.id+path,'POST',body)
+      if (count) z.strictObject({count:z.literal(count)}).parse(result)
+      else z.strictObject({marked:z.literal(true)}).parse(result)
+      if (await reconcile()) {
+        setDraft(undefined)
+        setSuccess(count ? count+' atendimentos agendados.' : 'Falta registrada no Histórico. Horário cancelado na agenda.')
+      }
+    } catch {
+      setError('Confira a agenda antes de repetir. Em uma série, um conflito cancela a criação de todos os horários.')
+      await reconcile()
+    } finally {
+      lock.current=false
+      setBusy(false)
+    }
+  }
+
   function schedule(event: FormEvent) {
     event.preventDefault()
     if (!slot) {
       setError('Confira a duração e escolha um horário local válido e sem ambiguidade.')
+      return
+    }
+    if (draft?.weeks && draft.weeks>1 && !previous) {
+      const slots=[slot]
+      while(slots.length<draft.weeks) {
+        const next=localSlot(nextWeek(slots[slots.length-1].startsAt),draft.minutes)
+        if (!next) return setError('Confira os horários da série e o fuso do aparelho.')
+        slots.push(next)
+      }
+      if (window.confirm('Confirmar os horários?\n'+slots.map(row=>format(row.startsAt)).join('\n')))
+        void apply('/appointments/series',{slots},slots.length)
       return
     }
     void submit(previous ? { action: 'reschedule', slot, previous } : { action: 'create', slot })
@@ -138,8 +174,17 @@ function PatientSchedule({ client, child, appointments, refresh, select }: Props
           )}
           {item.state !== 'cancelled' && (
             <div className="row">
+              <Button variant="secondary" disabled={disabled} onClick={() => {
+                setError('')
+                setSuccess('')
+                setDraft({ cancel: false, start: nextWeek(item.startsAt), minutes: String(item.durationMinutes) })
+              }}>Repetir na semana seguinte</Button>
               {item.state === 'planned' ? (
                 <>
+                  {Date.parse(item.endsAt)<=Date.now() && <Button variant="secondary" disabled={disabled} onClick={()=>{
+                    if(window.confirm('Registrar falta? O horário será cancelado e a ausência ficará no seu histórico.'))
+                      void apply('/followup/'+item.id+'/absence',{version:item.version})
+                  }}>Registrar falta</Button>}
                   <Button disabled={disabled} onClick={() => void submit({ action: 'start', previous: item })}>Iniciar atendimento</Button>
                   <Button variant="secondary" disabled={disabled} onClick={() => edit(item)}>Reagendar</Button>
                   <Button variant="secondary" disabled={disabled} onClick={() => edit(item, true)}>Cancelar atendimento</Button>
@@ -189,6 +234,12 @@ function PatientSchedule({ client, child, appointments, refresh, select }: Props
                 <input type="number" min={5} max={240} step={1} required value={draft.minutes} disabled={busy}
                   onChange={event => setDraft({ ...draft, minutes: event.target.value })} />
               </Field>
+              {!previous && <Field label="Repetição semanal">
+                <select value={draft.weeks??1} disabled={busy} onChange={event=>setDraft({...draft,weeks:Number(event.target.value)})}>
+                  <option value={1}>Uma vez</option>
+                  {[2,3,4,6,8,10,12].map(n=><option key={n} value={n}>{n} semanas</option>)}
+                </select>
+              </Field>}
               {previous?.confirmed && <Notice state="info">A mudança remove a confirmação da família.</Notice>}
               <Button type="submit" disabled={needsRefresh || changed} busy={busy}>{previous ? 'Salvar novo horário' : 'Agendar'}</Button>
             </form>

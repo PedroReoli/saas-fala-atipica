@@ -14,7 +14,10 @@ const profiles = [
   ['Profissionais', NotebookPen],
   ['Instituições', School],
 ] as const
+const apps = {kids:'kids', tutors:'familia', pro:'pro', institution:'instituicao'}
 export default function Applications() {
+  const domain = process.env.FALA_APP_DOMAIN
+  const enabled = domain && /^(localhost|[a-z0-9-]+(?:[.][a-z0-9-]+)+)$/.test(domain)
   return (
     <div className="wrap section apps">
       <p className="eyebrow">Versão em desenvolvimento</p>
@@ -54,6 +57,8 @@ export default function Applications() {
             <Link className="text-link" href={p.id === 'institution' ? '/parcerias/' : '/profissionais/'}>
               {p.id === 'institution' ? 'Propor um piloto' : p.id === 'pro' ? 'Solicitar licença PRO' : 'Como receber um convite'}
             </Link>
+            {enabled && <p><a className="button" href={'https://' + apps[p.id] + '.' + domain}>Entrar no {p.name}</a></p>}
+            {p.id === 'kids' && <p><a className="text-link" href="/images/demo/avatar.png">Ver o editor de avatar</a></p>}
           </div>
           <a
             href={'/images/demo/' + p.id + '.png'}

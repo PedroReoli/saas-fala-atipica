@@ -1,3 +1,4 @@
+import { preferencesForSession } from '../family/reminderRules'
 import { Continuity } from '../family/Continuity'
 import { Privacy } from '../family/Privacy'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -67,6 +68,7 @@ export function AppNavigator() {
 }
 
 function Profiles({ session, leave }: { session: Session; leave: () => void }) {
+  const [preferences] = useState(preferencesForSession)
   const [profiles, setProfiles] = useState<Child[]>()
   const [active, setActive] = useState<Child>()
   const [error, setError] = useState('')
@@ -85,6 +87,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
       try {
         const result = await api.children(session)
         if (ticket !== request.current) return
+        preferences.retain(new Set(result.map(item => item.id)))
         setProfiles(result)
         if (auto && result.length) setActive(result[0])
       } catch (e) {
@@ -92,7 +95,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
           setError(e instanceof Error ? e.message : 'Não foi possível carregar os perfis.')
       }
     },
-    [session],
+    [session, preferences],
   )
   useEffect(() => {
     void list(true)
@@ -120,6 +123,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
     return (
       <Family
         key={active.id}
+        preferences={preferences}
         session={session}
         child={active}
         leave={leave}

@@ -1,8 +1,11 @@
+import { Waiting } from './Followup'
 import { useEffect, useState } from 'react'
 import { Button, Dialog, Field, Notice } from '../../../shared/web'
 import { childSchema, appointmentSchema, message, type Client, type Child, type Appointment } from './client'
 
 export function Dashboard({ client, open }: { client: Client; open: (child: Child) => void }) {
+  const [waiting, showWaiting] = useState(false)
+  const [withoutVisit, filterVisits] = useState(false)
   const [search, setSearch] = useState('')
   const [people, setPeople] = useState<Child[]>()
   const [visits, setVisits] = useState<Appointment[]>([])
@@ -56,7 +59,10 @@ export function Dashboard({ client, open }: { client: Client; open: (child: Chil
     }
   }
   const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  const filtered = people?.filter((c) => normalize(c.name).includes(normalize(search.trim())))
+  const scheduled = new Set(visits.filter(v => v.state === 'planned' && Date.parse(v.startsAt) >= Date.now())
+    .map(v => v.childId))
+  const filtered = people?.filter(c => (!withoutVisit || !scheduled.has(c.id)) &&
+    normalize(c.name).includes(normalize(search.trim())))
   const names = new Map(people?.map((person) => [person.id, person]))
   const today = new Date().toDateString()
   const next = visits.find((v) => v.state === 'planned' && Date.parse(v.startsAt) >= Date.now())
@@ -69,6 +75,8 @@ export function Dashboard({ client, open }: { client: Client; open: (child: Chil
   }
   return (
     <div className="stack">
+      <Button variant="secondary" onClick={() => showWaiting(!waiting)}>{waiting ? 'Fechar espera' : 'Lista de espera'}</Button>
+      {waiting && <Waiting client={client} open={open} />}
       <div className="row between">
         <div>
           <span className="eyebrow">
@@ -162,9 +170,18 @@ export function Dashboard({ client, open }: { client: Client; open: (child: Chil
                 }}
               />
             </Field>
+            <Field label="Próximo atendimento">
+              <select value={withoutVisit ? 'none' : 'all'} onChange={e => {
+                filterVisits(e.target.value === 'none')
+                setLimit(20)
+              }}>
+                <option value="all">Todos os pacientes</option>
+                <option value="none">Sem próxima sessão agendada</option>
+              </select>
+            </Field>
             {!filtered?.length && (
               <Notice state="empty">
-                {search
+                {search || withoutVisit
                   ? 'Nenhum resultado para a busca.'
                   : 'Cadastre o primeiro paciente ou aceite um convite da família.'}
               </Notice>

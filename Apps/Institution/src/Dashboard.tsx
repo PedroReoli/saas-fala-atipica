@@ -1,3 +1,4 @@
+import { Overview } from './Overview'
 import { useState, useEffect } from 'react'
 import { z } from 'zod'
 import { Button, Field, Notice } from '../../shared/web'
@@ -106,6 +107,7 @@ export function Dashboard({ client, org, open }: Props) {
             </Button>
           </div>
         </section>
+        {org.role !== 'pro' && <Overview key={org.id} client={client} org={org} />}
         <aside className="panel stack">
           <h2>Como ler o relatório</h2>
           <p>

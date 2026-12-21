@@ -27,7 +27,9 @@ require('./harness.cjs')(async ({ page, db, password, login, click, capture }) =
   await click('Confirmar vínculo')
   await click('Todos os pacientes')
   await page.getByLabel('Buscar por nome').fill('crianca')
+  await page.route('**/children/child-1/appointments?*',route=>route.fulfill({status:503,json:{error:{code:'BUSY'}}}),{times:1})
   await click('Criança 1')
+  await click('Tentar novamente')
   await click('Agendar atendimento')
   await page
     .locator('input[type=datetime-local]')

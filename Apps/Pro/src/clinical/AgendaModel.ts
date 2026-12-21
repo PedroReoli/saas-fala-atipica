@@ -89,3 +89,10 @@ export async function writeVisit(
   check(persisted)
   return persisted
 }
+
+// Repete a hora civil no calendário local. localSlot ainda rejeita horas ambíguas ou inexistentes.
+export function nextWeek(iso: string) {
+  const civil = new Date(localInput(new Date(iso)) + ':00.000Z')
+  civil.setUTCDate(civil.getUTCDate() + 7)
+  return civil.toISOString().slice(0, 16)
+}

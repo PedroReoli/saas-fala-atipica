@@ -1,3 +1,5 @@
+import { Celebration } from '../avatar/Celebration'
+import type { Look } from '../avatar/model'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, BackHandler, Text, View } from 'react-native'
 import * as Speech from 'expo-speech'
@@ -12,6 +14,9 @@ import { choices } from './choices'
 import { enqueue, type Session, type Attempt } from '../sync'
 
 interface Props {
+  look: Look
+  calm: boolean
+  onSaved: (correct:number,wrong:number)=>void
   session: Session
   game: GameId
   level: number
@@ -21,7 +26,7 @@ interface Props {
   home: () => void
   refresh: () => Promise<void>
 }
-export function PlayScreen({ session, game, level, sound, slow, toggle, home, refresh }: Props) {
+export function PlayScreen({ look, calm, onSaved, session, game, level, sound, slow, toggle, home, refresh }: Props) {
   const [paused, setPaused] = useState(false)
   const [restart, setRestart] = useState(0)
   const [completed, setCompleted] = useState<Attempt>()
@@ -82,6 +87,7 @@ export function PlayScreen({ session, game, level, sound, slow, toggle, home, re
     try {
       await enqueue(session, attempt)
       setSaved(true)
+      onSaved(attempt.correct,attempt.wrong)
       void refresh()
     } catch {
       setSaveError(true)
@@ -110,6 +116,7 @@ export function PlayScreen({ session, game, level, sound, slow, toggle, home, re
   if (completed)
     return (
       <Screen>
+        <View style={{alignItems:'center'}}><Celebration {...{look,calm}} /></View>
         <Header title="Você conseguiu!" subtitle={choices[game][0]} />
         {!saved && !saveError && <QueryState state="loading" message="Salvando neste aparelho…" />}
         {saveError && (

@@ -1,3 +1,4 @@
+import manifest from '../../app.json' with { type: 'json' }
 import { z } from 'zod'
 import { API_BASE_URL } from '../config/api'
 import type { Appointment, Child, Message, Overview, Session } from './types'
@@ -163,7 +164,7 @@ export async function request<T>(
 }
 
 export async function login(email: string, password: string): Promise<Session> {
-  const value = await request('/login', credentials, undefined, 'POST', { email: email.trim(), password })
+  const value = await request('/login', credentials, undefined, 'POST', { email: email.trim(), password, client: { app: 'tutors', release: manifest.expo.version } })
   if (Date.parse(value.expiresAt) <= Date.now()) throw new ApiError(401)
   if (value.user.role !== 'tutor') {
     // Uma credencial válida de outro produto não deve abrir uma sessão no Tutors.

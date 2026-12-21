@@ -1,3 +1,8 @@
+import { Devices } from './Devices'
+import { Commercial } from './Commercial'
+import { Control } from './Control'
+import { Support } from './Support'
+import { Operations } from './Operations'
 import { Sponsorship } from './Sponsorship'
 import { PrivacyAudit } from './PrivacyAudit'
 import { Invoices } from './Invoices'
@@ -7,6 +12,7 @@ import { ShieldCheck, Users, ReceiptText, History, LogOut, RefreshCw, Plus } fro
 import { z } from 'zod'
 import { API_BASE_URL } from './config/api'
 import { Login } from './Login'
+import { Authenticator } from './Authenticator'
 import { Editor, type Edit } from './Editor'
 import {
   client,
@@ -49,8 +55,8 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
   const [result, setResult] = useState<Result>()
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [extra, show] = useState<'sponsor' | 'privacy' | ProLicense>()
-  const [edit, setEdit] = useState<Edit>()
+  const [extra, show] = useState<'control' | 'operations' | 'sponsor' | 'privacy' | 'commercial' | 'support' | 'devices' | ProLicense>()
+  const [edit, setEdit] = useState<Edit | {kind: 'authenticator', row: import('./model').Account}>()
   useEffect(() => {
     const timer = setTimeout(() => leave(expired), Math.max(0, Date.parse(session.expiresAt) - Date.now()))
     const verify = () => {
@@ -140,7 +146,11 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
             <RefreshCw size={17} /> Atualizar
           </button>}
         </div>
-        {extra === 'sponsor' ? <Sponsorship request={request} /> :
+        {extra === 'control' ? <Control request={request} /> : extra === 'operations' ? <Operations request={request} /> :
+          extra === 'commercial' ? <Commercial request={request} /> :
+          extra === 'sponsor' ? <Sponsorship request={request} /> :
+          extra === 'devices' ? <Devices request={request} /> :
+          extra === 'support' ? <Support request={request} /> :
           extra === 'privacy' ? <PrivacyAudit request={request} /> :
           extra ? <Invoices request={request} row={extra} /> :
           <>
@@ -177,7 +187,12 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
               </button>
             )
           })}
+          <button className="light" onClick={() => show('operations')}>Operação e contratos</button>
+          <button className="light" onClick={() => show('control')}>Central de operações</button>
+          <button className="light" onClick={() => show('commercial')}>Comercial</button>
           <button className="light" onClick={() => show('sponsor')}>Patrocínios</button>
+          <button className="light" onClick={() => show('devices')}>Dispositivos e versões</button>
+          <button className="light" onClick={() => show('support')}>Atendimento profissional</button>
           <button className="light" onClick={() => show('privacy')}>Auditoria LGPD</button>
         </nav>
         <section className="card">
@@ -234,6 +249,10 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
                       <span>
                         {proStates[row.status]}
                         {row.monthlyCents !== null && <small>{money(row.monthlyCents)} por mês</small>}
+                        {row.plan && <small>{row.plan.label} · {row.linkedChildren}/{row.plan.childLimit} crianças
+                          {row.plan.kind === 'trial' && ' · Teste gratuito'}
+                          {row.plan.kind === 'coupon' && ' · Cupom ' + row.plan.coupon}
+                        </small>}
                         {row.checkedAt && <small>Conferido em {row.checkedAt.slice(0,10).split('-').reverse().join('/')} UTC · {row.verification === 'registry' ? 'Registro profissional' : 'Formação'}</small>}
                         {row.overdueCents > 0 && <small>Em atraso · {money(row.overdueCents)}</small>}
                         {row.expiresAt && (
@@ -269,13 +288,21 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
                         <b>{row.name}</b>
                         <small>{row.email}</small>
                         <small>Ref. {row.id}</small>
+                        {row.authenticator && <small>{{ pending: 'Autenticador pendente', issued: 'Aguardando primeiro código', confirmed: 'Autenticador confirmado' }[row.authenticator]}</small>}
                       </div>
                       <span>
                         {roles[row.role]} · {row.blocked ? 'Bloqueada' : 'Ativa'}
                       </span>
+                      <div className="actions">
+                      {!row.blocked && row.authenticator && (
+                        <button className="light" onClick={() => setEdit({ kind: 'authenticator', row })}>
+                          Autenticador
+                        </button>
+                      )}
                       <button className="light" onClick={() => setEdit({ kind: 'block', row })}>
                         {row.blocked ? 'Desbloquear' : 'Bloquear'}
                       </button>
+                      </div>
                     </li>
                   ) : 'orgId' in row ? (
                     <li key={row.orgId}>
@@ -334,7 +361,9 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
           )}
         </section>
           </>}
-        {edit && (
+        {edit?.kind === 'authenticator' ? (
+          <Authenticator account={edit.row} request={request} close={() => { setEdit(undefined); open(section, offset) }} />
+        ) : edit && (
           <Editor
             edit={edit}
             request={request}

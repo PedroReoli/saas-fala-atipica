@@ -1,3 +1,7 @@
+import { FamilySpace } from './FamilySpace'
+import { Reminders } from './Reminders'
+import type { preferencesForSession } from './reminderRules'
+import { SettingsPin } from './SettingsPin'
 import { Plan } from './Plan'
 import { Logo } from '../components/Logo'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -12,11 +16,12 @@ import { createDrafts } from './drafts'
 import { ApiError, confirm, load } from './api'
 import type { Appointment, Child, Overview, Session } from './types'
 
-const sections = ['Hoje', 'Progresso', 'Agenda', 'Orientações', 'Mensagens', 'Vínculos'] as const
+const sections = ['Hoje', 'Progresso', 'Agenda', 'Orientações', 'Mensagens', 'Vínculos', 'Em casa'] as const
 type Section = (typeof sections)[number]
-type Props = { child: Child; session: Session; change: () => void; leave: () => void; denied: () => void }
+type Props = { preferences: ReturnType<typeof preferencesForSession>; child: Child; session: Session; change: () => void; leave: () => void; denied: () => void }
 
-export function Family({ child, session, change, leave, denied }: Props) {
+export function Family({ child, session, change, leave, denied, preferences }: Props) {
+  const [flags, setFlags] = useState(() => preferences.get(child.id))
   const [section, open] = useState<Section>('Hoje')
   const [data, setData] = useState<Overview>()
   const [error, setError] = useState('')
@@ -120,6 +125,12 @@ export function Family({ child, session, change, leave, denied }: Props) {
             {notice}
           </Text>
         )}
+        {section === 'Hoje' && data && !error && (
+          <Reminders data={data} flags={flags} onChange={value => {
+            preferences.set(child.id, value)
+            setFlags(value)
+          }} />
+        )}
         {section === 'Orientações' && data && !error && (
           <Plan session={session} childId={child.id} overview={data} />
         )}
@@ -127,6 +138,8 @@ export function Family({ child, session, change, leave, denied }: Props) {
           <QueryState state="error" message={error} onRetry={refresh} />
         ) : !data ? (
           <QueryState state="loading" />
+        ) : section === 'Em casa' ? (
+          <FamilySpace key={child.id} {...{ session, data, denied }} childId={child.id} />
         ) : section === 'Hoje' || section === 'Agenda' || section === 'Progresso' ? (
           <Activity {...{ section, data, open, busy }} confirm={confirmTime} />
         ) : (
@@ -137,6 +150,7 @@ export function Family({ child, session, change, leave, denied }: Props) {
             }}
           />
         )}
+        {section === "Hoje" && !!data && !error && <SettingsPin key={child.id} session={session} childId={child.id} />}
         <Action label="Atualizar" variant="secondary" onPress={refresh} />
         <Action label="Sair da conta" variant="secondary" onPress={leave} />
       </Screen>

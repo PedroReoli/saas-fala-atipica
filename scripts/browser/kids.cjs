@@ -41,6 +41,27 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
   await click('Área do responsável')
   await page.getByText(/Sem conexão com o serviço/).waitFor()
   assert.equal(count(), 0)
+  const pending = () => page.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith('fa:kids:')).map(key => localStorage.getItem(key)))
+  const encrypted = await pending()
+  assert.equal(encrypted.length, 1)
+  assert.match(encrypted[0], /^sealed\.1\.[a-zA-Z0-9+/]+=*$/)
+  assert.doesNotMatch(encrypted[0], /igual-diferente|playedAt|correct/)
+  const protectedKey = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open('fala.kids.queue.v1')
+      open.onsuccess = () => resolve(open.result)
+      open.onerror = reject
+    })
+    const key = await new Promise((resolve, reject) => {
+      const read = db.transaction('keys').objectStore('keys').get('aes-gcm')
+      read.onsuccess = () => resolve(read.result)
+      read.onerror = reject
+    })
+    db.close()
+    return [key.algorithm.name, key.algorithm.length, key.extractable]
+  })
+  assert.deepEqual(protectedKey, ['AES-GCM', 256, false])
   await click('Sair da conta')
   await page.locator('input').first().fill('kid-2@example.invalid')
   await page.locator('input[type=password]').fill(password)
@@ -50,6 +71,9 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
   await page.getByText(/A enviar neste aparelho: 0/).waitFor()
   await click('Sair da conta')
   await button('Entrar').waitFor()
+  await page.reload()
+  await button('Entrar').waitFor()
+  assert.deepEqual(await pending(), encrypted)
   phase = 'lost'
   await login('kid-1')
   await click('Área do responsável')
@@ -63,6 +87,7 @@ require('./harness.cjs')(async ({ page, db, button, click, login, capture, passw
   await page.getByText('Rodadas confirmadas: 1').waitFor()
   await page.getByText(/A enviar neste aparelho: 0/).waitFor()
   assert.equal(count(), 1)
+  assert.deepEqual(await pending(), [])
   assert.deepEqual(sent, [saved.request_id, saved.request_id, saved.request_id])
   await click('Voltar')
   await click('Desligar som')

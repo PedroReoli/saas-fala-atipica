@@ -20,12 +20,12 @@ test('sugestões priorizam jogos sem remover outros ou mudar o catálogo', () =>
 
 test('recomendações limitadas ao perfil recusam jogo estranho, repetido ou excesso', async () => {
   const session = { childId: 'child-1', token: 't', expiresAt: '2099-01-01T00:00:00Z' }
-  const good = ['palavras', 'adivinha']
+  const good = ['palavras', 'adivinha', 'igual-diferente', 'cena-certa', 'monte-a-frase', 'casa-das-rimas']
   const invalid = [['falso'], ['adivinha', 'adivinha'], [null], null,
-    [...good, 'igual-diferente', 'cena-certa', 'monte-a-frase', 'casa-das-rimas']]
+    [...good, ...good]]
   for (const games of [good, ...invalid]) {
     const api = createClient('https://test.invalid/api', {}, async (url, args) => {
-      assert.equal(url, 'https://test.invalid/api/v1/children/child-1/recommendations')
+      assert.equal(url, 'https://test.invalid/api/v1/children/child-1/recommendations?scope=all')
       assert.equal(args.headers.Authorization, 'Bearer t')
       return Response.json({ data: { games } })
     })
@@ -33,4 +33,22 @@ test('recomendações limitadas ao perfil recusam jogo estranho, repetido ou exc
     else await assert.rejects(api.recommendations(session), e => e.status === 502)
     await assert.rejects(api.recommendations({ ...session, expiresAt: '2020-01-01T00:00:00Z' }), e => e.status === 401)
   }
+})
+
+test('ajustes exigem resposta explícita do servidor e PIN apenas no corpo',async()=>{
+  const session={childId:'child-1',token:'t',expiresAt:'2099-01-01T00:00:00Z'}
+  for (const data of [{enabled:false},{enabled:true},{enabled:0},{},{verified:false},{verified:true}]){
+    const api=createClient('https://test.invalid/api',{},async(url,args)=>{
+      assert.ok(!url.includes('015931'))
+      if(args.method==='POST') assert.deepEqual(JSON.parse(args.body),{pin:'015931'})
+      return Response.json({data})
+    })
+    if(typeof data.enabled==='boolean') assert.equal(await api.checkSettings(session),data.enabled)
+    else await assert.rejects(api.checkSettings(session))
+    if(data.verified) assert.equal(await api.checkSettings(session,'015931'),true)
+    else await assert.rejects(api.checkSettings(session,'015931'))
+  }
+  const offline=createClient('https://test.invalid/api',{},async()=>{throw Error()})
+  await assert.rejects(offline.checkSettings(session))
+  await assert.rejects(offline.checkSettings(session,'015931'))
 })

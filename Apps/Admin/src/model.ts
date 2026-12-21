@@ -20,6 +20,7 @@ export const dashboard = z.object({
 export const account = person.extend({
   role: z.enum(['kid', 'tutor', 'pro', 'manager']),
   blocked: z.boolean(),
+  authenticator: z.enum(['pending', 'issued', 'confirmed']).optional(),
 })
 export const license = z.object({
   orgId: id,
@@ -66,6 +67,11 @@ export const ticket = z.object({
 export type Ticket = z.infer<typeof ticket>
 export const proStates = { ...states, pending: 'Aguardando aprovação' }
 export const proLicense = z.object({
+  linkedChildren: count.optional(),
+  plan: z.object({
+    label: id, childLimit: z.int().positive(), kind: z.enum(['standard', 'trial', 'coupon']),
+    discountCents: count.optional(), coupon: id.optional(),
+  }).nullable().optional(),
   proId: id,
   verification: z.enum(['registry','education']).nullable(),
   monthlyCents: count.nullable(),
@@ -137,3 +143,18 @@ export function client(base: string, denied: () => void, token = '') {
   }
 }
 export type Request = ReturnType<typeof client>
+
+export function commercialTerms(data: FormData) {
+  const kind = String(data.get('mode'))
+  const monthlyCents = kind === 'trial' ? 0 : price(String(data.get('monthly')))
+  const discountCents = kind === 'coupon' ? price(String(data.get('discount'))) : 0
+  if (kind === 'coupon' && (!discountCents || discountCents > monthlyCents))
+    throw Error('O desconto deve ser positivo e não pode ultrapassar a mensalidade.')
+  return {
+    monthlyCents,
+    plan: kind === 'none' ? null : {
+      kind, label: String(data.get('planLabel')).trim(), childLimit: Number(data.get('childLimit')),
+      ...(kind === 'coupon' && { coupon: String(data.get('coupon')).toUpperCase(), discountCents }),
+    },
+  }
+}

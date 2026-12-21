@@ -107,3 +107,15 @@ test('agenda prioriza atendimentos abertos, próximos horários e depois o hist�
   assert.deepEqual(orderedVisits(rows, Date.parse(slot.startsAt)).map(row => row.state), ['started', 'planned', 'finished'])
   assert.equal(rows[0].state, 'finished')
 })
+
+test('repetir preserva hora civil na virada do ano e rejeita hora inexistente', async t => {
+  const { nextWeek } = await import('../src/clinical/AgendaModel.ts')
+  const prior = process.env.TZ
+  t.after(() => {
+    if (prior === undefined) delete process.env.TZ
+    else process.env.TZ = prior
+  })
+  process.env.TZ = 'America/New_York'
+  assert.equal(nextWeek('2026-12-28T15:00:00.000Z'), '2027-01-04T10:00')
+  assert.equal(localSlot(nextWeek('2026-03-01T07:30:00.000Z'), '30'), null)
+})

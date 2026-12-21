@@ -1,6 +1,8 @@
+import { ProConditions } from './ProConditions'
 import { useEffect, useRef, useState } from 'react'
 import {
   ticket,
+  commercialTerms,
   proLicense,
   type ProLicense,
   type Ticket,
@@ -53,7 +55,7 @@ export function Editor({
           proLicense,
           {
             version, status, expiresAt,
-            ...(!suspend && { verification: data.get('verification'), monthlyCents: price(String(data.get('monthly'))) }),
+            ...(!suspend && { verification: data.get('verification'), ...commercialTerms(data) }),
           },
           'PUT',
         )
@@ -175,11 +177,7 @@ export function Editor({
                     <option value="education">Conferi formação para atuação sem conselho</option>
                   </select>
                 </label>
-                <label>
-                  Mensalidade PRO em reais (0 para isenção)
-                  <input name="monthly" inputMode="decimal" required
-                    defaultValue={edit.row.monthlyCents === null ? '' : (edit.row.monthlyCents / 100).toFixed(2).replace('.', ',')} />
-                </label>
+                <ProConditions row={edit.row} />
                 <label>
                   Válida até (fim do dia em UTC)
                   <input name="until" type="date" required defaultValue={edit.row.expiresAt?.slice(0, 10)} />

@@ -1,3 +1,4 @@
+import manifest from '../package.json' with { type: 'json' }
 import { z } from 'zod'
 import { transport, ApiError } from '../../shared/web/http'
 import { API_BASE_URL } from './config/api'
@@ -9,8 +10,8 @@ export const organization = z.strictObject({
 })
 export type Organization = z.infer<typeof organization>
 export const person = z.object({ id: z.string(), name: z.string() })
-export async function login(email: string, password: string, denied: () => void) {
-  const result = await transport(API_BASE_URL).request('/login', 'POST', { email, password })
+export async function login(email: string, password: string, denied: () => void, otp = '') {
+  const result = await transport(API_BASE_URL).request('/login', 'POST', { email, password, ...(otp && { otp }), client: { app: 'institution', release: manifest.version } })
   const { user, token, expiresAt } = z
     .object({
       token: z.string().length(43),

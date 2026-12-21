@@ -248,3 +248,8 @@ dialog::backdrop {
 li .buttons {
   flex-wrap: wrap;
 }
+.control-center {display:grid;gap:1rem;min-width:0;overflow-wrap:anywhere}
+.control-center summary {font-weight:700;cursor:pointer;color:var(--ink)}
+.control-center form {display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin-block:1rem}
+.control-center label {min-width:0;max-width:100%}
+.control-center .card > * + * {margin-top:1rem}

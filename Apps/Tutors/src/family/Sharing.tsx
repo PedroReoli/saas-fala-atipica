@@ -1,3 +1,4 @@
+import { TeamSharing } from './TeamSharing'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { randomUUID } from 'expo-crypto'
@@ -5,6 +6,7 @@ import { Action, Field, QueryState } from '../ui'
 import { COLORS } from '../constants/colors'
 import { ApiError, invite, revoke, send } from './api'
 import type { Child, Overview, Session } from './types'
+import { isEntry, journalPrefix, prompts, validMessage } from './home'
 import type { createDrafts } from './drafts'
 
 type Props = {
@@ -111,6 +113,14 @@ type ConversationProps = Props & { contact: Child; change?: () => void }
 function Conversation({ data, session, child, refresh, denied, contact, change, drafts }: ConversationProps) {
   const [draft, setDraft] = useState(() => drafts.read(contact.id))
   const [sent, setSent] = useState(false)
+  const [journal, showJournal] = useState(false)
+  const prompt = prompts.find(([title]) => draft.startsWith(journalPrefix(title)))
+  function edit(value: string) {
+    drafts.edit(contact.id, value)
+    setDraft(value)
+    setSent(false)
+    reset()
+  }
   const { submit, busy, error, reset } = useSubmission(denied)
   const mine = session.user.id
   const messages = data.messages.filter(
@@ -119,9 +129,11 @@ function Conversation({ data, session, child, refresh, denied, contact, change, 
       (item.senderId === contact.id && item.recipientId === mine),
   )
 
+  const visible = journal ? messages.filter(item => isEntry(item, mine)) : messages
+
   function post() {
     const text = draft.trim()
-    if (!text) return
+    if (!validMessage(text)) return
     void submit(
       async () => {
         const requestId = drafts.prepare(contact.id, text, randomUUID)
@@ -151,6 +163,12 @@ function Conversation({ data, session, child, refresh, denied, contact, change, 
             onPress={change}
           />
         )}
+        <Text accessibilityRole="header" style={styles.title}>Diário de casa</Text>
+        <Text style={styles.meta}>Escolha um tema ou escreva livremente. Ao enviar, o registro será compartilhado nesta conversa com {contact.name}. Evite dados de outras pessoas.</Text>
+        {!draft && prompts.map(([title]) => (
+          <Action key={title} label={title} disabled={busy} variant="secondary" onPress={() => edit(journalPrefix(title))} />
+        ))}
+        {prompt && <Text accessibilityLiveRegion="polite" style={styles.text}>{prompt[1]}</Text>}
         <Field
           label={`Mensagem sobre ${child.name}`}
           editable={!busy}
@@ -158,18 +176,13 @@ function Conversation({ data, session, child, refresh, denied, contact, change, 
           multiline
           style={styles.composer}
           value={draft}
-          onChangeText={(value) => {
-            drafts.edit(contact.id, value)
-            setDraft(value)
-            setSent(false)
-            reset()
-          }}
+          onChangeText={edit}
         />
         {!!error && <QueryState state="error" message={error} />}
         {sent && <QueryState state="success" message={`Mensagem enviada para ${contact.name}.`} />}
         <Action
           label={error ? 'Reenviar mensagem' : 'Enviar mensagem'}
-          disabled={!draft.trim()}
+          disabled={!validMessage(draft)}
           busy={busy}
           onPress={post}
         />
@@ -177,8 +190,10 @@ function Conversation({ data, session, child, refresh, denied, contact, change, 
       <Text accessibilityRole="header" style={styles.title}>
         Conversa recente
       </Text>
-      {!messages.length && !sent && <QueryState state="empty" message="Ainda não há mensagens nesta conversa." />}
-      {messages.map((message) => (
+      <Action variant="secondary" label={journal ? 'Toda a conversa' : 'Só meus registros do diário'} onPress={() => showJournal(!journal)} />
+      {journal && !visible.length && <QueryState state="empty" message="Nenhum registro do diário nas mensagens recentes." />}
+      {!journal && !messages.length && !sent && <QueryState state="empty" message="Ainda não há mensagens nesta conversa." />}
+      {visible.map((message) => (
         <View key={message.id} style={styles.panel}>
           <Text style={styles.meta}>
             {message.senderId === mine ? 'Você' : contact.name} · {date(message.createdAt)}
@@ -333,6 +348,7 @@ function Links({ session, child, data, denied, refresh }: Props) {
         <QueryState state="success" message="Vínculo encerrado." />
       )}
       {!contacts.length && <Text style={styles.text}>Ainda não há profissionais vinculados.</Text>}
+      {contacts.length > 1 && <TeamSharing session={session} childId={child.id} denied={denied} />}
       {contacts.map((person) => (
         <Action
           key={person.id}

@@ -88,3 +88,11 @@ export async function saveReport(ctx: Context, change: Change) {
   if (JSON.stringify(confirmation) !== JSON.stringify(saved)) throw Error('Reabra a versão atual do relatório.')
   return saved
 }
+
+export async function printableReport(ctx: Context, expected: Report) {
+  const selected = authorized(ctx, expected)
+  if (selected.appointmentId !== ctx.appointmentId) throw Error('Atendimento incorreto.')
+  const fresh = authorized(ctx, await ctx.client.request<unknown>(resource(ctx) + '/' + selected.id))
+  if (JSON.stringify(fresh) !== JSON.stringify(selected)) throw Error('Reabra a versão atual do relatório.')
+  return { summary: fresh.summary, guidance: fresh.guidance, version: fresh.version }
+}

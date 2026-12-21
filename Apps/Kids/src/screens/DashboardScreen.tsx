@@ -1,3 +1,5 @@
+import { Portrait } from '../avatar/Portrait'
+import type { Look } from '../avatar/model'
 import { Logo } from '../components/Logo'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Volume2, VolumeX } from 'lucide-react-native'
@@ -7,6 +9,8 @@ import { orderGames } from '../navigation/preferences'
 import { choices } from './choices'
 
 type Props = {
+  look: Look
+  open: (panel:'world'|'avatar'|'board'|'routine'|'practice')=>void
   start: (game: GameId) => void
   settings: () => void
   sound: boolean
@@ -16,10 +20,22 @@ type Props = {
   pending: number
   achievements: string[]
 }
-export function DashboardScreen({ start, settings, sound, toggle, pending, achievements, calm, suggested }: Props) {
+export function DashboardScreen({ look, open, start, settings, sound, toggle, pending, achievements, calm, suggested }: Props) {
   return (
     <Screen>
       <Logo color="#054776" />
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12}}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Meu avatar" onPress={()=>open('avatar')}>
+          <Portrait size={88} {...{look,calm}}/>
+          <Text style={styles.title}>Meu avatar</Text>
+        </Pressable>
+        <View style={{flexShrink:1,gap:8}}>
+          <Action label="Quero dizer" variant="secondary" onPress={()=>open('board')}/>
+          <Action label="Mapa de aventuras" variant="secondary" onPress={()=>open('world')}/>
+          <Action label="Minha rotina"  variant="secondary" onPress={()=>open('routine')}/>
+        </View>
+      </View>
+      <Action label="Minhas atividades" variant="secondary" onPress={()=>open('practice')}/>
       <Header title="Vamos brincar?" subtitle="Escolha uma figura para começar." />
       <View style={styles.grid}>
         {orderGames(Object.keys(choices) as GameId[], suggested).map((id) => {

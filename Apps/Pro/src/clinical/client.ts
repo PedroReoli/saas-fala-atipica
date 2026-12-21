@@ -1,3 +1,4 @@
+import manifest from '../../package.json' with { type: 'json' }
 import { z } from 'zod'
 import { ApiError, transport } from '../../../shared/web/http'
 import { API_BASE_URL } from '../config/api'
@@ -16,8 +17,8 @@ export const appointmentSchema = z.strictObject({
   state: z.enum(['planned', 'started', 'finished', 'cancelled']),
 })
 export type Appointment = z.infer<typeof appointmentSchema>
-export async function login(email: string, password: string, denied: () => void) {
-  const result = await transport(API_BASE_URL).request('/login', 'POST', { email, password })
+export async function login(email: string, password: string, denied: () => void, otp = '') {
+  const result = await transport(API_BASE_URL).request('/login', 'POST', { email, password, ...(otp && { otp }), client: { app: 'pro', release: manifest.version } })
   const { token, user, expiresAt } = z
     .object({
       token: z.string().length(43),

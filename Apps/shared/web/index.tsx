@@ -110,3 +110,12 @@ export function Dialog({ open, title, children, onClose }: DialogProps) {
     </dialog>
   )
 }
+
+export function AuthenticatorField() {
+  return (
+    <Field label="Código do autenticador" hint="Obrigatório em produção para profissionais e gestores. No primeiro acesso ou se perder o aparelho, peça a configuração à administração.">
+      <input name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"
+        maxLength={6} placeholder="6 dígitos" />
+    </Field>
+  )
+}

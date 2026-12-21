@@ -3,7 +3,8 @@ import { Button, Dialog, Field, Notice } from '../../../shared/web'
 import { ApiError, childSchema, type Appointment, type Child, type Client } from './client'
 import { ReportGuide, ReviewedAction } from './ReportGuide'
 import { summaryLimit } from './ReportModels'
-import { readReports, saveReport, type Change, type Draft } from './ReportsData'
+import './print.css'
+import { printableReport, readReports, saveReport, type Change, type Draft } from './ReportsData'
 
 type Props = { client: Client; child: Child; appointment: Appointment; dirty: (value: boolean) => void }
 type Snapshot = Awaited<ReturnType<typeof readReports>> & { contacts: Child[] }
@@ -35,6 +36,8 @@ export function Reports(props: Props) {
 }
 
 function ReportEditor({ client, child, appointment, dirty }: Props) {
+  const [letterhead, setLetterhead] = useState('')
+  const [accent, setAccent] = useState('#054776')
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [draft, setDraft] = useState<Draft>()
   const [pending, setPending] = useState('')
@@ -104,6 +107,46 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
     setError('')
     setReview(false)
     setRecipient('')
+  }
+
+  async function print() {
+    if (!current || saving.current || busy || !window.confirm(
+      'Este documento contém informações pessoais. Confira a impressora ou pasta de destino. Uma cópia salva não poderá ser revogada pelo aplicativo. Continuar?',
+    )) return
+    const ticket = ++sequence.current.ticket
+    setBusy(true)
+    const sheet = document.createElement('article')
+    try {
+      const report = await printableReport({ client, childId: child.id, appointmentId: appointment.id }, current)
+      if (ticket !== sequence.current.ticket) return
+      sheet.className = 'fa-report-print'
+      sheet.textContent = [
+        'FalaAtípica · Resumo de atendimento · Versão ' + report.version,
+        child.name + ' · ' + date(appointment.startsAt),
+        'Profissional · ' + client.user.name,
+        report.summary,
+        report.guidance && 'Orientação para a família\n' + report.guidance,
+      ].filter(Boolean).join('\n\n')
+      if (letterhead.trim()) {
+        const heading = document.createElement('h1')
+        heading.textContent = letterhead.trim()
+        heading.style.color = accent
+        heading.style.borderBottom = '2px solid currentColor'
+        sheet.prepend(heading)
+      }
+      document.body.append(sheet)
+      window.print()
+    } catch (e) {
+      if (ticket !== sequence.current.ticket) return
+      if (denied(e)) {
+        setBlocked(true)
+        setSnapshot(undefined)
+      }
+      setError('Não foi possível preparar a impressão. Confira o acesso e a versão do relatório.')
+    } finally {
+      sheet.remove()
+      if (ticket === sequence.current.ticket) setBusy(false)
+    }
   }
 
   async function persist(change: Change) {
@@ -213,6 +256,7 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
             substitui documentos formais da sua profissão.
           </p>
           <ReportGuide
+            owner={client.user.id}
             summary={draft.summary}
             pending={pending}
             setPending={setPending}
@@ -292,6 +336,19 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
                   >
                     Corrigir relatório
                   </Button>
+                  <details>
+                    <summary>Personalizar a cópia impressa</summary>
+                    <Field label="Cabeçalho do consultório">
+                      <input maxLength={80} value={letterhead} onChange={e=>setLetterhead(e.target.value)}/>
+                    </Field>
+                    <Field label="Cor do cabeçalho">
+                      <select value={accent} onChange={e=>setAccent(e.target.value)}>
+                        <option value="#054776">Azul</option><option value="#116448">Verde</option><option value="#47236e">Violeta</option>
+                      </select>
+                    </Field>
+                    <p>Somente nesta impressão. O texto compartilhado permanece igual.</p>
+                  </details>
+                  <Button variant="secondary" onClick={() => void print()}>Imprimir ou salvar PDF</Button>
                   {current.tutorId && (
                     <Button variant="danger" onClick={() => setConfirm({ action: 'revoke', current })}>
                       Revogar acesso

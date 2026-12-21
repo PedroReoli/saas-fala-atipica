@@ -1,10 +1,13 @@
+import { SessionControls } from '../../shared/web/SessionControls'
 import { useEffect, useState } from 'react'
-import { Button, Field, Notice } from '../../shared/web'
+import { AuthenticatorField, Button, Field, Notice } from '../../shared/web'
 import '../../shared/web/base.css'
 import '../../shared/web/workspace.css'
 import { login, message, type Client, type Organization } from './client'
 import { Directory } from './Directory'
 import { Dashboard } from './Dashboard'
+import { Facilities } from './Facilities'
+import { Units } from './Units'
 import { Management } from './Management'
 
 export function App() {
@@ -12,7 +15,7 @@ export function App() {
   const [org, setOrg] = useState<Organization>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [section, open] = useState<'Acompanhamento' | 'Equipe' | 'Grupos'>('Acompanhamento')
+  const [section, open] = useState<'Acompanhamento' | 'Equipe' | 'Grupos' | 'Unidades' | 'Recursos'>('Acompanhamento')
   function reset() {
     setClient(undefined)
     setOrg(undefined)
@@ -27,7 +30,14 @@ export function App() {
     setBusy(true)
     setError('')
     try {
-      setClient(await login(String(form.get('email')).trim(), String(form.get('password')), reset))
+      setClient(
+        await login(
+          String(form.get('email')).trim(),
+          String(form.get('password')),
+          reset,
+          String(form.get('otp') ?? ''),
+        ),
+      )
     } catch (e) {
       setError(message(e))
     } finally {
@@ -68,6 +78,7 @@ export function App() {
           <Field label="Senha">
             <input name="password" type="password" required autoComplete="current-password" />
           </Field>
+          <AuthenticatorField />
           {error && <Notice state="error">{error}</Notice>}
           <Button type="submit" busy={busy}>
             Entrar
@@ -82,6 +93,7 @@ export function App() {
           {brand}
           <div className="row">
             {client.user.name}
+            <SessionControls client={client} />
             <Button variant="secondary" onClick={leave}>
               Sair da conta
             </Button>
@@ -111,19 +123,25 @@ export function App() {
               </Button>
             </div>
             <nav className="row" aria-label="Instituição">
-              {(['Acompanhamento', 'Equipe', 'Grupos'] as const).map((s) => (
-                <Button
-                  key={s}
-                  variant={s === section ? 'primary' : 'secondary'}
-                  aria-current={s === section ? 'page' : undefined}
-                  onClick={() => open(s)}
-                >
-                  {s}
-                </Button>
-              ))}
+              {(['Acompanhamento', 'Equipe', 'Grupos', 'Unidades', 'Recursos'] as const)
+                .filter((s) => (s !== 'Unidades' && s !== 'Recursos') || org.role !== 'pro')
+                .map((s) => (
+                  <Button
+                    key={s}
+                    variant={s === section ? 'primary' : 'secondary'}
+                    aria-current={s === section ? 'page' : undefined}
+                    onClick={() => open(s)}
+                  >
+                    {s}
+                  </Button>
+                ))}
             </nav>
             {section === 'Acompanhamento' ? (
               <Dashboard {...{ client, org, open }} />
+            ) : section === 'Recursos' ? (
+              org.role !== 'pro' && <Facilities client={client} org={org} />
+            ) : section === 'Unidades' ? (
+              org.role !== 'pro' && <Units client={client} org={org} />
             ) : (
               <Management key={section} {...{ client, org, section }} leave={() => setOrg(undefined)} />
             )}

@@ -1,3 +1,6 @@
+import { Followup } from './Followup'
+import { Workshop } from './Workshop'
+import { Team } from './Team'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { Button, Field, Notice } from '../../../shared/web'
@@ -7,10 +10,11 @@ import { Notes } from './Notes'
 import { Reports } from './Reports'
 import { Family } from './Family'
 
+import { Comparison } from './Comparison'
 import { CarePlan } from './CarePlan'
 import { activityNames } from './careModel'
 
-const tabs = ['Agenda', 'Notas', 'Relatórios', 'Atividades', 'Plano', 'Família'] as const
+const tabs = ['Agenda', 'Notas', 'Relatórios', 'Atividades', 'Plano', 'Família', 'Equipe', 'Oficina', 'Histórico'] as const
 type Tab = (typeof tabs)[number]
 type Props = {
   child: Child
@@ -43,17 +47,18 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
           setError(message(e))
           setAppointments(undefined)
         }
-        throw e
+        if (preserve) throw e
       }
     },
     [child.id, client],
   )
+  const invalidate = useCallback(() => {
+    ticket.current++
+  }, [])
   useEffect(() => {
-    void refresh().catch(() => {})
-    return () => {
-      ticket.current = -1
-    }
-  }, [refresh])
+    void refresh()
+    return invalidate
+  }, [refresh, invalidate])
   const eligible =
     appointments
       ?.filter((a) => a.state === 'finished' || (tab === 'Notas' && a.state === 'started'))
@@ -89,7 +94,7 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
         ))}
       </nav>
       {error ? (
-        <Notice state="error" onRetry={() => void refresh().catch(() => {})}>
+        <Notice state="error" onRetry={() => void refresh()}>
           {error}
         </Notice>
       ) : !appointments ? (
@@ -98,6 +103,12 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
         <Agenda {...{ client, child, appointments, refresh: () => refresh(true), select }} />
       ) : tab === 'Plano' ? (
         <CarePlan key={child.id} {...{ child, client, dirty, guard }} />
+      ) : tab === 'Histórico' ? (
+        <Followup key={child.id} {...{child,client}} />
+      ) : tab === 'Oficina' ? (
+        <Workshop key={child.id} {...{child,client,dirty}} />
+      ) : tab === 'Equipe' ? (
+        <Team key={child.id} {...{ child, client, dirty }} />
       ) : tab === 'Família' ? (
         <Family {...{ child, client, back, dirty }} />
       ) : tab === 'Atividades' ? (
@@ -157,7 +168,7 @@ function Activity({ client, child }: Pick<Props, 'client' | 'child'>) {
     setData(undefined)
     setError('')
     client
-      .request('/children/' + child.id + '/attempts?limit=20&offset=' + offset)
+      .request('/children/' + child.id + '/attempts?limit=' + (offset ? 20 : 100) + '&offset=' + offset)
       .then((r) => {
         if (alive) setData(history.parse(r))
       })
@@ -174,7 +185,8 @@ function Activity({ client, child }: Pick<Props, 'client' | 'child'>) {
   return (
     <section className="panel stack">
       <h2>Histórico de jogos</h2>
-      {data.items.map((a) => (
+      {!offset && <Comparison {...data} />}
+      {data.items.slice(0, 20).map((a) => (
         <article className="entry row between" key={a.id}>
           <strong>
             {activityNames.get(a.game) ?? a.game.replaceAll('-', ' ')} · nível {a.level}

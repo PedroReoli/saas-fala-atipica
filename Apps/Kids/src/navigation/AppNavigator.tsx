@@ -1,3 +1,12 @@
+import {Adventure,landscape} from '../world/Adventure'
+import {Customize} from '../support/Customize'
+import {empty} from '../support/custom'
+import { Practice } from '../screens/Practice'
+import { SettingsGate } from './SettingsGate'
+import { Studio } from '../avatar/Studio'
+import { useAvatar } from '../avatar/useAvatar'
+import { Board, Routine } from '../support/Board'
+import { adjust, type Pace } from '../support/rules'
 import { useEffect, useState } from 'react'
 import { Text } from 'react-native'
 import { Action, Header, Screen, QueryState } from '../ui'
@@ -62,6 +71,13 @@ function Home({
 }) {
   const [game, start] = useState<GameId>()
   const [settings, show] = useState(false)
+  const [panel, open] = useState<'world' | 'avatar' | 'board' | 'routine' | 'practice'>()
+  const [adaptive, enable] = useState(false)
+  const [pace, update] = useState<Partial<Record<GameId, Pace>>>({})
+  const [places,decorate]=useState(landscape)
+  const [custom,customize]=useState(empty)
+  const avatar = useAvatar(session)
+  const back = () => open(undefined)
   const prefs = usePreferences(session)
   const { level, sound, slow, calm } = prefs.options
   const [leaving, setLeaving] = useState(false)
@@ -95,11 +111,24 @@ function Home({
         {!leaving && <Action label="Voltar ao início" onPress={leave} />}
       </Screen>
     )
-  if (!prefs.ready) return <Screen><QueryState state="loading" /></Screen>
+  if (!prefs.ready || !avatar.ready) return <Screen><QueryState state="loading" /></Screen>
+  if (panel === 'practice') return <Practice {...{session,back,sound,slow,calm}} />
+  if (panel==='world') return <Adventure look={avatar.look} {...{calm,back,places}} update={decorate}/>
+  if (panel === 'avatar') return <Studio {...{ avatar, calm, back }} />
+  if (panel === 'board') return <Board phrases={custom.phrases} {...{ sound, slow, calm, back }} />
+  if (panel === 'routine') return <Routine custom={custom.tasks} back={back} />
   if (game)
     return (
       <PlayScreen
-        {...{ game, level, sound, slow, toggle, session }}
+        {...{ game, sound, slow, toggle, session, calm }}
+        look={avatar.look}
+        level={pace[game]?.level ?? level}
+        onSaved={(correct, wrong) => {
+          if (adaptive) update(prev => ({
+            ...prev,
+            [game]: adjust(prev[game] ?? { level, streak: 0 }, correct, wrong),
+          }))
+        }}
         home={() => start(undefined)}
         refresh={progress.refresh}
       />
@@ -108,6 +137,7 @@ function Home({
     return (
       <Screen>
         <Header title="Área do responsável" subtitle={session.name} onBack={() => show(false)} />
+        <SettingsGate session={session} close={() => show(false)}>
         <Text style={{ fontSize: 18 }}>Como brincar</Text>
         <Action variant="secondary" disabled={prefs.saving} label={sound ? 'Desligar som' : 'Ligar som'} onPress={toggle} />
         <Action variant="secondary" disabled={prefs.saving} label={slow ? 'Usar voz normal' : 'Usar voz mais lenta'}
@@ -122,9 +152,15 @@ function Home({
             label={['Começar', 'Explorar', 'Desafiar'][n - 1] + (level === n ? ' ✓' : '')}
             variant={level === n ? 'primary' : 'secondary'}
             disabled={prefs.saving}
-            onPress={() => prefs.change({ level: n })}
+            onPress={() => { update({}); prefs.change({ level: n }) }}
           />
         ))}
+        <Action label={adaptive ? 'Usar dificuldade fixa' : 'Adaptar nesta sessão'} variant="secondary"
+          onPress={()=>{enable(!adaptive); update({})}}/>
+        <Text>O ajuste é separado por jogo. Duas rodadas seguidas sem erro aumentam um nível. Dois erros na mesma rodada reduzem um nível. Sair ou trocar o nível reinicia o ajuste.</Text>
+        <Customize custom={custom} save={customize}/>
+        <Action label="Apagar meu avatar" variant="secondary" busy={avatar.busy} onPress={() => void avatar.save(null)} />
+        {!!avatar.message && <Text accessibilityLiveRegion="polite">{avatar.message}</Text>}
         {prefs.native ? (
           <>
             <Action label="Salvar neste aparelho" busy={prefs.saving} onPress={() => prefs.save()} />
@@ -140,13 +176,14 @@ function Home({
         {!!notice && <Text>{notice}</Text>}
         {!!problem && <Text>{problem}</Text>}
         {!!progress.error && <QueryState state="error" message={progress.error} />}
+        </SettingsGate>
         <Action label="Sincronizar" busy={progress.busy} onPress={progress.refresh} />
         <Action label="Sair da conta" variant="secondary" onPress={leave} />
       </Screen>
     )
   return (
     <DashboardScreen
-      {...{ start, sound, toggle, calm }}
+      {...{ start, sound, toggle, calm, open }} look={avatar.look}
       suggested={progress.suggested}
       settings={() => show(true)}
       pending={progress.pending}

@@ -1,0 +1,12 @@
+.fa-report-print { display: none; }
+@media print {
+  body.fa-app > * { display: none !important; }
+  body.fa-app > .fa-report-print {
+    display: block !important;
+    color: black;
+    background: white;
+    font: 12pt/1.5 sans-serif;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}

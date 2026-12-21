@@ -11,7 +11,7 @@ const report = z.strictObject({
   next: z.int().nullable(),
 })
 const sources = { admin: 'Administração', account: 'Conta', system: 'Sem identidade' }
-const groups = { denial: 'Recusas', privacy: 'Privacidade', commercial: 'Licenças e patrocínios', all: 'Todos os eventos' }
+const groups = { security: 'Acessos e autenticação', support: 'Atendimento profissional', denial: 'Recusas', privacy: 'Privacidade', commercial: 'Licenças e patrocínios', all: 'Todos os eventos' }
 
 export function PrivacyAudit({ request }: { request: Request }) {
   const [result, setResult] = useState<z.infer<typeof report>>()
