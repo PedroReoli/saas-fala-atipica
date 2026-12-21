@@ -61,3 +61,30 @@ Na [aprovação](../Apps/api/ADMIN.md), o Admin confirma a conferência de regis
 - Node em Apps/api com test/admin.test.js e test/contract.test.js confirmou 14 testes. Inclui migração comercial, acesso cruzado, valor inválido, competência duplicada, concorrência por versão, atraso UTC, renovação sem alterar faturas antigas e baixa auditada uma única vez.
 - Passaram lint, tipos e build do PRO e do Admin com VITE_API_BASE_URL de loopback em 18309. O primeiro build do Admin sem variável foi recusado como previsto. O teste de validação de resposta usou tamanho de página errado na primeira execução e foi corrigido para os 20 registros do contrato. Suítes locais com 20 testes no PRO e 4 no Admin.
 - O [roteiro do Admin](../scripts/browser/admin.cjs) passou em Chromium com dados sintéticos. Exercitou análise do pedido, conferência, emissão, baixa, consulta do titular pela API, suspensão e axe. A checagem de habilitação continua humana e a receita individual não é somada ao indicador institucional. Sem gateway, validação de conselho externo ou migração de bases reais.
+
+### 21/12/2026 · Acompanhamento profissional local
+
+[Contrato e limites](../.docs/acompanhamento.md). Filtro de pacientes sem próxima sessão, repetição com confirmação individual, roteiro de anamnese, onze propostas de atividade, comparação por período, seleção personalizada de tópicos e preparação segura de impressão.
+
+- Em Apps/Pro, passaram npm --prefix Apps/Pro test com 26 casos, npm --prefix Apps/Pro run lint e npm --prefix Apps/Pro run build com VITE_API_BASE_URL em loopback na porta 18309. No início, o build rejeitou a variável ausente. O TypeScript também identificou uma função de impressão ainda sem botão, corrigida antes do build final. Rollup avisou sobre comentários de otimização de uma dependência.
+- O [roteiro principal](../scripts/browser/pro.cjs) passou em Chromium e confirmou quatro imagens. O primeiro teste complementar não reconheceu o asterisco de campo obrigatório e recebeu ajuste de seletor.
+- A biblioteca preenche o rascunho. O profissional confirma cada alteração. A versão impressa tem destino controlado pelo sistema operacional. A auditoria atesta a releitura do relatório na API, sem confirmação de arquivo ou impressão física.
+- O [teste complementar](../scripts/browser/pro-followup.cjs) passou após o ajuste em Chromium com API em memória. Exercitou os períodos, aplicação de uma proposta em privado, personalização do modelo e preparação da folha de impressão com interceptação de window.print.
+
+### 21/12/2026 · Atendimento profissional
+
+- [Suporte por assunto](../.docs/acompanhamento.md) entre Pro e Admin com migração 020, quatro operações, uma solicitação aberta por conta e assunto, histórico paginado e transições auditadas.
+- Em Apps/api, NODE_ENV=test node --test test/support.test.js test/contract.test.js passou em seis casos. Foram exercitados acesso negado, isolamento de contas, rejeição de texto, repetição simultânea, transições inválidas e rollback ao falhar a auditoria.
+- Pro e Admin passaram nas verificações equivalentes a npm --prefix Apps/Pro run lint, npm --prefix Apps/Pro run build com destino temporário e npm --prefix Apps/Pro test com 26 e quatro casos respectivamente. No ensaio integrado seguinte, a abertura no PRO e as decisões no Admin passaram pelo Chromium. A validação da agenda também simulou uma falha HTTP e recuperação por nova tentativa.
+
+## Objetivos simultâneos · 21/12/2026
+
+[Plano por profissional e histórico privado](../.docs/objetivos.md) implementado em Pro, Tutors, Kids e API. Em ambiente sintético, `NODE_ENV=test node --test Apps/api/test/care-plan.test.js` passou 2/2, incluindo migração com registro existente, pausa automática, acesso revogado, visibilidade, isolamento do histórico e conflito. `NODE_ENV=test node --test Apps/Pro/test/care.test.mjs Apps/Kids/test/preferences.test.mjs` passou 6/6. TypeScript em Pro passou. Lint Pro sem erros, com aviso na limpeza de efeito em Patient.tsx durante a rodada. O cenário de navegador foi ampliado em [pro-followup.cjs](../scripts/browser/pro-followup.cjs) para a rodada integrada. Sem migração de dados reais.
+
+## 21/12/2026 · Equipe
+
+A aba Equipe apresenta as [conversas autorizadas](../.docs/conversas.md) do paciente. Lint sem avisos após ajuste na limpeza da agenda, 26 testes e build passaram. No Chromium, o autor enviou a mensagem, o segundo profissional leu e perdeu o acesso após o encerramento pelo Tutors. A atualização automática a cada 30 segundos usa apenas a aba visível. A jornada testa também a atualização manual.
+
+## 21/12/2026 · Oficina e retorno à consulta
+
+[Oficina](../.docs/studio.md) cobre edição, envio, resposta no Kids e resultados privados. A guia Histórico inclui preparo local da consulta, linha do tempo e espera. Agenda permite série com revisão de datas e registro de falta. Relatórios permitem cabeçalho na impressão. TypeScript e lint do PRO passaram. Dos 26 testes, dois inicialmente recusaram login com o ambiente de produção herdado. Repetição com NODE_ENV=test passou 26/26. A [jornada sintética](../scripts/browser/journey.cjs) ganhou seleção de figura, envio e lista de espera. A primeira execução de testes da API encontrou uma migração paralela incompleta. Após correção, studio, followup e contract passaram 4/4. O prazo é de validade da atividade com quantidade total de rodadas. Não há recorrência diária automática de prescrição nem carregamento de imagens externas.

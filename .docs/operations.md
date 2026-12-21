@@ -1,5 +1,15 @@
 # Operação local para o Maia
 
+Para abrir os cinco aplicativos com contas de teste e API em memória, use `npm run demo`. Consulte [portas, contas, simulação de falhas e carga](laboratorio.md).
+
+## Simular a API sem banco persistente
+
+Use o [Sandbox do Swagger](api.md#swagger-descartável) para testar gravações, permissões e consultas com perfis fictícios. Ele funciona de forma independente da instalação local.
+
+## Instalação isolada
+
+O [guia do Docker](docker.md) descreve a validação sem iniciar serviços, os comandos para implantação autorizada e o ensaio de restauração. Não misture o banco do menu de desenvolvimento com os volumes Compose.
+
 ## Atalhos no T3
 
 No projeto FalaAtípica, **Preview** inicia o site Next.js com recarga em [127.0.0.1:18600](http://127.0.0.1:18600/). A demonstração de sílabas funciona sem a API. Revise o tamanho do painel ou escolha um aparelho no navegador para ver o modo celular. Pare a tarefa antes de gerar o build do site no mesmo clone. Os dois modos escrevem na pasta .next.

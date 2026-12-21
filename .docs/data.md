@@ -1,8 +1,12 @@
 # Dados, acesso e privacidade
 
-A [migração 012](../Apps/api/migrations/012-admin-totp.sql) registra um resumo da chave TOTP e o último intervalo usado. A [fila nativa](../Apps/Kids/README.md) protege novas gravações. Confira [backup](backup.md) e [auditoria](auditoria.md) para a custódia dos arquivos e as limitações do modelo.
+A revisão 036 amplia os registros de [família](familia.md), [oficina](studio.md), [observações](objetivos.md), [recursos](recursos.md), [comercial](comercial.md) e [operações](central.md). Consulte o [inventário para avaliação de impacto](impacto.md) e a [compatibilidade](compatibilidade.md).
+
+A [migração 012](../Apps/api/migrations/012-admin-totp.sql) registra um resumo da chave TOTP e o último intervalo usado. As [filas de rodadas](../Apps/Kids/README.md) protegem novas gravações. A proteção web depende do perfil e da origem. O PIN de ajustes não autentica um responsável. Confira [backup](backup.md) e [auditoria](auditoria.md) para a custódia dos arquivos e as limitações do modelo.
 
 [Arquitetura](architecture.md) · [Contrato da API](api.md) · [S05](../.SPRINTS/05-api-data.md)
+
+As migrações 022 a 025 incluem alocações por [unidade](unidades.md), [condições da licença](pro-plans.md), [revisões privadas de objetivos](objetivos.md) e [autorizações e mensagens entre profissionais](conversas.md). A restauração encerra as conversas na cópia. A política de retenção desses dados e dos backups continua em revisão.
 
 ## Decisão local de engenharia · 20/12/2026
 

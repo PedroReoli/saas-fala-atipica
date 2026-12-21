@@ -62,3 +62,7 @@ Conferidos em miniaturas os desenhos e cenas do Kids, a correspondência das tr�
 ### 20/12/2026 · Privacidade e portal
 
 O [aviso de privacidade](evidencias/equipe/privacidade-390.png) distingue demonstração, aplicativos e patrocínio e oferece um rascunho de contato. Conferidas as matérias previamente autorizadas no teste de links. Passaram lint, quatro testes de publicação, build estático, 12 rotas, 404, navegação por teclado, 20 imagens e axe a 320, 390, 768 e 1440 px. Não houve envio de mensagem nem validação jurídica.
+
+## 21/12/2026 · Aplicativos e privacidade
+
+Incluída [captura do avatar](../Apps/site/public/images/demo/avatar.png), textos de produto e explicação do extrato de conta. A exportação com domínio de exemplo gerou os quatro links de entrada. Lint, quatro testes, build e verificação da saída passaram. O [ensaio web](evidencias/local/execucao.txt) validou as 12 rotas em quatro larguras. Não houve publicação.

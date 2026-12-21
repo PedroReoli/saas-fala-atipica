@@ -52,3 +52,17 @@ Aplicadas subagentes, modelar-db, auth-seguranca, frontend-design e testar. O [m
 ### 20/12/2026 · Portal do patrocinador
 
 O [portal](../Apps/Institution/src/SponsorPortal.tsx) usa a conta de gestão. Receber um boletim não cria matrícula ou vínculo com instituição. A publicação manual trimestral é limitada a tema e contagens de materiais e oficinas. São entregas declaradas, sem inferência clínica. Confirmar o destinatário por canal privado. Testes de API, cinco testes institucionais, lint, tipos, build e roteiros de Admin e Institution passaram, incluindo retirada, isolamento entre contas, 320 px e reversão em falha da auditoria.
+
+## 21/12/2026 · Estrutura e lotes
+
+Gestão visualiza equipe, convites de equipe, grupos e vigência da própria organização. A importação de até 25 nomes usa a mesma licença e autorização da criação individual. Conflito reverte o lote. O painel de participação continua protegido. Passaram lint, build, cinco testes do cliente, seis cenários da suíte institucional da API e Chromium com exportação de dados do próprio gestor, cadastro de turmas, matrícula e troca de instituição. Pendentes validação com gestores e política de agregação.
+
+## 21/12/2026 · Unidades e vagas
+
+[Unidades](../.docs/unidades.md) opcionais com distribuição de profissionais e grupos. Apenas gestão da própria organização. A alocação não amplia permissões. A migração 022 foi exercitada em SQLite sintético. Passaram sete testes de Institution na API, dois de contrato OpenAPI, cinco do cliente, lint e build com verificação TypeScript. O teste institucional em Chromium usou portas locais alternativas 18319 e 8091, cadastrou unidade e vinculou turma, sem rolagem horizontal a 320 px. A API recusou edições desatualizadas e alocações cruzadas. Duas requisições para a última vaga resultaram em um sucesso e um conflito. Validar com gestores o modelo de uma unidade por profissional antes de adotar em operação.
+
+## Recursos e agenda · 21/12/2026
+
+[Gestão de salas e equipamentos](../.docs/recursos.md), agenda, organograma, ocupação por duração, marca da agenda e permissões de reserva por colaborador e por unidade. A primeira rodada encontrou erro de sintaxe na migração comercial paralela. Depois da correção, a [regressão da API](../Apps/api/test/facilities.test.js) passou, inclusive disputa pelo mesmo horário, excesso de capacidade, isolamento de organizações e unidades, licença e revogação. A execução inicial de Institution com NODE_ENV de produção exigiu MFA nos perfis sintéticos. Com NODE_ENV=test passaram os cinco testes locais, além de lint e build. As alterações não criam vínculo clínico.
+
+Após 035, passaram os seis testes de manutenção. A restauração desativa a escrita da coordenação por padrão e por exceção individual sem alterar o banco original. Ensaio local em Chromium com tela de 390 px aprovou cadastro de sala, reserva e leitura da ocupação. O primeiro seletor literal não incluía a marca de campo obrigatório e foi corrigido no ensaio. O painel de dispositivos do Admin também passou no reconhecimento, retirada da marca e encerramento seletivo. O ensaio usou perfis sintéticos e portas de loopback aleatórias.

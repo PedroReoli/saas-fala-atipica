@@ -1,8 +1,10 @@
-# ReoliCode v0.1 · revisão de 20/12/2026
+# ReoliCode v0.1 · revisão de 21/12/2026
 
 [Engenharia](engineering.md) · [Arquitetura real](architecture.md) · [Registro de execução](../.SPRINTS/02-foundation.md)
 
 **Aderência parcial.** Na base 5832b34, 124 módulos e 221 dependências locais passaram pela verificação estrutural. A API passa pelos testes selecionados de isolamento, sessão e recuperação. A fila offline, o provisionamento de produção e a validação humana continuam em aberto. Após as mudanças de licenciamento e do site, o [inventário atualizado](../.SPRINTS/evidencias/licencas/arquitetura.json) registrou 130 módulos e 234 dependências sem erros estruturais. Com plano, continuidade, privacidade e faturamento, o [novo inventário](../.SPRINTS/evidencias/equipe/arquitetura.json) registrou 149 módulos e 284 dependências sem erros estruturais. A candidata passou a executar o verificador e seus testes antes dos builds.
+
+Em 21/12, o [inventário local](../.SPRINTS/evidencias/local/arquitetura.json) identificou 221 módulos e 459 dependências. O [registro local](../.SPRINTS/evidencias/local/execucao.txt) delimita os cenários executados e os controles ainda não validados no destino.
 
 ## Como reproduzir
 
@@ -27,29 +29,29 @@ O [verificador](../scripts/check-reolicode.mjs) lê arquivos presentes no Git e 
 
 | Unidade | Módulos atuais | Decisão observada |
 | --- | ---: | --- |
-| API | 28 | [Composição Express](../Apps/api/server.js), autorização HTTP e SQLite no servidor. Um processo escritor |
-| Kids | 37 | [Jogos](../Apps/Kids/src/games) e [fila de tentativas](../Apps/Kids/src/sync) com destino por identidade e criança |
-| Tutors | 20 | [Família](../Apps/Tutors/src/family) lê dados confirmados, acompanha e controla vínculos |
-| Pro | 21 | [Atendimento](../Apps/Pro/src/clinical) organiza agenda, notas e relatórios por profissional |
-| Institution | 10 | [Gestão](../Apps/Institution/src/Management.tsx) e matrícula vinculadas à organização |
-| Admin | 10 | [Cliente próprio](../Apps/Admin/src/model.ts) com sessão administrativa separada |
+| API | 34 | [Composição Express](../Apps/api/server.js), autorização HTTP e SQLite no servidor. Um processo escritor |
+| Kids | 45 | [Jogos](../Apps/Kids/src/games) e [fila de tentativas](../Apps/Kids/src/sync) com destino por identidade e criança |
+| Tutors | 25 | [Família](../Apps/Tutors/src/family) lê dados confirmados, acompanha e controla vínculos |
+| Pro | 25 | [Atendimento](../Apps/Pro/src/clinical) organiza agenda, notas e relatórios por profissional |
+| Institution | 11 | [Gestão](../Apps/Institution/src/Management.tsx) e matrícula vinculadas à organização |
+| Admin | 13 | [Cliente próprio](../Apps/Admin/src/model.ts) com sessão administrativa separada |
 | Site | 21 | [Composição pública](../Apps/site/src/app) exportada estaticamente |
-| shared | 2 | [Componentes e transporte web](../Apps/shared/web) usados por Pro e Institution |
+| shared | 5 | [Componentes e transporte web](../Apps/shared/web) usados por Pro e Institution. Admin reutiliza rótulos de suporte |
 
 ## Matriz de evidências e limites
 
 | Regra | Evidência e avaliação |
 | --- | --- |
 | ARC-01 | Nenhum fonte de Apps alcançou 750 linhas. Uma exceção isolada em auto consta abaixo. [Reports](../Apps/Pro/src/clinical/Reports.tsx) combina apresentação e edição. Revisar essa fronteira se o fluxo ganhar novos estados |
-| ARC-02 | O grafo não encontrou ciclos nem imports proibidos entre pacotes. Apenas Pro e Institution consumiram shared. Internals dentro de cada pacote continuam sujeitos a revisão |
+| ARC-02 | O grafo não encontrou ciclos nem imports proibidos entre pacotes. Admin, Pro e Institution consumiram shared. Internals dentro de cada pacote continuam sujeitos a revisão |
 | ARC-03 | [HTTP](../Apps/api/src/core/http.js) recebe instaladores de rotas. O monólito preserva transações locais. [Clinical](../Apps/api/src/clinical.js) ainda reúne SQL e decisões de negócio. Extrair regras reutilizadas se aparecer outro consumidor |
 | ARC-04 | [Cliente clínico](../Apps/Pro/src/clinical/client.ts) separa transporte. [Patient](../Apps/Pro/src/clinical/Patient.tsx) coordena tela e ignora respostas antigas. [Eventos](../Apps/api/src/core/events.js) dependem do vínculo no servidor |
 | QUA-01 | strict declarado nos seis clientes TypeScript. API em JS com schemas Zod. A anotação genérica de [transport](../Apps/shared/web/http.ts) exige validação na ponta, como a de consultas em Patient |
 | QUA-02 | [Contrato](../Apps/api/test/contract.test.js) compara OpenAPI e rotas. [Identidade](../Apps/api/test/identity.test.js) testa integridade, concorrência e recuperação. [Compatibilidade](compatibilidade.md) mantém restrições de ordem de atualização |
 | QUA-03 | 20 testes focados da base e 3 do verificador passaram. [Execução anterior](../.SPRINTS/evidencias/prontidao/execucao.txt) registra builds e jornadas de outra revisão. Repetir a candidata após as mudanças |
-| SEC-01 | [Sessões](../Apps/api/src/core/identity.js) opacas por usuário, [JWT e MFA administrativos](../Apps/api/src/core/admin-auth.js), [privacidade](../Apps/api/test/privacy.test.js) e controle de vínculos. Fila web e legada pendentes. Sem certificação ASVS, SSDF ou LGPD |
+| SEC-01 | [Sessões](../Apps/api/src/core/identity.js) opacas por usuário, [JWT e MFA administrativos](../Apps/api/src/core/admin-auth.js), [privacidade](../Apps/api/test/privacy.test.js) e controle de vínculos. A fila web usa Web Crypto. A retenção ainda depende de decisão. Sem certificação ASVS, SSDF ou LGPD |
 | SEC-02 | [Teste institucional](../Apps/api/test/institution.test.js) separa organizações e cobre aceite, matrícula e revogação. White label fora do escopo. A cobertura não demonstra isolamento de qualquer futuro export ou job |
-| OPS-01 | HTTP compartilhado aborta em 12 s e distingue conflitos e falhas de rede. Patient exibe erro antes de propagar, mas há duas capturas vazias no carregamento e na repetição. Tornar o tratamento explícito e testar a recuperação |
+| OPS-01 | HTTP compartilhado aborta em 12 s e distingue conflitos e falhas de rede. Patient trata erros de consulta e propaga falhas após escritas. O [ensaio do PRO](../scripts/browser/pro.cjs) simula 503 e testa a nova tentativa |
 | OPS-02 | [Middleware](../Apps/api/src/middleware/loggerMiddleware.js) registra rota parametrizada, status, correlação e duração. [Teste](../Apps/api/test/logging.test.js) verifica minimização. [Auditoria](auditoria.md) e [monitor](monitor.md) dependem de operação externa |
 | OPS-03 | O [ensaio de concorrência](../scripts/check-concurrency.cjs) possui medição histórica de p95. Falta uma linha de base com carga e infraestrutura equivalentes à implantação. Sem inferência de capacidade horizontal |
 | 50 · UI | [Evidências anteriores](../.SPRINTS/evidencias/prontidao) de telas estreitas e testes web. Reavaliar fluxos novos, navegação assistiva e aparelhos reais com perfis de uso representativos |
@@ -62,7 +64,6 @@ O [verificador](../scripts/check-reolicode.mjs) lê arquivos presentes no Git e 
 
 Responsáveis abaixo são papéis propostos. Pedro valida a atribuição e as decisões. Nenhuma exceção de segurança foi aprovada.
 
-- **SEC-01 · alto antes do uso real.** A [fila web](../Apps/Kids/src/sync/storage.ts) persiste tentativas para reenvio offline. A [variante nativa](../Apps/Kids/src/sync/storage.native.ts) protege novas gravações. Registros antigos em claro e o armazenamento web deixam dados locais legíveis no dispositivo. Engenharia mobile e privacidade devem definir retenção, migração segura das pendências e política para dispositivos compartilhados antes de liberar o uso.
-- **OPS-01 · baixo.** Em Patient, as capturas vazias evitam uma rejeição sem tratamento após o erro já apresentado. Podem ocultar falhas futuras. Equipe Pro deve separar recarga de propagação de erro na próxima alteração da agenda e testar falha seguida de repetição.
+- **SEC-01 · alto antes do uso real.** A [fila web](../Apps/Kids/src/sync/storage.ts) persiste tentativas para reenvio offline. A [variante nativa](../Apps/Kids/src/sync/storage.native.ts) protege novas gravações. O [cofre web](avatar.md#rodadas-offline-na-web) cifra novos valores e mantém identificadores das chaves legíveis. Registros anteriores em JSON ficam legíveis até a confirmação. Engenharia mobile e privacidade devem definir retenção, migração segura das pendências e política para dispositivos compartilhados antes de liberar o uso.
 - **ARC-01 · manutenção.** [Automação de usabilidade](../auto/Usabilidade/analise-usabilidade.py), 831 linhas. Leitura HTML, cálculo SUS, gráficos e exportação Excel mudam por razões diferentes. Mantida congelada fora do produto para preservar o relatório histórico. Manutenção deve extrair essas responsabilidades antes da retomada e comparar planilhas com amostra sintética. Os outros sete arquivos extensos da linha de base deixaram o código ativo.
 - **OPS-02, OPS-03 e WFL-03 · alto para operação.** Instância única e banco local simplificam consistência. A perda do host exige [restauração](backup.md) independente. Operações deve comprovar cópia externa, alerta entregue e tempos de perda e retomada aceitáveis antes da implantação e rever a arquitetura ao exigir múltiplos escritores.

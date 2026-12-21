@@ -1,5 +1,13 @@
 # Compatibilidade das versões anteriores
 
+## Revisão local 036 · 21/12/2026
+
+Atualize o Tutors junto com a API. Abrir uma [conversa](conversas.md) agora exige `termsVersion: "1"` no corpo. A abertura sem confirmação recebe 400. Encerrar continua possível sem esse campo. Canais anteriores podem não ter versão registrada. Não deduza consentimento retroativo.
+
+As migrações 026 a 036 acrescentam atividades, dados privados da família, controles operacionais, recursos, acompanhamento, comercial, dispositivos, custódia, pseudonimização, permissões e observações. Reavalie acessos, compartilhamentos, autorizações de reserva e credenciais após restaurar uma cópia. Planeje [retorno de versão](rollback.md) com banco compatível e reconciliação das escritas posteriores à cópia.
+
+## Referência histórica
+
 **20/12/2026 · Atualizar o Tutors antes de distribuir os cinco jogos novos.** O leitor da revisão e143462 reconhece somente os seis códigos originais. Uma única rodada de Casa das Rimas no histórico invalida a resposta inteira para esse leitor. O [leitor atual](../Apps/Tutors/src/family/api.ts) reconhece os onze códigos. O Pro anterior aceita o novo valor como texto.
 
 ## Ensaio de contrato
@@ -24,6 +32,12 @@ Os ensaios anteriores não garantem a entrada de clientes antigos sem convite. A
 **A migração 014 suspende todas as licenças profissionais ativas anteriores.** Antes de qualquer adoção autorizada, planejar janela de manutenção, testar a restauração, preparar revisão de habilitação e condições comerciais de cada profissional e comunicar o impacto nas famílias. Ativar pelo novo Admin após a revisão, verificar acesso do responsável e da criança e só então reabrir. Nunca marcar habilitações automaticamente. A licença sintética do seed só vale em desenvolvimento.
 
 A 015 introduz o plano, a 016 introduz a continuidade e a 017 introduz os boletins e índices de auditoria. Atualizar API e Admin antes dos demais clientes. O novo Kids interpreta 404 de recomendações como perda de vínculo. Clientes antigos não conhecem a recuperação de equipe nem as novas exigências comerciais. Ensaiar fila, expiração e substituição com o Tutors compatível.
+
+## Migrações de 21/12/2026
+
+Em uma instalação nova, o [instalador](docker.md) aplica a sequência completa. A 018 revoga sessões PRO e de gestão e exige [autenticadores](mfa.md) no serviço persistente. A 019 acrescenta a trava dos ajustes. A 020 cria o atendimento profissional. A 021 registra a vigência comercial a partir da instalação, sem reconstrução retroativa. Atualize os painéis de autenticação junto com a API. A restauração de uma cópia exige reemitir os fatores da equipe e redefinir os PINs existentes pelo Tutors. As pendências web cifradas exigem cliente compatível, mesma origem, mesmo navegador e perfil. Preserve o armazenamento até a confirmação.
+
+A 022 cria [unidades](unidades.md) sem distribuir automaticamente os profissionais. A 023 acrescenta [limites e condições comerciais](pro-plans.md) por vigência. A 024 preserva o objetivo atual na primeira posição e cria um [histórico](objetivos.md). A 025 começa sem [conversas](conversas.md) autorizadas. A restauração fecha todos os canais recuperados. Use a API atual antes de abrir as novas telas. Para voltar de versão, preserve o banco atual e ensaie a recuperação em cópia com a revisão correspondente.
 
 ## Ordem de atualização
 

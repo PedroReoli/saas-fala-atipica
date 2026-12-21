@@ -4,6 +4,10 @@ A [operação persistente](producao.md) adiciona uma instância com proxy HTTPS,
 
 [Índice](README.md) · [API local](api.md) · [Evolução dos dados](data.md)
 
+## Instalação de host único
+
+O [Compose](docker.md) preserva uma API e o SQLite, com proxy Caddy em espaço de rede compartilhado, interfaces estáticas em origens exclusivas, cópias agendadas em serviço sem rede e utilitário de manutenção sob demanda. Cada aplicativo mantém seu próprio lockfile. O [editor de avatar](avatar.md) e as rotinas de comunicação são locais. A [fila web](../Apps/Kids/src/sync/webQueue.ts) usa uma chave não exportável no IndexedDB. O suporte entre PRO e Admin compartilha apenas rótulos e valores aceitos no [contrato de interface](../Apps/shared/web/support.ts).
+
 ## Arquitetura da candidata local
 
 | Fronteira | Responsabilidade e comunicação |

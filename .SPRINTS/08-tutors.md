@@ -55,3 +55,26 @@ A [tela de recuperação](../Apps/Tutors/src/family/Continuity.tsx) permite subs
 - No Tutors passaram 23 testes, incluindo recuperação sem profissional, cancelamento, recusa do código cancelado e conferência de que mensagens e resumos antigos não reabriram. A verificação TypeScript passou.
 - Sem migração de dados reais. Restam a revisão de representação legal, a retenção dos pedidos vencidos e o procedimento humano para casos sem responsável disponível.
 - Exportação web Expo integrada com o plano e o resumo da conta. O [teste Chromium](../scripts/browser/tutors.cjs) verificou a contagem de sessões antes e depois de encerrar os outros acessos, leitura de objetivo e orientação vindos do PRO, retirada de vínculo e recuperação de outra criança após suspensão da última licença. O código foi gerado pela tela do Tutors e aceito pela API do profissional. Duas imagens decodificadas. O ensaio não utilizou dados pessoais nem aparelho físico.
+
+### 21/12/2026 · Acompanhamento em casa
+
+[Contrato e limites](../.docs/acompanhamento.md). A agenda semanal navega pelos próximos horários. O progresso destaca diversidade de brincadeiras e participação em dias distintos. O diário usa a conversa já autorizada com um profissional e deixa o destinatário visível antes do envio.
+
+- Em Apps/Tutors, npm --prefix Apps/Tutors test passou com 26 casos. A checagem local com tsc --noEmit não apresentou erros. Novos testes cobrem a virada do ano, cancelamentos, autoria, título vazio e mensagens livres.
+- O diário depende da lista de mensagens recentes. O aplicativo não arquiva uma cópia local de longo prazo. Testes em aparelhos físicos permanecem pendentes.
+- A exportação Expo web com URL de loopback em 18309 passou. O [teste principal](../scripts/browser/tutors.cjs) e o [complementar](../scripts/browser/tutors-followup.cjs) passaram em Chromium com dados sintéticos, duas imagens verificadas, mudança de semana, envio bloqueado com título vazio e leitura da mensagem pelo destinatário. Essa validação antecede a integração de PIN.
+
+### 21/12/2026 · Avisos locais, ajuda e PIN
+
+[Preferências por perfil](../.docs/acompanhamento.md) em memória no Tutors. A tela Hoje usa os horários e as rodadas já recebidos. O painel também traz instruções para explorar atividades com a criança.
+
+- Passaram os 29 testes com npm --prefix Apps/Tutors test, tsc --noEmit e a exportação Expo web. A regra de avisos foi separada em reminderRules.ts para evitar ambiguidade de importação no Windows.
+- Os roteiros [principal](../scripts/browser/tutors.cjs) e [complementar](../scripts/browser/tutors-followup.cjs) passaram em Chromium com o build final e banco em memória. Foi conferida a separação dos avisos ao trocar e voltar de perfil, a ajuda, a rejeição de confirmação de PIN divergente, a gravação, a limpeza dos campos, a releitura e a remoção do PIN, além da agenda e entrega individual do diário. Duas imagens verificadas em cada execução. Sem push ou teste em dispositivo físico.
+
+## 21/12/2026 · Vínculos da equipe
+
+O responsável confirma a abertura e o encerramento de [conversas por dupla](../.docs/conversas.md) em Vínculos. TypeScript, 29 testes, exportação web e [jornada com dois profissionais](../scripts/browser/journey.cjs) passaram. O ensaio é sintético e não valida representação legal.
+
+## Em casa · 21/12/2026
+
+[Diário, álbum e rotina](../.docs/familia.md) disponíveis no Tutors com acesso por responsável. TypeScript e 29 testes do Tutors passaram. O teste integrado da API passou com dois responsáveis, isolamento entre perfis, autorização individual de leitura, retirada, novo vínculo, exclusão e repetição por identificador de envio. Sem uso de dados reais.

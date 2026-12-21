@@ -78,3 +78,31 @@ As [preferências](../Apps/Kids/src/navigation/usePreferences.ts) de som, ritmo 
 Testes locais em dados sintéticos. O Kids passou em 58 testes, verificação de tipos e exportação web do Expo. O PRO passou em verificação de tipos, lint dos módulos alterados e build Vite. Os [dois testes do editor](../Apps/Pro/test/care.test.mjs) e o [teste de integração da API](../Apps/api/test/care-plan.test.js) passaram, incluindo rejeição de campos privados, autores alheios, perfil institucional, conflito de versão, expiração de licença, revogação e minimização da auditoria.
 
 No ensaio integrado em Chromium, a primeira seleção do campo obrigatório aguardava nome exato sem asterisco. A primeira exportação direta do Expo também reutilizou uma origem anterior no cache. A repetição usou diretório temporário próprio e conferiu o endpoint no bundle, como no fluxo oficial. O axe identificou divergência entre o nome acessível e o texto da sugestão. O botão recomendado passou a usar o nome derivado do conteúdo, conferido pelo seletor de função. A execução final passou com o PRO a 1366 e 320 px e o Kids a 390 px nos modos colorido e tranquilo. O profissional publicou um objetivo, o Kids priorizou Palavras, o adulto escolheu voz mais lenta, menu tranquilo e segundo nível. Após pausa do objetivo pelo PRO, a próxima sincronização removeu o destaque. Verificações automatizadas de acessibilidade e largura sem falhas nesses estados.
+
+### 21/12/2026 · Avatar, comunicação e apoio à rotina
+
+O [editor](../Apps/Kids/src/avatar/Studio.tsx) oferece nove categorias, miniaturas, sorteio, desfazer e descarte. O desenho acompanha o início e a conclusão da rodada. O [guia do módulo](../.docs/avatar.md) descreve a separação dos dados por perfil, a exclusão local, as oito mensagens, as três rotinas e a dificuldade adaptável opcional por jogo.
+
+Passaram `npm --prefix Apps/Kids run typecheck`, `NODE_ENV=test npm --prefix Apps/Kids test` (64 testes) e exportação web Expo com API em loopback. A primeira localização do teste cruzava a fronteira do app. Após mover o [fluxo de teste](../scripts/browser/avatar.cjs) para a pasta do navegador, `node scripts/check-reolicode.mjs` retornou sem erros. O teste em Chromium com SQLite em memória passou nas larguras de 320, 390 e 1280 px para os limites dos botões. Em 390 px conferimos visualmente o editor, salvamento, sorteio, desfazer, descarte, remoção, comunicação sem som, conclusão e retorno na rotina de lavar as mãos. O ensaio decodificou 54 imagens.
+
+Continuam pendentes o teste do SecureStore em Android e iOS, a síntese de voz nos aparelhos e a validação supervisionada da compreensão dos símbolos e do ajuste de dificuldade. A área do responsável ainda não verifica identidade adulta.
+
+### 21/12/2026 · PIN opcional pelo Tutors
+
+A [trava de ajustes](../.docs/avatar.md#trava-opcional-dos-ajustes) usa o recurso [settings-pin](../Apps/api/src/settings-pin.js) da API com a migração 019. A área do responsável agora consulta a proteção a cada abertura. Sem PIN, o aviso indica como ativar. Sem confirmação, os ajustes ficam indisponíveis. A primeira execução do ensaio de suspensão mostrou que a sincronização também ficou bloqueada. Movemos a ação para fora da trava, junto com a saída da conta, para que a perda do vínculo possa ser confirmada.
+
+Em ambiente sintético, passaram os três testes de contrato e PIN da API, 65 do Kids e 26 do Tutors, checagem de tipos dos dois clientes, exportações Expo web, arquitetura e os ensaios Chromium [Kids](../scripts/browser/kids.cjs), [avatar](../scripts/browser/avatar.cjs), [PIN no Kids](../scripts/browser/settings-pin.cjs) e [PIN no Tutors](../scripts/browser/tutor-pin.cjs). Os cenários cobrem licença suspensa, PIN errado, configuração, remoção, bloqueio offline e saída. Resta validar em aparelhos. A trava limita o acesso casual aos ajustes nas versões atualizadas. Não substitui autorização na API.
+
+### 21/12/2026 · Fila web protegida
+
+Novas tentativas na web usam [AES-GCM e chave não exportável por origem](../.docs/avatar.md#rodadas-offline-na-web). Passaram 68 testes Kids, verificação de tipos e exportação Expo web. O [ensaio Kids](../scripts/browser/kids.cjs) conferiu o formato cifrado e a chave no IndexedDB, recarregou a página, conferiu a fila, simulou perda do recibo e verificou a remoção após reenvio único. O [ensaio isolado](../scripts/browser/queue.cjs) passou em Chromium com duas abas iniciando o mesmo cofre e recusou nova chave após perda da anterior com conteúdo pendente. Só usamos registros sintéticos. Permanecem pendentes a política de retenção e a validação em navegadores dos dispositivos de destino. Registros JSON antigos continuam legíveis até a sincronização.
+
+## 21/12/2026 · Mapa e personalização
+
+[Mapa, companheiro e apoio visual](../.docs/universo.md) com doze finais. 71 testes do Kids passaram nesta fase. O primeiro TypeScript aguardava o módulo Practice da frente paralela.
+
+A nova execução do TypeScript com Practice passou. O roteiro do avatar em Chromium verificou o mapa com pausa, cenário, companheiro e personalização de frases e passos.
+
+## 21/12/2026 · Minhas atividades
+
+O [cliente de atividades](../Apps/Kids/src/screens/Practice.tsx) abre apenas prescrições disponíveis, com figuras vetoriais ou palavras, áudio opcional e ordem sorteada. O TypeScript passou. A API conferiu que não envia gabarito e que o reenvio da resposta não conta uma segunda rodada. As atividades da [Oficina](../.docs/studio.md) exigem rede, separadas dos onze jogos offline.

@@ -2,6 +2,8 @@
 
 [Operação local](operations.md) · [Rotina Linux](../deploy/backup/run.mjs) · [Exemplo de configuração](../deploy/backup/backup.conf.example) · [Testes](../deploy/backup/run.test.mjs)
 
+Consulte também o [modo Docker](docker.md). PINs de ajustes presentes na cópia permanecem bloqueados até a redefinição pelo responsável. Após restaurar a base, será preciso [emitir novamente os autenticadores da equipe](mfa.md). Inclua essa etapa no tempo de recuperação.
+
 ## Preparação
 
 A rotina atende uma base SQLite em disco e um único processo de cópia. A homologação em memória não grava um arquivo recuperável. O exemplo de agendamento é diário às 02h UTC com tolerância aleatória de cinco minutos e checagem de hora em hora. A operação deve aprovar a frequência conforme a perda suportável e medir o tempo de retomada em outro host. Nenhuma unidade foi instalada ou ativada nesta entrega.

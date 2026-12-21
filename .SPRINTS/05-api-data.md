@@ -1,5 +1,7 @@
 # S05 · Banco, API e segurança
 
+**21/12/2026** · [Rodada local S13–S22](13-22-local.md) até a migração 036, com testes descartáveis e limites de validação. O aceite das etapas originais continua separado.
+
 [Quadro](README.md) · [Etapa anterior](04-operations.md) · [Próxima etapa](06-design.md) · [Guia relacionado](../.docs/data.md)
 
 **Objetivo** — Completar uma rodada de ponta a ponta com persistência, autorização e Swagger verificáveis.
@@ -64,3 +66,35 @@ Validação final em Apps/api com npm --prefix Apps/api test, 65 testes aprovado
 ### 20/12/2026 · Licenças, continuidade e auditoria
 
 Contrato gerado com 75 operações, 57 caminhos e 17 migrações. As [suítes locais](evidencias/equipe/execucao.txt) passaram em 78 testes de API incluindo confirmação da habilitação, conflito de faturas, sigilo de objetivos, limite da equipe, revogação de sessões, escopo dos boletins e trilha de recusas. O teste de concorrência correlacionou 97 requisições em base sintética. A ampliação posterior do cenário de recuperação aparece na S12. [Revisar as mudanças de acesso](../.docs/compatibilidade.md) antes de aprovar migrações.
+
+## 21/12/2026 · Segundo fator da equipe
+
+- Migração 018 e [guia do autenticador](../.docs/mfa.md). Profissionais e gestores precisam de TOTP em produção. Admin exige novo código e confirmação de identidade na emissão e troca. Auditoria, invalidação de sessões e limpeza dos fatores na restauração verificadas com dados sintéticos.
+- Em Apps/api, `NODE_ENV=test node --test test/{admin,runtime,identity}.test.js` passou nos 12 cenários de runtime e identidade. O novo teste administrativo inicialmente passou um arquivo onde o utilitário de backup esperava uma pasta. Corrigido o teste e repetida a suíte administrativa com 13/13. `NODE_ENV=test node --test test/workforce-mfa.test.js` passou em 3/3.
+- Builds de Admin, Pro e Institution falharam inicialmente sem URL. Repetidos com `VITE_API_BASE_URL=http://127.0.0.1:18309/api NODE_ENV=production npm --prefix Apps/Admin run build` e configuração equivalente em Pro e Institution, com sucesso. Admin passou no lint e nos 4 testes. Rollup avisou sobre remoção de anotações de dependências.
+- `NODE_ENV=test node --test --test-concurrency=1 deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs scripts/ops/storage.test.mjs scripts/ops/build.test.mjs` passou em 19/19 com Caddy disponível. `node deploy/production/smoke.mjs` em cópia temporária passou com TLS, WSS, recusa PRO sem segundo fator, reinício e revogação do Admin.
+- A entrega privada da chave e a conferência de identidade dependem de operador autorizado. Nenhuma publicação, uso de conta real ou migração de produção. Validar em ambiente aprovado antes de liberar o serviço.
+
+## 21/12/2026 · Gestão, direitos e operação
+
+O [contrato](../.docs/api.md) expõe 87 operações em 67 caminhos, com 21 migrações. A [suíte de operações](../Apps/api/test/operations.test.js) inclui renovação, validade, saldo manual, perda e reativação de licença. O primeiro mês parcial fica sem percentual. A restauração mantém os ajustes protegidos até substituição do PIN e exige novo fator para PRO e gestores. Passaram 91 testes da API com SQLite sintético, incluindo autorização, contrato, falhas de auditoria, repetição e recuperação. A consulta administrativa separa acessos e suporte em filtros de auditoria. Os [resultados](evidencias/local/execucao.txt) não certificam conformidade ou dimensionamento da VPS.
+
+### 21/12/2026 · Licenciamento por vigência
+
+[Condições comerciais PRO](../.docs/pro-plans.md) com migração 023, validação de limite no cadastro e aceite, teste e desconto controlados pelo Admin. Em SQLite temporário, `NODE_ENV=test node --test --test-name-pattern='plano individual|licença individual|contrato' Apps/api/test/{admin,contract}.test.js` passou nos cenários de licença e plano, incluindo transferência recusada sem perda de vínculo. Admin passou em 5 testes, lint, TypeScript e build web com avisos do Rollup sobre anotações no Zod. A verificação de cupom em navegador fica na rodada integrada de S12. Sem migração de dados reais.
+
+## 21/12/2026 · Colaboração e limites
+
+Após as migrações 022 a 025, o contrato gerado tem 98 operações em 73 caminhos. A [suíte de conversas](../Apps/api/test/team-chat.test.js) exercitou autorização, repetição concorrente, perda de vínculo e licença, novo consentimento sem histórico e auditoria sem conteúdo. A suíte completa passou 95 testes em SQLite local. Após a inclusão do fechamento dos canais na recuperação, [manutenção](../Apps/api/test/maintenance.test.js) e Docker passaram em 13 testes combinados. A [jornada](../scripts/browser/journey.cjs) validou no Chromium a autorização de uma dupla, envio, leitura e revogação. A política de representação e guarda permanece pendente.
+
+## 21/12/2026 · Swagger descartável
+
+O [Sandbox](../.docs/api.md#swagger-descartável) carrega em memória os perfis sintéticos por uma hora em loopback. O servidor comum e a implantação continuam separados. A [suíte de isolamento](../Apps/api/test/sandbox.test.js) com contrato e HTTP passou em 7/7. A primeira tentativa do painel tentou limpar a autorização antes de ela existir. A guarda de inicialização e a abertura das listas de operações corrigiram o fluxo. O [teste Chromium](../scripts/browser/sandbox.cjs) passou no cadastro, troca de perfil, recusas 403 e 401, redefinição e login de Admin. Integra o verificador de candidata. O ensaio não esperou uma hora inteira pelo encerramento automático. Os processos de teste foram encerrados.
+
+## 21/12/2026 · Custódia da recuperação
+
+Na [custódia opcional](../.docs/custodia.md), o ensaio sintético verificou adesão, recusa de assinaturas repetidas, expiração, substituição de pedido, alterações de senha e vínculo Google, consumo e auditoria. NODE_ENV=test com custody, admin e maintenance passou em 22/22. A restauração com WAL foi repetida após adicionar asserções de invalidação do pedido e preservação das chaves públicas. Não houve adesão real. Não foram ensaiados transporte humano ou equipamentos de custódia independentes.
+
+## Acessos de aplicativo · 21/12/2026
+
+[Dispositivos e versões](../.docs/dispositivos.md). Reconhecimento temporário limitado à sessão, remoção de confiança e revogação seletiva pela administração. Passaram o cenário dedicado em admin.test.js e os sete testes combinados de manutenção e recuperação após a migração 032. TypeScript de Kids e Tutors e validação do Admin com cinco testes, lint e build aprovados. A marca não identifica fisicamente o equipamento.

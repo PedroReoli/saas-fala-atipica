@@ -1,18 +1,26 @@
 # Próxima entrega · homologação
 
+[Rodada local 026–036](.SPRINTS/13-22-local.md) · Revisar o [inventário de impacto](.docs/impacto.md), a custódia e a retenção com responsáveis designados. A candidata anterior permanece histórica.
+
 **S12 EM VALIDAÇÃO · publicação BLOQUEADA.** A [candidata 654f624](.docs/producao.md) usa dados sintéticos. Ver [quadro](.SPRINTS/README.md), [checkpoint](.SPRINTS/context.md) e [evidências](.SPRINTS/12-release.md).
+
+## Rodada local de 21/12/2026
+
+- [ ] Ensaiar imagens e volumes do [Docker](.docs/docker.md) em ambiente autorizado. A configuração passou. O daemon não estava acessível. Conferir disco, HTTPS, WSS, reinício, backup independente e restauração antes da liberação.
+- [ ] Validar [avatar, PIN e cofre web](.docs/avatar.md), linguagem dos símbolos, áudio, armazenamento nativo e alertas internos com famílias e profissionais.
+- [ ] Formalizar retenção dos protocolos, eventos de vigência e fila. Ensaiar perda de autenticador e custódia das chaves. Pagamentos externos e integrações de envio estão fora desta entrega.
 
 ## Acesso profissional
 
-- [ ] Antes de migrar, conciliar os vínculos legados, verificar habilitação de profissionais e ensaiar a recuperação em caso de ausência de responsável. A migração 014 suspende aprovações anteriores e exige revalidação pelo Admin. Consulte [compatibilidade](.docs/compatibilidade.md).
-- [ ] Definir preço, renovação, tratamento de cancelamentos e canal de suporte. Os contratos institucionais do painel comercial não contabilizam licenças individuais. O e-mail abre no aparelho e depende de envio manual.
-- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior às migrações 013 a 017. Não utilizá-lo para estes fluxos.
+- [ ] Pedro informou que não há dados anteriores. Na instalação nova, verificar habilitação de profissionais e ensaiar a recuperação em caso de ausência de responsável. A migração 014 suspende aprovações anteriores e exige revalidação pelo Admin. Consulte [compatibilidade](.docs/compatibilidade.md).
+- [ ] Definir preço, renovação, tratamento de cancelamentos e canal de suporte. O painel de operação soma contratos vigentes dos dois perfis e separa recebimentos manuais do PRO. O e-mail abre no aparelho e depende de envio manual.
+- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior às migrações 013 a 036. Não utilizá-lo para estes fluxos.
 
 ## Prioridade técnica
 
 - [ ] Mobile · validar em Android e iOS assinados, leitores de tela, reabertura da fila cifrada e atualização sobre registros antigos. Reavaliar as substituições de dependências ao atualizar o Expo. Atualizar o Tutors antes dos jogos.
-- [ ] Administração · validar uma conta real Google e a recuperação sob custódia dupla. Aprovar regras comerciais e escolher provedor de cobrança, conciliação e emissão.
-- [ ] Privacidade · aprovar finalidade, representação, retenção, expurgo e atendimento de direitos. Definir proteção da fila web e das rodadas anteriores. Treinar resposta a incidentes e validar custódia da trilha externa.
+- [ ] Administração · validar recuperação sob custódia dupla e aprovar o processo de conciliação manual.
+- [ ] Privacidade · aprovar finalidade, representação, retenção, expurgo e atendimento de direitos. Validar a proteção da fila em dispositivos compartilhados. Treinar resposta a incidentes e validar custódia da trilha externa.
 - [ ] Hospedagem · aprovar máquina, domínios, chaves, montagem externa e políticas de recuperação. Medir capacidade e contenção SQLite na carga prevista. Resolver eventos, limites e revogação distribuídos antes de usar múltiplas réplicas.
 - [ ] Engenharia · executar CI remota e validar os [contratos anteriores](.docs/compatibilidade.md) nos aparelhos das versões efetivamente distribuídas. Rever a reprodutibilidade ao trocar caminho ou ambiente de build.
 - [ ] Operação · validar Windows com Maia e entrega ao plantão real. Ativar os serviços em destino aprovado e ensaiar restauração fora do host com metas de tempo e perda acordadas.
@@ -32,3 +40,11 @@
 - [x] S05–S06 · servidor v1, isolamento, persistência transacional e componentes de interface.
 - [x] S07–S11 · quatro experiências autenticadas e site estático em ambiente sintético.
 - [x] S12 · testes automatizados, recuperação em cópia, monitor e decisão por pacote. O aceite integral de cada etapa continua no quadro.
+
+## Recursos da rodada local
+
+- [x] [Planos, testes comerciais e cupons](.docs/pro-plans.md) por decisão manual. O painel mede pedidos PRO que chegaram à aprovação.
+- [x] [Unidades e capacidade](.docs/unidades.md) sem ampliar acesso clínico.
+- [x] [Conversas](.docs/conversas.md) por dupla com autorização revogável no Tutors.
+- [x] [Objetivos simultâneos](.docs/objetivos.md) com histórico privado por profissional.
+- [ ] Validar as regras comerciais e a política de representação e guarda das conversas, revisões e cópias antes de usar dados reais.

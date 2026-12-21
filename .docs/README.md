@@ -1,11 +1,18 @@
 # Documentação do FalaAtípica
 
+[Laboratório local](laboratorio.md) · [Central do Admin](central.md) · [Dispositivos](dispositivos.md) · [Custódia](custodia.md) · [Avaliação de impacto](impacto.md)
+
+[Mapa do Kids](universo.md) · [Família](familia.md) · [Oficina PRO](studio.md) · [Recursos da instituição](recursos.md) · [Comercial](comercial.md) · [Inventário de software](sbom.md) · [Retorno de versão](rollback.md)
+
 [Preparação de produção](producao.md) · [Compatibilidade](compatibilidade.md) · [Backup externo](backup.md) · [Exportação de auditoria](auditoria.md)
 
 [Expansão e privacidade](expansao.md) · [Painel administrativo](../Apps/Admin/README.md) · [Ensaio em VPS ou nuvem](hosting.md)
 
 | Preciso de… | Onde começar |
 | --- | --- |
+| Instalar em um único host ou recuperar uma cópia | [Docker Compose](docker.md) |
+| Configurar a conta da equipe e acompanhar a família | [MFA](mfa.md), [avatar](avatar.md) e [acompanhamento](acompanhamento.md) |
+| Gerir o acompanhamento e as licenças | [Objetivos](objetivos.md), [conversas](conversas.md), [unidades](unidades.md) e [planos PRO](pro-plans.md) |
 | Entender a proposta, as pessoas e suas permissões | [Produto](product.md) |
 | Executar um pacote ou localizar um build | [Operação local](operations.md) |
 | Descobrir onde uma mudança começa e termina | [Arquitetura](architecture.md) |

@@ -25,7 +25,7 @@ A [jornada integrada da S12](release.md) verifica a passagem de uma rodada do Ki
 
 ## Plano e continuidade
 
-O PRO edita um objetivo por criança e por autor. Objetivos ativos ou concluídos vão para a equipe habilitada e para Orientações no Tutors. Pausar restringe a leitura ao autor. A revogação do vínculo pausa o objetivo. O Kids destaca só os jogos de objetivos ativos e continua oferecendo as demais escolhas. Som, ritmo de voz, dificuldade e menu tranquilo são configurados no próprio aparelho.
+O PRO edita [até cinco objetivos](objetivos.md) por criança e por autor. Objetivos ativos ou concluídos vão para a equipe habilitada e para Orientações no Tutors. Pausar restringe a leitura ao autor. A revogação do vínculo pausa todos os objetivos do autor. O Kids destaca só os jogos de objetivos ativos e continua oferecendo as demais escolhas. Som, ritmo de voz, dificuldade e menu tranquilo são configurados no próprio aparelho.
 
 Em Trocar ou recuperar profissional no Tutors, um responsável ainda vinculado pode substituir um profissional, inclusive se nenhuma licença estiver ativa. O novo profissional precisa aceitar o código. Consulte as [regras de continuidade](data.md) e os [limites do tratamento](expansao.md).
 
@@ -41,7 +41,7 @@ O profissional é o contratante. Ele inicia a conversa por e-mail no site ou no 
 
 1. O profissional licenciado cria o perfil e gera um convite pessoal para a conta de um responsável. O responsável entra no Tutors e aceita o código.
 2. No Tutors, o responsável gera um convite para a conta infantil. Um adulto informa o código no primeiro acesso ao Kids. A API verifica um vínculo de responsável e pelo menos um profissional com licença ativa.
-3. O responsável pode adicionar outros profissionais licenciados até o total de cinco, incluindo o primeiro. Cada um vê as próprias notas e escolhe o que compartilhar com a família. A instituição pode participar com autorização própria, sem ocupar vaga profissional.
+3. O responsável pode adicionar outros profissionais licenciados até o total de cinco, incluindo o primeiro. Cada um vê as próprias notas e escolhe o que compartilhar com a família. A família autoriza [conversas entre duplas](conversas.md) separadamente. A instituição pode participar com autorização própria, sem ocupar vaga profissional.
 4. Os códigos individuais duram 24 horas e só podem ser aceitos uma vez pela conta destinatária. A perda do último profissional ativo interrompe o acompanhamento. Veja o [contrato de acesso](api.md) e as [condições de recuperação](data.md). Uma sessão previamente aberta pode permanecer offline até nova verificação. A demonstração pública do site funciona sem perfil.
 
 ### 2. Atividade

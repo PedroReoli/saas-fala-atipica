@@ -1,8 +1,10 @@
 # Plano de evolução · 12 etapas
 
+**21/12/2026** · [Rodada local S13–S22](13-22-local.md) até a migração 036, com testes descartáveis e limites de validação. O aceite das etapas originais continua separado.
+
 [Onde paramos](context.md) · [Trabalho atual](../TODO.md) · [Documentação](../.docs/README.md)
 
-[Rodada de acompanhamento, faturamento e privacidade](evidencias/equipe/execucao.txt) · [Impacto das migrações](../.docs/compatibilidade.md)
+[Validação local de 21/12](evidencias/local/execucao.txt) · [Docker](../.docs/docker.md) · [Rodada de acompanhamento, faturamento e privacidade](evidencias/equipe/execucao.txt) · [Impacto das migrações](../.docs/compatibilidade.md)
 
 **Em validação** — [S12](12-release.md). [Preparação de produção](../.docs/producao.md) com sete pacotes, site móvel, MFA, recuperação, auditoria e alertas. A revisão humana, aparelhos, credenciais e provisionamento do destino continuam pendentes.
 

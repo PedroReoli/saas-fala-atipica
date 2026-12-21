@@ -1,10 +1,46 @@
 # Contrato local da API v1
 
-O contrato com licenças profissionais registra **75 operações em 57 caminhos** e 17 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
+[Laboratório integrado](laboratorio.md) · [Mudanças de contrato](compatibilidade.md) · [Controle operacional](central.md) · [Dados e privacidade](data.md)
+
+O contrato com licenças profissionais registra **127 operações em 94 caminhos** e 36 migrações. O [contrato do Admin](../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](expansao.md).
 
 [Instalação](operations.md) · [Migração das 42 operações](migration.md) · [Dados](data.md) · [Eventos](events.md)
 
 Com o servidor em desenvolvimento, abra [Swagger UI](http://127.0.0.1:3001/api/docs/) ou [OpenAPI 3.1](http://127.0.0.1:3001/api/docs.json). Ajuste a porta se necessário. Health responde em `GET /api/health`. Acesso à documentação e diagnóstico apenas em ambiente local. No [modo persistente](producao.md) o Swagger é desativado, a origem do painel é exclusiva e o acesso administrativo exige MFA.
+
+## Swagger descartável
+
+Na raiz, com as dependências da API instaladas, execute em um terminal de desenvolvimento local.
+
+```bash
+NODE_ENV=development npm --prefix Apps/api run sandbox
+```
+
+Abra o [Sandbox local](http://127.0.0.1:3011/api/docs/) no endereço indicado no terminal. O Swagger comum na porta 3001 usa o banco da API que o serve. Para simular, use exclusivamente a interface identificada como **Sandbox · em memória**. Não é necessário iniciar a API comum, criar banco, configurar .env ou adicionar parâmetros às operações.
+
+1. Escolha **Profissional 1** e clique em **Usar perfil**. O painel faz login com credenciais sintéticas e preenche a autorização Bearer.
+2. Em **POST /api/v1/children**, selecione **Try it out** e **Execute**. Consulte **GET /api/v1/children** para ver a alteração.
+3. Troque para **Profissional 2** e repita a consulta. O cadastro pertence ao primeiro profissional. O responsável recebe 403 ao tentar cadastrar. **Remover autorização** limpa o Bearer do Swagger. Para revogar uma sessão individual, execute a operação de logout com o perfil ativo.
+4. **Zerar dados** recria os dois cenários, as contas e o Admin e invalida todas as sessões da instância. Atualize as demais abas para remover resultados que já estavam na tela. A redefinição não prorroga o tempo. Ctrl+C encerra o processo antes do prazo de uma hora.
+
+O [executável](../Apps/api/sandbox/start.js) usa SQLite em memória com as mesmas migrações, contratos REST e regras de autorização da API. Banco, auditoria e sessões são descartáveis. O terminal ainda emite metadados de requisições. O navegador pode exibir respostas e tokens até a aba ser fechada. Use somente dados fictícios em máquina privada. Qualquer usuário local com acesso à porta consegue usar os perfis de demonstração. Não publique a porta nem encaminhe o tráfego por proxy.
+
+As abas da mesma instância compartilham o estado. Para manter cenários independentes, inicie outra instância com `SANDBOX_PORT=3012` antes do comando. Os controles temporários ficam fora do contrato v1. As respostas incluem `X-Fala-Environment: sandbox`. Este modo não expõe Socket.IO, não usa OAuth externo, não exige o segundo fator de produção e recusa iniciar com NODE_ENV de produção. O pacote de servidor e a imagem Docker não incluem o diretório de simulação.
+
+## Equipe e termos comerciais
+
+A versão atual inclui [unidades e capacidade](unidades.md), [condições por vigência](pro-plans.md), [objetivos simultâneos](objetivos.md) e [conversas autorizadas](conversas.md). Os contratos anteriores de plano de cuidado acessam a primeira posição.
+
+## Gestão e atendimento
+
+As rotas usam o prefixo /api/v1 e as sessões de cada perfil. Exemplos, parâmetros e erros ficam no contrato gerado.
+
+- POST /admin/accounts/:id/authenticator emite ou troca a chave de profissional ou gestor, exige código novo e confirmação de identidade. Veja [MFA](mfa.md).
+- GET /admin/operations retorna mensalidades vigentes em centavos, vencimentos em 30 dias, baixas manuais do mês UTC, atrasos, fila de privacidade com sete dias ou mais e recusas de login em 24 horas. A conversão contabiliza profissionais com pelo menos uma aprovação entre todos os solicitantes. A perda de licenças PRO compara a coorte vigente na abertura do mês UTC com a vigência atual e inclui gratuidades. Reativações recuperam a licença. A [migração 021](../Apps/api/migrations/021-license-history.sql) registra alterações de vigência na mesma transação. O primeiro mês parcial não produz percentual. Bloqueio da conta por segurança não cancela o contrato. O corte de sete dias é um indicador operacional. O p95 usa o posto mais próximo nas últimas mil respostas do processo, sem health. O reinício zera a janela.
+- GET /organizations/:orgId/overview limita a gestão à própria organização. POST /organizations/:orgId/groups/import cria de um a 25 grupos ou turmas na mesma transação. Um conflito reverte todo o lote. Nenhuma matrícula é criada.
+- POST /privacy/record exige confirm igual a true. Retorna cadastro da própria conta adulta, até dez logins e dez protocolos recentes. O extrato não inclui prontuários, credenciais ou contas de terceiros.
+- GET e POST /children/:childId/settings-pin consultam e configuram a trava. Apenas o responsável vinculado altera o PIN, com seis algarismos ou null para remover. POST /children/:childId/settings-pin/verify valida o PIN na sessão Kids sem elevar permissões. Consulte [limites](avatar.md).
+- GET e POST /pro/support, GET /admin/support e PATCH /admin/support/:id controlam [protocolos](acompanhamento.md) por assunto, com identificador idempotente na abertura e versão na análise. Sem envio de mensagens externas.
 
 ## Plano, patrocínio e privacidade
 

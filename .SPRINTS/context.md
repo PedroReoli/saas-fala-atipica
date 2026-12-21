@@ -1,6 +1,16 @@
 # Retomada · do MVP ao produto
 
+**21/12/2026** · [Rodada local S13–S22](13-22-local.md) até a migração 036, com testes descartáveis e limites de validação. O aceite das etapas originais continua separado.
+
 [Quadro das 12 etapas](README.md) · [S01](01-baseline.md) · [Guia de operação](../.docs/operations.md)
+
+## Checkpoint de 21/12/2026
+
+O [Sandbox do Swagger](../.docs/api.md#swagger-descartável) executa o contrato REST em processo local descartável com nove perfis sintéticos.
+
+Novos recursos de [unidades](../.docs/unidades.md), [planos PRO](../.docs/pro-plans.md), [objetivos simultâneos](../.docs/objetivos.md) e [conversas da equipe](../.docs/conversas.md) até a migração 025.
+
+Árvore local com [Docker](../.docs/docker.md), [MFA da equipe](../.docs/mfa.md), [avatar, PIN e fila cifrada](../.docs/avatar.md), [acompanhamento e suporte](../.docs/acompanhamento.md) e [contratos da API](../.docs/api.md). Consulte [testes e limites](evidencias/local/execucao.txt). A implantação continua bloqueada. O daemon Docker recusou o acesso. Nenhuma instalação, envio ou migração de produção.
 
 ## Checkpoint de 20/12/2026
 

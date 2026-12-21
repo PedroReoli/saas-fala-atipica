@@ -12,6 +12,12 @@ Use dados fictícios e uma rede local isolada. A API v1 já exige sessões e ví
 
 A [candidata de desenvolvimento](.docs/producao.md) reúne sete pacotes, incluindo o [painel administrativo](Apps/Admin/README.md). A publicação permanece bloqueada. Veja os [testes e bloqueios da S12](.SPRINTS/12-release.md) e o [roteiro de reprodução](.docs/operations.md#reproduzir-a-candidata-de-desenvolvimento).
 
+## Docker
+
+Use `./fala check` para validar a configuração local. A primeira instalação privada é feita com `./fala install`. O [guia Docker](.docs/docker.md) descreve a instalação por domínio, o primeiro acesso, os volumes e a recuperação. O ensaio em contêiner continua pendente.
+
+Conheça o [editor de avatar e as rotinas](.docs/avatar.md), o [acompanhamento e o suporte](.docs/acompanhamento.md) e a [autenticação da equipe](.docs/mfa.md).
+
 ## O que existe hoje
 
 | Componente | Tecnologia | Entrada a partir da raiz |

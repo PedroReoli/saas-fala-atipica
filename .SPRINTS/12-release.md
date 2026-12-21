@@ -1,5 +1,7 @@
 # S12 · Homologação e lançamento
 
+**21/12/2026** · [Rodada local S13–S22](13-22-local.md) até a migração 036, com testes descartáveis e limites de validação. O aceite das etapas originais continua separado.
+
 [Quadro](README.md) · [Etapa anterior](11-site.md) · [Fechamento](README.md) · [Guia relacionado](../.docs/operations.md)
 
 **Objetivo** — Demonstrar que a versão candidata pode ser operada, monitorada e recuperada.
@@ -79,3 +81,13 @@ Codex executou a homologação local em Linux com dados sintéticos. Os subagent
 Foram 226 testes nas suítes locais e 11 de operação em separado. O primeiro ensaio operacional não encontrou Caddy no PATH. Com o binário local os 11 passaram, inclusive a validação do certificado de teste. O novo teste de restauração enviou inicialmente o pedido sem a confirmação obrigatória e recebeu 400. Com confirmação explícita, os sete testes de manutenção e recuperação passaram e a cópia recusou o código antigo de troca. A jornada integrada inicialmente procurava um nome técnico antigo do jogo. Após ajustar a expectativa para Igual ou Diferente, confirmou a rodada, a orientação compartilhada, o jogo sugerido sem texto da equipe no Kids, a retirada após pausa, uma mensagem e a expiração. O teste integrado foi executado com os builds locais, em separado da CI.
 
 O pacote anterior não serve para a nova versão. Permanecem as [pendências](../TODO.md) de aprovação humana, atualização coordenada, cobrança externa, dispositivos e produção. Nenhuma migração real ou publicação de serviço.
+
+## 21/12/2026 · Instalação e recuperação
+
+A [opção Docker](../.docs/docker.md) prepara os seis clientes web, proxy e API com cópias locais cifradas. A inicialização interativa exige autenticador. Confira [execução local](evidencias/local/execucao.txt) e [fronteiras](evidencias/local/arquitetura.json). Acesso ao daemon recusado. Não foram construídas imagens, ativadas portas públicas, aplicadas migrações reais ou enviadas alterações ao repositório remoto. Faltam ensaio em Docker, recuperação independente, validação em aparelhos, revisão de privacidade e aprovação humana.
+
+O diagnóstico `./fala doctor` verifica configuração e acesso ao Engine antes da instalação. Em 21/12, os dois modos de `./fala check` passaram. O diagnóstico detectou a falta de acesso local ao daemon. O [ensaio do instalador](../deploy/docker/cli.test.mjs) confirmou a interrupção antes do build quando o Engine está indisponível ou antigo. As revisões 022 a 025 constam da [compatibilidade](../.docs/compatibilidade.md). Pagamentos e integrações externas ficam fora desta entrega.
+
+## Inventário npm e comercial local
+
+O [inventário npm](../.docs/sbom.md) gerou 2.256 entradas de biblioteca em nove lockfiles. Os dois testes de geração, integridade e saída determinística passaram. Em [Comercial](../.docs/comercial.md), a primeira execução encontrou uma constraint antes da declaração das últimas colunas. Corrigida a ordem no arquivo 031 antes da entrega. O teste de integração passou em memória com isolamento, validação de etapas, conflito, histórico, custo e estorno. TypeScript do Admin passou após corrigir os enums para validar os códigos enviados pela API. ESLint do componente sem erros.
