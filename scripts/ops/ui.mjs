@@ -299,3 +299,132 @@ export async function pausePrompt(message = 'Pressione Enter para voltar ao menu
     process.stdin.on('data', onData)
   })
 }
+
+const statusBadges = {
+  starting: () => badge('◔ iniciando', 'gold'),
+  ready: () => badge('● no ar    ', 'green'),
+  failed: () => badge('✖ falhou   ', 'red'),
+  stopped: () => badge('○ parado   ', 'muted'),
+}
+
+function truncateVisible(text, max) {
+  const clean = stripAnsi(text).replace(/\r/g, '')
+  if (clean.length <= max) return clean
+  return clean.slice(0, Math.max(0, max - 1)) + '…'
+}
+
+export function createLiveBoard(entries, title = 'Aplicações em execução') {
+  const state = new Map(entries.map(entry => [entry.name, { ...entry, status: 'starting', note: '' }]))
+  const logs = []
+  const errorLogs = new Map()
+  let closed = false
+  let timer = null
+
+  const renderLines = () => {
+    const cols = Math.max(66, (process.stdout.columns ?? 90) - 2)
+    const rows = Math.max(20, process.stdout.rows ?? 30)
+    const innerWidth = Math.min(cols - 4, 92)
+    const border = '─'.repeat(innerWidth + 2)
+    const lines = []
+
+    const headerText = `${c.bold(c.brand('FalaAtípica'))} ${c.muted('·')} ${c.bold(title)}`
+    lines.push(c.navy(`╭${border}╮`))
+    lines.push(`${c.navy('│')} ${padRightVisible(headerText, innerWidth)} ${c.navy('│')}`)
+    lines.push(c.navy(`├${border}┤`))
+
+    const nameWidth = Math.max(10, ...entries.map(e => e.name.length))
+    for (const item of state.values()) {
+      const icon = (statusBadges[item.status] ?? statusBadges.starting)()
+      const name = padRightVisible(c.bold(item.name), nameWidth)
+      const url = item.status === 'ready' ? c.brand(item.url) : c.muted(item.url)
+      const note = item.note ? `  ${item.status === 'failed' ? c.red(item.note) : c.muted(item.note)}` : ''
+      const row = ` ${icon}  ${name}  ${url}${note}`
+      lines.push(`${c.navy('│')} ${padRightVisible(truncateVisible(row, innerWidth) === stripAnsi(row) ? row : truncateVisible(row, innerWidth), innerWidth)} ${c.navy('│')}`)
+    }
+
+    lines.push(c.navy(`├${border}┤`))
+    lines.push(`${c.navy('│')} ${padRightVisible(c.bold(c.muted('Logs recentes')), innerWidth)} ${c.navy('│')}`)
+
+    const reserved = lines.length + 3
+    const maxLogs = Math.max(4, Math.min(18, rows - reserved))
+    const visibleLogs = logs.slice(-maxLogs)
+    if (!visibleLogs.length) {
+      lines.push(`${c.navy('│')} ${padRightVisible(c.dim('  Aguardando saída dos serviços...'), innerWidth)} ${c.navy('│')}`)
+    } else {
+      for (const entry of visibleLogs) {
+        const tag = `[${entry.name}]`.padEnd(nameWidth + 2)
+        const tagColor = entry.isError ? c.red(tag) : c.brand(tag)
+        const avail = Math.max(12, innerWidth - tag.length - 2)
+        const text = truncateVisible(entry.text, avail)
+        const line = ` ${tagColor} ${entry.isError ? c.red(text) : c.muted(text)}`
+        lines.push(`${c.navy('│')} ${padRightVisible(line, innerWidth)} ${c.navy('│')}`)
+      }
+    }
+
+    lines.push(c.navy(`╰${border}╯`))
+    lines.push(`  ${c.muted('Pressione')} ${c.bold(c.gold('Ctrl+C'))} ${c.muted('para encerrar todas as aplicações')}`)
+    return lines
+  }
+
+  const draw = () => {
+    if (closed) return
+    process.stdout.write('\x1b[H\x1b[2J' + renderLines().join('\n') + '\n')
+  }
+
+  const scheduleDraw = () => {
+    if (closed || timer) return
+    timer = setTimeout(() => {
+      timer = null
+      draw()
+    }, 60)
+  }
+
+  const onResize = () => draw()
+
+  process.stdout.write('\x1b[?1049h\x1b[?25l')
+  process.stdout.on('resize', onResize)
+  draw()
+
+  return {
+    update(name, status, note = '') {
+      const item = state.get(name)
+      if (!item) return
+      item.status = status
+      if (note) item.note = note
+      scheduleDraw()
+    },
+    log(name, rawLine, isError = false) {
+      const text = stripAnsi(rawLine).trim()
+      if (!text) return
+      logs.push({ name, text, isError })
+      if (logs.length > 200) logs.splice(0, logs.length - 200)
+      if (isError) {
+        const list = errorLogs.get(name) ?? []
+        list.push(text)
+        if (list.length > 15) list.shift()
+        errorLogs.set(name, list)
+      }
+      scheduleDraw()
+    },
+    close(failedName = null) {
+      if (closed) return
+      closed = true
+      if (timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+      process.stdout.off('resize', onResize)
+      process.stdout.write('\x1b[?25h\x1b[?1049l')
+      const summaryLines = []
+      for (const item of state.values()) {
+        const icon = (statusBadges[item.status] ?? statusBadges.stopped)()
+        summaryLines.push(`${icon}  ${c.bold(item.name.padEnd(12))}  ${c.muted(item.url)}${item.note ? '  ' + item.note : ''}`)
+      }
+      renderBox(title, summaryLines, failedName ? 'red' : 'navy')
+      if (failedName && errorLogs.get(failedName)?.length) {
+        console.log(c.bold(c.red(`\nÚltimos erros de ${failedName}:`)))
+        for (const line of errorLogs.get(failedName)) console.log(c.red('  ' + line))
+      }
+    },
+  }
+}

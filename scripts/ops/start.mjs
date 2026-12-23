@@ -4,7 +4,7 @@ import { createConnection, Server } from 'node:net'
 import { resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { ports, checkPort } from './doctor.mjs'
-import { c } from './ui.mjs'
+import { c, createLiveBoard, supportsInteractive } from './ui.mjs'
 
 const host = '127.0.0.1'
 const windows = process.platform === 'win32'
@@ -88,18 +88,34 @@ function probePort(port) {
   })
 }
 
-async function waitUntilReady(name, port, signal) {
+async function waitUntilReady(name, port, signal, board) {
   const deadline = Date.now() + 30_000
   while (!signal.aborted && Date.now() < deadline) {
     if (await probePort(port)) {
       if (!signal.aborted) {
-        console.log(`${c.green('✔')} ${c.bold(name)} pronto em ${c.brand(`http://${host}:${port}`)}`)
+        if (board) board.update(name, 'ready')
+        else console.log(`${c.green('✔')} ${c.bold(name)} pronto em ${c.brand(`http://${host}:${port}`)}`)
       }
       return true
     }
     await wait(250, undefined, { signal }).catch(() => {})
   }
   return false
+}
+
+function pipeOutput(stream, name, isError, board) {
+  if (!stream) return
+  let buffer = ''
+  stream.setEncoding('utf8')
+  stream.on('data', chunk => {
+    buffer += chunk
+    const parts = buffer.split(/\r?\n/)
+    buffer = parts.pop() ?? ''
+    for (const line of parts) board.log(name, line, isError)
+  })
+  stream.on('end', () => {
+    if (buffer) board.log(name, buffer, isError)
+  })
 }
 
 function stop(child, signal) {
@@ -139,26 +155,46 @@ export async function start(app,demoPassword) {
   const children = []
   const exits = []
   const readyAbort = new AbortController()
+  const useBoard = supportsInteractive()
+  const board = useBoard
+    ? createLiveBoard(
+        commands.map(({ name, env }) => ({ name, port: Number(env.PORT), url: `http://${host}:${env.PORT}` })),
+        commands.length > 1 ? 'Conjunto de aplicações em execução' : `${commands[0].name} em execução`,
+      )
+    : null
+  let failedName = null
   let cancel
   const interrupted = new Promise(resolve => { cancel = () => resolve(null) })
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP']
   for (const signal of signals) process.on(signal, cancel)
   try {
     for (const { name, cwd, args, env } of commands) {
-      console.log(`Iniciando ${c.bold(name)} em ${c.brand(`http://${host}:${env.PORT}`)} ${c.muted('(desenvolvimento)')}`)
+      if (!board) console.log(`Iniciando ${c.bold(name)} em ${c.brand(`http://${host}:${env.PORT}`)} ${c.muted('(desenvolvimento)')}`)
       const child = spawn(process.execPath, args, {
-        cwd, env, detached: !windows, stdio: ['ignore', 'inherit', 'inherit'],
+        cwd, env, detached: !windows, stdio: ['ignore', board ? 'pipe' : 'inherit', board ? 'pipe' : 'inherit'],
       })
+      if (board) {
+        pipeOutput(child.stdout, name, false, board)
+        pipeOutput(child.stderr, name, true, board)
+      }
       children.push(child)
       exits.push(new Promise(resolve => {
-        child.once('error', error => resolve({ name, reason: error.code }))
-        child.once('close', (code, signal) => resolve({ name, code, reason: signal ?? code }))
+        child.once('error', error => {
+          board?.update(name, 'failed', String(error.code))
+          resolve({ name, reason: error.code })
+        })
+        child.once('close', (code, signal) => {
+          if (board && !readyAbort.signal.aborted && code !== 0) {
+            board.update(name, 'failed', `saída ${signal ?? code}`)
+          }
+          resolve({ name, code, reason: signal ?? code })
+        })
       }))
     }
     if (commands.length) {
-      Promise.all(commands.map(({ name, env }) => waitUntilReady(name, Number(env.PORT), readyAbort.signal)))
+      Promise.all(commands.map(({ name, env }) => waitUntilReady(name, Number(env.PORT), readyAbort.signal, board)))
         .then(results => {
-          if (!readyAbort.signal.aborted && results.some(Boolean)) {
+          if (!board && !readyAbort.signal.aborted && results.some(Boolean)) {
             console.log(c.muted('  Pressione Ctrl+C para encerrar.\n'))
           }
         })
@@ -166,6 +202,7 @@ export async function start(app,demoPassword) {
     }
     const first = await Promise.race([interrupted, ...exits])
     if (first && (first.code !== 0 || (commands.length > 1 && !(demoPassword && first.name==='api')))) {
+      failedName = first.name
       throw Error(`${first.name} encerrou inesperadamente (${first.reason}).`)
     }
   } finally {
@@ -178,6 +215,7 @@ export async function start(app,demoPassword) {
     } finally {
       clearTimeout(timer)
       for (const signal of signals) process.off(signal, cancel)
+      board?.close(failedName)
     }
   }
 }
