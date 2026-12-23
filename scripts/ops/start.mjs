@@ -1,8 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { Server } from 'node:net'
+import { createConnection, Server } from 'node:net'
 import { resolve } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
 import { ports, checkPort } from './doctor.mjs'
+import { c } from './ui.mjs'
 
 const host = '127.0.0.1'
 const windows = process.platform === 'win32'
@@ -55,11 +57,12 @@ function command(name,demoPassword) {
     PORT: port,
     EXPO_PUBLIC_API_BASE_URL: base,
     VITE_API_BASE_URL: base,
-    CI: '1',
     EXPO_OFFLINE: '1',
     NEXT_TELEMETRY_DISABLED: '1',
     EXPO_NO_TELEMETRY: '1',
   }
+  if (entry === expo || demoPassword) env.CI = '1'
+  else if (process.stdout.isTTY && !process.env.NO_COLOR) env.FORCE_COLOR = '1'
   if(demoPassword){
     for(const key of Object.keys(env))if(key.startsWith('FALA_'))delete env[key]
     if(name==='api')env.FALA_DEMO_PASSWORD=demoPassword
@@ -68,6 +71,35 @@ function command(name,demoPassword) {
     env.BROWSER='none'
   }
   return { name, cwd, args, env }
+}
+
+function probePort(port) {
+  return new Promise(resolve => {
+    const socket = createConnection({ host, port })
+    const done = ok => {
+      socket.removeAllListeners()
+      socket.destroy()
+      resolve(ok)
+    }
+    socket.setTimeout(300)
+    socket.once('connect', () => done(true))
+    socket.once('timeout', () => done(false))
+    socket.once('error', () => done(false))
+  })
+}
+
+async function waitUntilReady(name, port, signal) {
+  const deadline = Date.now() + 30_000
+  while (!signal.aborted && Date.now() < deadline) {
+    if (await probePort(port)) {
+      if (!signal.aborted) {
+        console.log(`${c.green('✔')} ${c.bold(name)} pronto em ${c.brand(`http://${host}:${port}`)}`)
+      }
+      return true
+    }
+    await wait(250, undefined, { signal }).catch(() => {})
+  }
+  return false
 }
 
 function stop(child, signal) {
@@ -100,19 +132,20 @@ export async function start(app,demoPassword) {
     if (used.has(port)) throw Error(`Porta ${port} repetida. Ajuste PORT da API.`)
     used.add(port)
     if (names.includes(name) && !await checkPort(port)) {
-      throw Error(`Porta ${port} de ${name} ocupada ou indisponível. Nenhum processo foi iniciado.`)
+      throw Error(`Porta ${port} de ${name} ocupada ou indisponível. Se já estiver rodando, acesse http://${host}:${port} ou encerre o processo anterior. Nenhum processo foi iniciado.`)
     }
   }
   const commands = names.map(name=>command(name,demoPassword))
   const children = []
   const exits = []
+  const readyAbort = new AbortController()
   let cancel
   const interrupted = new Promise(resolve => { cancel = () => resolve(null) })
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP']
   for (const signal of signals) process.on(signal, cancel)
   try {
     for (const { name, cwd, args, env } of commands) {
-      console.log(`Iniciando ${name} em http://${host}:${env.PORT} (desenvolvimento)`)
+      console.log(`Iniciando ${c.bold(name)} em ${c.brand(`http://${host}:${env.PORT}`)} ${c.muted('(desenvolvimento)')}`)
       const child = spawn(process.execPath, args, {
         cwd, env, detached: !windows, stdio: ['ignore', 'inherit', 'inherit'],
       })
@@ -122,11 +155,21 @@ export async function start(app,demoPassword) {
         child.once('close', (code, signal) => resolve({ name, code, reason: signal ?? code }))
       }))
     }
+    if (commands.length) {
+      Promise.all(commands.map(({ name, env }) => waitUntilReady(name, Number(env.PORT), readyAbort.signal)))
+        .then(results => {
+          if (!readyAbort.signal.aborted && results.some(Boolean)) {
+            console.log(c.muted('  Pressione Ctrl+C para encerrar.\n'))
+          }
+        })
+        .catch(() => {})
+    }
     const first = await Promise.race([interrupted, ...exits])
     if (first && (first.code !== 0 || (commands.length > 1 && !(demoPassword && first.name==='api')))) {
       throw Error(`${first.name} encerrou inesperadamente (${first.reason}).`)
     }
   } finally {
+    readyAbort.abort()
     const terminate = signal => children.forEach(child => stop(child, signal))
     const timer = setTimeout(() => terminate('SIGKILL'), 4000)
     try {
