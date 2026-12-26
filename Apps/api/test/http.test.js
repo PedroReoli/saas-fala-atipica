@@ -7,7 +7,7 @@ const { createService } = require('../server')
 const { openDatabase } = require('../src/core/db')
 const { seed } = require('../src/seed')
 
-test('contrato, isolamento, repetição e entrega após commit', { timeout: 60000 }, async (t) => {
+async function fixture(t) {
   const db = openDatabase(':memory:')
   const password = randomUUID()
   await seed(db, password)
@@ -41,6 +41,13 @@ test('contrato, isolamento, repetição e entrega após commit', { timeout: 6000
     }
     return value.data
   }
+  return { db, password, routes, origin, sockets, api }
+}
+
+// A varredura do contrato e a jornada usam instâncias independentes para manter
+// o limite real por minuto mesmo quando o catálogo de rotas cresce.
+test('contrato OpenAPI e exigência de sessão em todas as rotas protegidas', async (t) => {
+  const { routes, origin, api } = await fixture(t)
   const contract = await (await fetch(origin + '/api/docs.json')).json()
   assert.equal(contract.openapi, '3.1.0')
   assert.equal(Object.values(contract.paths).flatMap(Object.keys).length, routes.length)
@@ -55,6 +62,10 @@ test('contrato, isolamento, repetição e entrega após commit', { timeout: 6000
       await api(r.path.replace(/:\w+/g, 'dummy'), null, undefined, 401, r.method.toUpperCase())
   }
   assert.equal((await fetch(origin + '/api/pro/patients')).status, 404)
+})
+
+test('isolamento, repetição e entrega após commit', { timeout: 60000 }, async (t) => {
+  const { db, password, routes, origin, sockets, api } = await fixture(t)
   const login = async (id) => (await api('/login', null, { email: id + '@example.invalid', password })).token
   const kid = await login('kid-1'),
     tutor = await login('tutor-1'),
