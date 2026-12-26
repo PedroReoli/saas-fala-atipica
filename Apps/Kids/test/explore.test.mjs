@@ -117,3 +117,23 @@ test('os cinco IDs entram na fila e são retirados apenas após recibo correspon
   assert.deepEqual(posted.sort(), [...explorations].sort())
   assert.equal(data.size, 0)
 })
+
+test('a correção dá contexto para a escolha e permite outra tentativa', () => {
+  for (const card of challenges('cesto-das-coisas', 3, () => 0.4)) {
+    for (const option of card.options.filter(name => !card.targets.includes(name))) {
+      const attempt = move(card, initial(card), option)
+      assert.ok(attempt.feedback.includes(option))
+      assert.ok(attempt.feedback.includes(card.group))
+      assert.doesNotMatch(attempt.feedback, /undefined/)
+      assert.deepEqual(attempt.selected, [])
+      assert.equal(move(card, attempt, card.targets[0]).selected.length, 1)
+    }
+  }
+  for (const card of challenges('casa-das-rimas', 3, () => 0.7)) {
+    const choice = card.options.find(name => name !== card.match)
+    const attempt = move(card, initial(card), choice)
+    assert.ok(attempt.feedback.includes(card.word))
+    assert.ok(attempt.feedback.includes(choice))
+    assert.equal(move(card, attempt, card.match).solved, true)
+  }
+})

@@ -12,6 +12,7 @@
 
 - [Kids · Avatar e apoio à comunicação](avatar.md)
 - [Kids · Mapa e personalização](universo.md)
+- [Kids · Jogos, figuras e avaliação pedagógica](jogos.md)
 - [Em casa · Tutors](familia.md)
 
 ## Equipe profissional

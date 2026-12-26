@@ -113,17 +113,20 @@ export function move(card: Challenge, state: State, action: Move): State {
     case 'rhyme':
       if (!card.options.some(p => p === picture)) return state
       return picture === card.match ? win('Rimou! ' + card.word + ' e ' + card.match + '.') :
-        miss('O final é diferente. Ouça as palavras outra vez.')
+        miss(card.word + ' e ' + picture + ' têm finais diferentes. Procure o som final de ' + card.word + '.')
     case 'basket':
     case 'story': {
       if (!card.options.includes(picture) || state.selected.includes(picture)) return state
       const selected = [...state.selected, picture]
-      if (card.mode === 'basket' && !card.targets.includes(picture)) return miss('Essa figura fica fora do cesto.')
+      if (card.mode === 'basket' && !card.targets.includes(picture)) {
+        const group = Object.entries(categories).find(([, values]) => values.some(value => value === picture))?.[0]
+        return miss(picture + ' faz parte do grupo de ' + group + '. Aqui procuramos ' + card.group + '.')
+      }
       if (card.mode === 'story' && card.story[card.placed + state.selected.length] !== picture)
-        return miss('Essa parte vem depois. Qual vem antes?')
+        return miss('A parte “' + picture + '” vem depois. O que acontece antes?')
       const solved = selected.length === (card.mode === 'basket' ? card.targets.length : card.options.length)
       return { ...state, selected, solved, feedback: solved ?
-        (card.mode === 'basket' ? 'Cesto completo!' : 'Você contou a história!') : 'Isso! Vamos continuar.' }
+        (card.mode === 'basket' ? 'Cesto completo! Você reuniu ' + card.group + '.' : 'Você contou a história! ' + card.story.join(', ') + '.') : 'Isso! Você escolheu ' + picture + '.' }
     }
     case 'map': {
       if (!arrows.some(a => a === action)) return state

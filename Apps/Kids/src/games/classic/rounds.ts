@@ -14,6 +14,7 @@ export type Challenge = {
   choices: string[]
   answer: string[]
   clue: string
+  explanation?: string
   solution: string
   word?: Word
 }
@@ -41,11 +42,14 @@ export function rounds(game: GameId, difficulty: number): Challenge[] {
         const solution = pictures[0].objetoId === pictures[1].objetoId ? 'Igual' : 'Diferente'
         return {
           pictures: [...pictures],
-          prompt: 'É o mesmo objeto nos dois desenhos?',
+          prompt: 'As duas figuras têm o mesmo nome?',
           choices: ['Igual', 'Diferente'],
           answer: [solution],
-          clue: 'Diga o nome de cada desenho. As cores podem mudar.',
+          clue: 'Pense no nome de cada figura. A cor e o tamanho podem mudar.',
           solution,
+          explanation: solution === 'Igual'
+            ? 'Igual! Nas duas figuras vemos ' + pictures[0].nome.toLowerCase() + '.'
+            : 'Diferente! ' + pictures[0].nome + ' e ' + pictures[1].nome.toLowerCase() + '.',
         }
       })
     case 'cena-certa':

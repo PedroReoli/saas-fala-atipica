@@ -114,3 +114,9 @@ O [cliente de atividades](../Apps/Kids/src/screens/Practice.tsx) abre apenas pre
 - Desempenho de syncProgress, com 20 rodadas e recibos simulados no mesmo adaptador em memória. Na revisão d36a489 eram três chamadas de getAllKeys e 60 leituras de itens. Nesta árvore foram duas chamadas e 40 leituras. A fila terminou vazia em ambos os casos. O teste automatizado protege as duas varreduras. Esses números não medem tempo de resposta no aparelho.
 - O [comparador visual](../scripts/browser/visual.cjs) gerou e conferiu 12 referências temporárias com Chromium 157.0.8103.78, em 390 e 1280 px, para os cinco logins e a página inicial do site. Um exemplo sintético com texto modificado produziu duas divergências e saída 1. A tentativa de sobrescrita da referência também foi recusada. As comparações confirmam repetibilidade local e exigem revisão humana das referências antes de adoção em CI.
 - Pendências de validação em dispositivos Android e iOS, especialmente o SecureStore, e revisão das pistas com famílias e profissionais. Sem publicação.
+
+## Revisão de jogos e figuras para o piloto · 26/12/2026
+
+[Revisão pedagógica e limites](../.docs/product/jogos.md) para os onze jogos. A rodada passa a oferecer 22 ideias de brincadeira em dupla, duas por jogo. As atividades de comparação, rimas, agrupamento e sequência explicam a escolha. A montagem de frases inclui duas cenas adicionais do acervo. A grade local de inspeção em Chromium carregou 71 PNG. Falta validar reconhecimento com crianças, pronúncia em aparelhos e direitos das imagens.
+
+Com NODE_ENV=test, npm --prefix Apps/Kids test passou 82/82. npm --prefix Apps/Kids run typecheck e git diff --check nos arquivos de jogos passaram. A primeira verificação do índice geral apontou dois scripts de loja ainda sem links no índice de navegador durante a integração.

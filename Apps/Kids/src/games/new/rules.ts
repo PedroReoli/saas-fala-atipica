@@ -52,12 +52,14 @@ const sentences = [
   ['O cachorro', 'corre', 'no parque'],
   ['A menina', 'empurra', 'o carrinho'],
   ['O menino', 'dá', 'uma maçã', 'à professora'],
+  ['O pai', 'lê', 'um livro', 'para a criança'],
+  ['A avó', 'entrega', 'um presente', 'ao neto'],
   ['A menina', 'mostra', 'o desenho', 'à mãe'],
 ]
 
 export function makeSentence(level: number, random = Math.random) {
   const firstScene = level <= 1 ? 0 : level === 2 ? 2 : 4
-  const scene = firstScene + Math.floor(random() * 2)
+  const scene = firstScene + Math.floor(random() * (level >= 3 ? 4 : 2))
   const [subject, ...rest] = sentences[scene]
   const blocks = level <= 1 ? [subject, ...rest] : [...subject.split(' '), ...rest]
   const order = shuffle(blocks.map((_, index) => index), random)

@@ -45,6 +45,7 @@ test('Memória Auditiva · erro não desaparece nem se repete ao tentar novament
 for (const [level, random, phrase, length] of [
   [1, 0, 'O menino chuta a bola', 3], [1, 0.99, 'A menina pula corda', 3],
   [2, 0.4, 'O cachorro corre no parque', 4], [2, 0.7, 'A menina empurra o carrinho', 4],
+  [3, 0.3, 'O pai lê um livro para a criança', 5], [3, 0.6, 'A avó entrega um presente ao neto', 5],
   [3, 0.2, 'O menino dá uma maçã à professora', 5], [3, 0.9, 'A menina mostra o desenho à mãe', 5],
 ]) {
   test('Monte a Frase · ' + phrase, () => {
@@ -76,4 +77,12 @@ test('Monte a Frase · preserva blocos corretos e registra no máximo um erro po
   assert.equal(round.wrong, 1)
   round = place(place(round, 2), 3)
   assert.equal(round.next - round.wrong, 3)
+})
+
+test('cada brincadeira tem duas propostas distintas para brincar em dupla', async () => {
+  const { together } = await import('../src/games/together.ts')
+  const prompts = Object.values(together).flat()
+  assert.equal(prompts.length, 22)
+  assert.equal(new Set(prompts).size, 22)
+  assert.ok(prompts.every(text => text.length > 20 && text.length <= 120))
 })

@@ -10,6 +10,8 @@ import { ExploreGame } from '../games/explore'
 import { isExploration } from '../games/explore/rules'
 import { NewGame } from '../games/new'
 import type { GameId } from '../games/types'
+import { COLORS } from '../constants/colors'
+import { together } from '../games/together'
 import { choices } from './choices'
 import { enqueue, type Session, type Attempt } from '../sync'
 
@@ -27,6 +29,7 @@ interface Props {
   refresh: () => Promise<void>
 }
 export function PlayScreen({ look, calm, onSaved, session, game, level, sound, slow, toggle, home, refresh }: Props) {
+  const [idea, setIdea] = useState<number>()
   const [paused, setPaused] = useState(false)
   const [restart, setRestart] = useState(0)
   const [completed, setCompleted] = useState<Attempt>()
@@ -69,7 +72,10 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
   }, [paused, stop])
   useEffect(() => {
     const state = AppState.addEventListener('change', (value) => {
-      if (value !== 'active') pause()
+      if (value !== 'active') {
+        if (finished.current) stop()
+        else pause()
+      }
     })
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (saved) home()
@@ -80,7 +86,7 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
       state.remove()
       back.remove()
     }
-  }, [pause, saved, home])
+  }, [pause, saved, home, stop])
   useEffect(() => stop, [stop])
   async function save(attempt: Attempt) {
     setSaveError(false)
@@ -97,6 +103,7 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
     if (finished.current || paused) return
     finished.current = true
     stop()
+    setVoice('')
     const attempt = {
       game,
       requestId: randomUUID(),
@@ -130,6 +137,24 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
           <>
             <QueryState state="success" message="Rodada guardada neste aparelho." />
             <Action label="Escolher outro jogo" onPress={home} />
+            {idea === undefined ? (
+              <Action variant="secondary" label="Brincar em dupla sem tela" onPress={() => setIdea(0)} />
+            ) : (
+              <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: COLORS.TEXT_WHITE }}>
+                <Text accessibilityRole="header" style={{ color: COLORS.BACKGROUND_BLUE, fontWeight: '800', fontSize: 21 }}>
+                  Vamos brincar em dupla?
+                </Text>
+                <Text accessibilityLiveRegion="polite" style={{ color: COLORS.BACKGROUND_BLUE, fontSize: 19 }}>
+                  {together[game][idea]}
+                </Text>
+                {sound && <Action label="Ouvir ideia" onPress={() => speak(together[game][idea])} />}
+                {!!voice && <Text accessibilityLiveRegion="polite">{voice}</Text>}
+                <Action variant="secondary" label="Outra ideia" onPress={() => {
+                  stop()
+                  setIdea((idea + 1) % together[game].length)
+                }} />
+              </View>
+            )}
           </>
         )}
       </Screen>

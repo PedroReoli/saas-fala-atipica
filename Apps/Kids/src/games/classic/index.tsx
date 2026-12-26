@@ -17,7 +17,7 @@ export function ClassicGame({ game, level, speak, onFinish }: GameProps) {
   const last = index === cards.length - 1
   const complete = selected.length === card.answer.length
   const clue = hints === 2 ? card.solution : hints === 1 ? card.clue : ''
-  const feedback = solved ? `Isso mesmo! ${card.solution}`
+  const feedback = solved ? `Isso mesmo! ${card.explanation ?? card.solution}`
     : [retry && 'Vamos tentar de novo?', clue].filter(Boolean).join(' ')
   const spoken = [
     card.prompt,

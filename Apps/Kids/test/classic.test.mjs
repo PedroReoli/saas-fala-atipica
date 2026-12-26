@@ -129,3 +129,10 @@ test('erro no último desafio aparece no resultado final mesmo após correção'
   assert.deepEqual([result.correct, result.wrong, result.solved], [2, 1, true])
   assert.equal(play(cards, result, { type: 'next' }), result)
 })
+
+test('a comparação explica o nome das figuras mesmo quando a aparência varia', () => {
+  for (const card of rounds('igual-diferente', 2)) {
+    assert.ok(card.explanation.startsWith(card.solution))
+    for (const p of card.pictures) assert.ok(card.explanation.toLowerCase().includes(p.nome.toLowerCase()))
+  }
+})
