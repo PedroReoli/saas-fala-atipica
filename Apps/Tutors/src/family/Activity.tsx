@@ -89,7 +89,7 @@ function Progress({ data, window }: { data: Overview; window: ReturnType<typeof 
   const { history, days, week, partialWeek } = window
   if (!data.total) return (
     <>
-      <QueryState state="empty" message="O histórico começa com a primeira rodada no Kids. Escolham um jogo juntos." />
+      <QueryState state="empty" message="O histórico começa com a primeira rodada no Kids. Vocês também podem brincar sem tela." />
       <Text style={styles.subtle}>{syncNote}</Text>
     </>
   )
@@ -136,7 +136,7 @@ function Progress({ data, window }: { data: Overview; window: ReturnType<typeof 
         {window.games.length > 1 && <Text style={styles.title}>Exploraram {window.games.length} brincadeiras diferentes nesta semana!</Text>}
         {days.filter(day => day.count > 0).length > 1 && <Text style={styles.body}>Vocês voltaram a brincar em dias diferentes. Toda pausa é bem-vinda.</Text>}
         <Text style={styles.body}>{rounds(data.total)} no total.</Text>
-        {data.average !== null && <Text style={styles.body}>Média de acertos na primeira tentativa por rodada · {data.average}%</Text>}
+        <Text style={styles.body}>Os jogos têm desafios diferentes. Mesmo na primeira tentativa, a criança pode ter recebido uma dica. Os acertos não medem a fala nem a compreensão no dia a dia.</Text>
         {data.achievements.map(name => (
           <View key={name} style={styles.row}>
             <Award size={23} color={ink} accessible={false} />
@@ -175,13 +175,13 @@ export function Activity({ data, section, open, confirm, busy, session, childId,
   const next = started[0] ?? upcoming[0]
   return (
     <>
-      <SupportHub open={open} />
+      <SupportHub key={childId} open={open} hasContact={data.contacts.length > 0} />
       <View style={styles.summary}>
         <Text style={styles.highlight} accessibilityRole="header">
           {window.today ? (window.partialToday ? 'Pelo menos ' : '') + rounds(window.today) + ' hoje' : 'Sem rodadas sincronizadas hoje'}
         </Text>
         {latest ? <Text style={styles.body}>Última atividade · {gameName(latest.game)}, {when(latest.playedAt)}</Text>
-          : <Text style={styles.body}>Deixe a criança escolher uma figura no Kids. Vocês podem explorar juntos e parar quando quiserem.</Text>}
+          : <Text style={styles.body}>Para menores de 2 anos, prefira brincar sem tela. Veja ideias para o adulto no Espaço de acolhimento.</Text>}
         {latest && <Text style={styles.body}>Para conversar depois do jogo · {conversation(latest.game)}</Text>}
         {latest && <Text style={styles.subtle}>Um gesto, um olhar ou uma escolha também podem ser uma resposta. Se preferirem, retomem em outro momento.</Text>}
         <Text style={styles.body}>{window.partialWeek ? 'Pelo menos ' : ''}{rounds(window.week)} nos últimos 7 dias.</Text>
@@ -204,7 +204,7 @@ export function Activity({ data, section, open, confirm, busy, session, childId,
             <Action label="Ler orientações" variant="secondary" onPress={() => open('Orientações')} />
           </>
         ) : (
-          <Text style={styles.body}>Ainda não há orientações compartilhadas. No Kids, vocês podem escolher o próximo jogo juntos.</Text>
+          <Text style={styles.body}>Ainda não há orientações compartilhadas. Se quiser uma ideia sem tela, abra o Espaço de acolhimento.</Text>
         )}
         {data.contacts.length > 0 && (
           <Action label="Conversar com o profissional" variant="secondary" onPress={() => open('Mensagens')} />

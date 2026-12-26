@@ -16,7 +16,7 @@ Em `/children/:childId/family`, GET usa section journal, album ou routine e offs
 
 ## Acolhimento e acompanhamento
 
-- **Hoje → Espaço de acolhimento** oferece caminhos para um dia difícil, ideias para brincar e lembranças. A escolha fica na tela, sem gravar sentimento ou transmitir mensagem.
+- **Hoje → Espaço de acolhimento** oferece apoio para um dia difícil, lembranças e orientação para procurar avaliação diante de preocupações. Em **Quero uma ideia**, alterne entre lanche, brincadeira e leitura. Há exemplos para gesto ou símbolo, palavra e pausa. A troca de situação limpa a escolha. Veja a [fundamentação](../references/decisoes.md). A escolha fica na tela, sem gravar sentimento ou transmitir mensagem.
 - Em **Orientações → Biblioteca de orientações**, pesquise o conteúdo das orientações de relatórios liberados para sua conta e filtre pelo profissional. A busca ignora acentos e diferenças entre maiúsculas e minúsculas. Os resumos ficam no modo de relatórios completos. A tela apresenta cinco resultados por vez.
 - Em **Em casa → Nossa semana**, confira os sete dias locais até hoje, quantas consultas com início no período foram concluídas e quantos relatórios com orientação foram atualizados no período. A pergunta para a família se baseia em um dos jogos mais frequentes entre as partidas disponíveis. Os totais se referem aos registros recebidos e não representam avaliação clínica.
 
