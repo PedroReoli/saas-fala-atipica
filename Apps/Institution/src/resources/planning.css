@@ -1,0 +1,10 @@
+.planning .unit-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}
+.planning article {padding:1.1rem;border:1px solid #bad5dc;border-radius:1rem;background:#f3fbfb;overflow-wrap:anywhere;break-inside:avoid}
+.planning progress {width:100%;accent-color:#00745e}
+.planning strong {font-size:1.25rem;color:#005f53}
+.planning summary {cursor:pointer;font-weight:650;padding:.8rem 0;color:#135b80}
+@media print {
+ body:has(.planning) :is(header,nav,.tools,main>.stack>.row) {display:none!important}
+ .planning .unit-grid {display:block}
+ .planning article {margin-bottom:1rem}
+}

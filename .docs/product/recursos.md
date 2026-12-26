@@ -19,3 +19,11 @@ Sob `/api/v1/organizations/:orgId/facilities`, GET exige day no formato AAAA-MM-
 Em **Recursos → Acesso individual**, a titularidade seleciona a conta. A opção padrão segue o que estiver configurado para a coordenação, inclusive se o padrão mudar. A opção somente consulta impede reserva e cancelamento mesmo com padrão geral permissivo. Os demais escopos autorizam reserva e cancelamento em toda a organização ou exclusivamente numa unidade. A permissão por unidade não inclui recursos gerais. A consulta da agenda continua disponível a toda a gestão. A regra não afeta prontuários.
 
 Somente o titular pode consultar outra conta com managerId no GET. Para alterar use POST action permission com managerId, revision atual, scope default, read, org ou unit, e unitId preenchido somente no último caso. Confirme a licença antes de ampliar o escopo. A coordenação precisa de licença ativa para reservar e cancelar quando o controle comercial está ligado. Desvincular ou bloquear deixa a conta em modo consulta caso seja reativada. A restauração de cópia remove as permissões individuais e gerais de escrita da coordenação. A titularidade deve revisar e conceder novamente as necessárias.
+
+## Planejamento mensal
+
+Em **Planejamento**, selecione o mês e escolha Capacidade ou Frequência. O painel mostra até 50 unidades por página e imprime a página atual. A titularidade personaliza o título e o rodapé dos dois modelos da organização. Evite nomes de pacientes e informações clínicas.
+
+Em **Editar totais do mês**, a titularidade registra horários disponíveis, agendamentos sem cancelamentos e faltas por unidade. Utilização divide agendamentos por horários disponíveis e pode superar 100%. Frequência apresenta faltas divididas pelos agendamentos. Uma base igual a zero fica sem percentual. A equipe reflete a alocação atual. As horas de recursos somam reservas vigentes no mês. Esses números não identificam pacientes nem fornecem uma série histórica de funcionários.
+
+A coordenação pode consultar os resultados. Em conflito de edição, atualize a consulta e confira os totais antes de salvar novamente. O [contrato](../../Apps/api/src/institution/planning.js) usa revisões independentes por unidade e mês ou por modelo.

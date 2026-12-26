@@ -1,3 +1,6 @@
+import { lazy } from 'react'
+import { SectionBoundary } from '../../shared/web/SectionBoundary'
+const Planning = lazy(() => import('./resources/Planning').then(module => ({ default: module.Planning })))
 import { SessionControls } from '../../shared/web/SessionControls'
 import { useEffect, useState } from 'react'
 import { AuthenticatorField, Button, Field, Notice } from '../../shared/web'
@@ -5,17 +8,17 @@ import '../../shared/web/base.css'
 import '../../shared/web/workspace.css'
 import { login, message, type Client, type Organization } from './client'
 import { Directory } from './management/Directory'
-import { Dashboard } from './dashboard/Dashboard'
-import { Facilities } from './resources/Facilities'
-import { Units } from './resources/Units'
-import { Management } from './management/Management'
+const Dashboard = lazy(() => import('./dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
+const Facilities = lazy(() => import('./resources/Facilities').then(module => ({ default: module.Facilities })))
+const Units = lazy(() => import('./resources/Units').then(module => ({ default: module.Units })))
+const Management = lazy(() => import('./management/Management').then(module => ({ default: module.Management })))
 
 export function App() {
   const [client, setClient] = useState<Client>()
   const [org, setOrg] = useState<Organization>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [section, open] = useState<'Acompanhamento' | 'Equipe' | 'Grupos' | 'Unidades' | 'Recursos'>('Acompanhamento')
+  const [section, open] = useState<'Acompanhamento' | 'Equipe' | 'Grupos' | 'Unidades' | 'Recursos' | 'Planejamento'>('Acompanhamento')
   function reset() {
     setClient(undefined)
     setOrg(undefined)
@@ -123,8 +126,8 @@ export function App() {
               </Button>
             </div>
             <nav className="row" aria-label="Instituição">
-              {(['Acompanhamento', 'Equipe', 'Grupos', 'Unidades', 'Recursos'] as const)
-                .filter((s) => (s !== 'Unidades' && s !== 'Recursos') || org.role !== 'pro')
+              {(['Acompanhamento', 'Equipe', 'Grupos', 'Unidades', 'Recursos', 'Planejamento'] as const)
+                .filter((s) => (s !== 'Unidades' && s !== 'Recursos' && s !== 'Planejamento') || org.role !== 'pro')
                 .map((s) => (
                   <Button
                     key={s}
@@ -136,7 +139,10 @@ export function App() {
                   </Button>
                 ))}
             </nav>
-            {section === 'Acompanhamento' ? (
+            <SectionBoundary key={section}>
+            {section === 'Planejamento' ? (
+              org.role !== 'pro' && <Planning client={client} org={org} />
+            ) : section === 'Acompanhamento' ? (
               <Dashboard {...{ client, org, open }} />
             ) : section === 'Recursos' ? (
               org.role !== 'pro' && <Facilities client={client} org={org} />
@@ -145,6 +151,7 @@ export function App() {
             ) : (
               <Management key={section} {...{ client, org, section }} leave={() => setOrg(undefined)} />
             )}
+            </SectionBoundary>
           </div>
         )}
       </main>

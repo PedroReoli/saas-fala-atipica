@@ -38,6 +38,7 @@ const modules = [
   require('./src/institution/institution'),
   require('./src/institution/units'),
   require('./src/institution/facilities'),
+  require('./src/institution/planning'),
   require('./src/institution/collective'),
 ]
 

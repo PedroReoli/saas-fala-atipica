@@ -66,3 +66,7 @@ Gestão visualiza equipe, convites de equipe, grupos e vigência da própria org
 [Gestão de salas e equipamentos](../.docs/product/recursos.md), agenda, organograma, ocupação por duração, marca da agenda e permissões de reserva por colaborador e por unidade. A primeira rodada encontrou erro de sintaxe na migração comercial paralela. Depois da correção, a [regressão da API](../Apps/api/test/facilities.test.js) passou, inclusive disputa pelo mesmo horário, excesso de capacidade, isolamento de organizações e unidades, licença e revogação. A execução inicial de Institution com NODE_ENV de produção exigiu MFA nos perfis sintéticos. Com NODE_ENV=test passaram os cinco testes locais, além de lint e build. As alterações não criam vínculo clínico.
 
 Após 035, passaram os seis testes de manutenção. A restauração desativa a escrita da coordenação por padrão e por exceção individual sem alterar o banco original. Ensaio local em Chromium com tela de 390 px aprovou cadastro de sala, reserva e leitura da ocupação. O primeiro seletor literal não incluía a marca de campo obrigatório e foi corrigido no ensaio. O painel de dispositivos do Admin também passou no reconhecimento, retirada da marca e encerramento seletivo. O ensaio usou perfis sintéticos e portas de loopback aleatórias.
+
+## Planejamento de 26/12/2026
+
+A [rodada de produto](23-product.md) registra os testes de capacidade, faltas, documentos, isolamento e edição concorrente. Confira a origem dos totais e o escopo da impressão em [Planejamento mensal](../.docs/product/recursos.md).
