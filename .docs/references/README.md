@@ -6,6 +6,10 @@
 
 | Pergunta | Onde conferir |
 | --- | --- |
+| Como pesamos as fontes e o que mudou? | [Decisões, recência e critérios de validação](decisoes.md) |
+| Como distinguir fala, linguagem e audição? | [Fonoaudiologia e encaminhamento](fonoaudiologia.md) |
+| Como brincar sem exigir repetição? | [Mediação na rotina e limites dos ensaios](mediacao.md) |
+| O que oferecem outros produtos? | [Sete referências de mercado](mercado.md) |
 | Como começou e quais trabalhos foram citados? | [Publicação do UniFOA, bibliografia original e imprensa](origem.md) |
 | Quais decisões têm respaldo e o que falta observar? | [Estudos, limites e roteiro de avaliação](evidencias.md) |
 | De onde vieram as demais referências do repositório? | [Índice de fontes por documento de origem](inventario.md) |
