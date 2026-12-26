@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Field } from '../../../shared/web'
-import { comparePeriods } from './activityLibrary'
+import { comparePeriods, observationFor } from './activityLibrary'
 import { activityNames } from './careModel'
 
 type Round = { game: string; level: number; playedAt: string; correct: number; wrong: number }
@@ -13,6 +13,7 @@ export function Comparison({ items, total }: { items: Round[]; total: number }) 
     (activityNames.get(row.game) ?? row.game) + ' · nível ' + row.level,
   ]))
   const visible = items.filter(row => !filter || row.game + '/' + row.level === filter)
+  const selectedGame = filter ? visible[0]?.game : undefined
   const periods = comparePeriods(visible, total - (items.length - visible.length), new Date(), length)
   return <div className="stack">
     <h3>Comparar períodos</h3>
@@ -39,5 +40,11 @@ export function Comparison({ items, total }: { items: Round[]; total: number }) 
     </div>
     <small>Até as 100 rodadas mais recentes. O período atual inclui hoje até agora, no horário local.
       Escolha um jogo e nível para ver acertos. Uma amostra parcial pode omitir rodadas.</small>
+    <aside className="panel stack" aria-live="polite">
+      <strong>Como interpretar</strong>
+      <span>Uma primeira tentativa pode ter ajuda. Os acertos descrevem a tarefa e não medem evolução da fala.</span>
+      {selectedGame && <span>{observationFor(selectedGame)}</span>}
+      <small>Na conversa com a família, diferencie o que aconteceu espontaneamente, após uma pista ou com demonstração. Registre a pausa separadamente de uma resposta incorreta.</small>
+    </aside>
   </div>
 }

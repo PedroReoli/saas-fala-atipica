@@ -30,3 +30,21 @@ export function comparePeriods(rows: Row[], total: number, now: Date, length: 7 
     return { start, last: new Date(+end - 1), count: included.length, partial, correct, attempts }
   })
 }
+
+const observations = new Map([
+  ['igual-diferente', 'A criança relacionou figuras. Observe se também agrupa dois objetos diferentes com o mesmo nome, sem a pista da cor.'],
+  ['cena-certa', 'A escolha pode usar pistas da cena. Experimente a mesma relação espacial ou ação com outro brinquedo.'],
+  ['adivinha', 'Reconhecer uma alternativa difere de nomear espontaneamente. Observe como a criança indica o objeto em outra situação.'],
+  ['palavras', 'Completar letras pode depender de leitura ou de pistas visuais. Observe separadamente o uso da palavra na rotina.'],
+  ['memoria-auditiva', 'Os pares podem ser encontrados sem som. O resultado não isola audição nem memória auditiva.'],
+  ['monte-a-frase', 'A ordem dos blocos é predefinida. Acolha outras descrições da cena, inclusive com gestos ou símbolos.'],
+  ['trilha-das-silabas', 'Os toques registram uma contagem. Não informam como a criança pronunciou a palavra.'],
+  ['casa-das-rimas', 'Texto e figuras podem ajudar. Confira a pronúncia regional antes de interpretar uma escolha diferente.'],
+  ['cesto-das-coisas', 'O jogo usa categorias predefinidas. Observe outras formas coerentes de agrupar objetos da casa.'],
+  ['antes-e-depois', 'O jogo aceita uma sequência. Observe outra rotina e acolha formas diferentes de contar o que aconteceu.'],
+  ['mapa-dos-bichos', 'Seguir setas pode ser uma estratégia visual. Explore posições com objetos reais e observe como a criança participa.'],
+])
+
+export function observationFor(game: string) {
+  return observations.get(game) ?? 'Confira a regra da atividade e o apoio oferecido antes de interpretar os acertos.'
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ideas, comparePeriods } from '../src/clinical/activityLibrary.ts'
+import { ideas, comparePeriods, observationFor } from '../src/clinical/activityLibrary.ts'
 import { activityNames } from '../src/clinical/careModel.ts'
 import { selectedTopics, topics } from '../src/clinical/ReportModels.ts'
 
@@ -40,4 +40,14 @@ test('impressão exige versão atual, paciente, profissional e atendimento corre
   for (const changes of [{version:1}, {childId:'b'}, {appointmentId:'b'}, {proId:'b'}, {summary:'Outra versão'}]) {
     await assert.rejects(printableReport(ctx, {...row, ...changes}))
   }
+})
+
+test('cada atividade tem uma ressalva específica e jogos desconhecidos não herdam inferências', () => {
+  const fallback = observationFor('atividade-nova')
+  const notes = [...activityNames.keys()].map(observationFor)
+  assert.equal(new Set(notes).size, activityNames.size)
+  assert.ok(!notes.includes(fallback))
+  assert.match(observationFor('memoria-auditiva'), /sem som/)
+  assert.match(observationFor('trilha-das-silabas'), /Não informam como/)
+  assert.match(observationFor('adivinha'), /nomear espontaneamente/)
 })
