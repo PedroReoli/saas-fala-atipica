@@ -105,6 +105,7 @@ function SentenceGame({ level, speak, onFinish }: GameProps) {
   const [help, setHelp] = useState(0)
   const { scene, blocks, order, next, retrying, wrong } = round
   const complete = next === blocks.length
+  const picture = scenes[scene]
   const phrase = blocks.join(' ') + '.'
   const cue = complete ? 'Você montou a frase!'
     : help === 2 ? 'Agora toque em “' + blocks[next] + '”.'
@@ -122,7 +123,8 @@ function SentenceGame({ level, speak, onFinish }: GameProps) {
   return (
     <View style={styles.panel}>
       <Text style={styles.instruction} accessibilityLiveRegion="polite">{cue}</Text>
-      <Image source={scenes[scene]} style={styles.scene} resizeMode="contain" accessible accessibilityLabel={phrase} />
+      {!!picture.context && <Text style={styles.message}>{picture.context}</Text>}
+      <Image source={picture.source} style={styles.scene} resizeMode="contain" accessible accessibilityLabel={picture.description} />
       <View style={styles.sentence}>
         <Text style={styles.number} accessibilityLiveRegion="polite">
           {complete ? phrase : [...blocks.slice(0, next), '…'].join(' ')}

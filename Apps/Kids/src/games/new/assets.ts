@@ -1,20 +1,19 @@
+import { pictograms } from '../../assets/pictograms'
 import type { ImageSourcePropType } from 'react-native'
+import { cenaCertaService } from '../../services/cenaCertaService'
 import type { CardName } from './rules'
 
 export const cards: Record<CardName, ImageSourcePropType> = {
-  Bola: require('../../assets/images/palavras/bola.png'),
-  Gato: require('../../assets/images/palavras/gato.png'),
-  Casa: require('../../assets/images/palavras/casa.png'),
-  Uva: require('../../assets/images/palavras/uva.png'),
+  Bola: pictograms.bola,
+  Gato: pictograms.gato,
+  Casa: pictograms.casa,
+  Uva: pictograms.uva,
 }
 
-export const scenes: ImageSourcePropType[] = [
-  require('../../assets/images/cena-certa/menino_chuta_bola.png'),
-  require('../../assets/images/cena-certa/menina_pula_corda.png'),
-  require('../../assets/images/cena-certa/cachorro_corre_parque.png'),
-  require('../../assets/images/cena-certa/menina_empurra_carrinho.png'),
-  require('../../assets/images/cena-certa/menino_da_maca_professora.png'),
-  require('../../assets/images/cena-certa/pai_le_livro_crianca.png'),
-  require('../../assets/images/cena-certa/avo_entrega_presente_neto.png'),
-  require('../../assets/images/cena-certa/menina_mostra_desenho_mae.png'),
-]
+// A sequência corresponde aos blocos de makeSentence. Reutilize a mesma foto e contexto.
+const catalog = [...cenaCertaService.getNivel(2).itens, ...cenaCertaService.getNivel(3).itens]
+export const scenes = ['n2_02', 'n2_04', 'n2_03', 'n2_01', 'n3_01', 'n3_03', 'n3_04', 'n3_02'].map(id => {
+  const scene = catalog.find(item => item.id === id)
+  if (!scene) throw new Error('Cena da frase indisponível.')
+  return { source: scene.imagem, description: scene.descricao, context: 'contexto' in scene && typeof scene.contexto === 'string' ? scene.contexto : '' }
+})

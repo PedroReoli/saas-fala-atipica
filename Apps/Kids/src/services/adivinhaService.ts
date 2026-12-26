@@ -1,13 +1,14 @@
+import { pictograms } from '../assets/pictograms'
 import type { ImageSourcePropType } from 'react-native'
 import adivinhaData from '../../mockup-data/adivinha.json'
 
 const images: Record<string, ImageSourcePropType> = {
-  'cachorro.png': require('../assets/images/adivinha/cachorro.png'),
-  'gato.png': require('../assets/images/adivinha/gato.png'),
-  'passaro.png': require('../assets/images/adivinha/passaro.png'),
-  'banana.png': require('../assets/images/adivinha/banana.png'),
-  'maca.png': require('../assets/images/adivinha/maca.png'),
-  'bola.png': require('../assets/images/adivinha/bola.png'),
+  'cachorro.png': pictograms.cachorro,
+  'gato.png': pictograms.gato,
+  'passaro.png': pictograms.passaro,
+  'banana.png': pictograms.banana,
+  'maca.png': pictograms.maca,
+  'bola.png': pictograms.bola,
 }
 
 // As alternativas são nomes falados e escritos. Só a figura central requer imagem.

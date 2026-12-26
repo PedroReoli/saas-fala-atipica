@@ -61,7 +61,7 @@
         {
           "id": "n2_02",
           "imagem": "menino_chuta_bola.png",
-          "descricao": "Menino chutando uma bola azul",
+          "descricao": "Menino chutando uma bola",
           "fraseCerta": "O menino chuta a bola.",
           "frasesErradas": [
             "O menino caiu no chão.",
@@ -102,23 +102,25 @@
       "itens": [
         {
           "id": "n3_01",
+          "contexto": "Nesta história estão o menino e a professora.",
           "imagem": "menino_da_maca_professora.png",
           "descricao": "Menino entregando uma maçã vermelha para a professora",
           "fraseCerta": "O menino dá uma maçã para a professora.",
           "frasesErradas": [
-            "A professora está ensinando.",
-            "O menino está chorando."
+            "O menino dá uma bola para a professora.",
+            "A professora dá um livro ao menino."
           ],
           "dificuldade": 3,
           "conceito": "dar/receber (objeto indireto)"
         },
         {
           "id": "n3_02",
+          "contexto": "Nesta história estão a menina e a mãe.",
           "imagem": "menina_mostra_desenho_mae.png",
           "descricao": "Menina mostrando um desenho para a mãe",
           "fraseCerta": "A menina mostra o desenho para a mãe.",
           "frasesErradas": [
-            "A mãe está brigando com a menina.",
+            "A mãe entrega uma bola à menina.",
             "A menina rasga o desenho da mãe."
           ],
           "dificuldade": 3,
@@ -126,6 +128,7 @@
         },
         {
           "id": "n3_03",
+          "contexto": "Nesta história estão o pai e a criança.",
           "imagem": "pai_le_livro_crianca.png",
           "descricao": "Pai lendo um livro para a criança",
           "fraseCerta": "O pai lê um livro para a criança.",
@@ -138,6 +141,7 @@
         },
         {
           "id": "n3_04",
+          "contexto": "Nesta história estão a avó e o neto.",
           "imagem": "avo_entrega_presente_neto.png",
           "descricao": "Avó entregando um presente embrulhado para o neto",
           "fraseCerta": "A avó entrega um presente para o neto.",

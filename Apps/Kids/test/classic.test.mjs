@@ -30,6 +30,11 @@ const { rounds, buildWord } = require('../src/games/classic/rounds.ts')
 const { initial, play } = require('../src/games/classic/play.ts')
 const { igualDiferenteService } = require('../src/services/igualDiferenteService.ts')
 const { palavrasService } = require('../src/services/palavrasService.ts')
+const { pictograms } = require('../src/assets/pictograms.ts')
+const { choices } = require('../src/screens/choices.ts')
+const { scenes, cards: memory } = require('../src/games/new/assets.ts')
+const { cenaCertaService } = require('../src/services/cenaCertaService.ts')
+const { adivinhaService } = require('../src/services/adivinhaService.ts')
 hooks.deregister()
 
 function solve(cards, start) {
@@ -135,4 +140,37 @@ test('a comparação explica o nome das figuras mesmo quando a aparência varia'
     assert.ok(card.explanation.startsWith(card.solution))
     for (const p of card.pictures) assert.ok(card.explanation.toLowerCase().includes(p.nome.toLowerCase()))
   }
+})
+
+test('o painel e as atividades reutilizam o mesmo pictograma por conceito', () => {
+  const figures = Object.values(pictograms)
+  assert.equal(figures.length, 30)
+  assert.equal(new Set(figures).size, figures.length)
+  for (const url of figures) {
+    const png = readFileSync(new URL(url))
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[24], png[25]], [384, 384, 8, 6])
+  }
+  const normalized = name => name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  const icons = Object.values(choices).map(([, source]) => source)
+  assert.equal(new Set(icons).size, 11)
+  for (const icon of icons) assert.ok(figures.includes(icon))
+  for (const [word, source] of Object.entries(memory)) assert.equal(source, pictograms[normalized(word)])
+  for (const level of [1, 2, 3]) {
+    for (const word of palavrasService.getWords(level)) assert.equal(word.imagem, pictograms[normalized(word.palavra)])
+  }
+  for (const group of adivinhaService.getCategorias()) {
+    for (const item of group.itens) assert.equal(item.imagem, pictograms[normalized(item.nome)])
+  }
+})
+
+test('o contexto identifica os personagens antes de perguntar sobre a ação', () => {
+  const people = ['professora', 'pai', 'avó', 'mãe']
+  assert.equal(scenes.length, 8)
+  for (const [index, name] of people.entries()) {
+    const scene = scenes[index + 4]
+    assert.ok(scene.context.includes(name))
+    assert.ok(scene.description.toLowerCase().includes(name))
+    assert.ok(cenaCertaService.getNivel(3).itens.some(s => s.imagem === scene.source && s.contexto === scene.context))
+  }
+  for (const card of rounds('cena-certa', 3)) assert.match(card.prompt, /^Nesta história estão /)
 })

@@ -1,17 +1,18 @@
+import { pictograms } from '../assets/pictograms'
 import type { ImageSourcePropType } from 'react-native'
 import igualDiferenteData from '../../mockup-data/igual-diferente.json'
 
 const images: Record<string, ImageSourcePropType> = {
-  'casa.png': require('../assets/images/igual-diferente/casa.png'),
+  'casa.png': pictograms.casa,
   'realistas/casa2.png': require('../assets/images/igual-diferente/realistas/casa2.png'),
   'realistas/casa3.png': require('../assets/images/igual-diferente/realistas/casa3.png'),
-  'arvore-verde.png': require('../assets/images/igual-diferente/arvore-verde.png'),
+  'arvore-verde.png': pictograms.arvore,
   'realistas/arvore2.png': require('../assets/images/igual-diferente/realistas/arvore2.png'),
   'realistas/arvore3.png': require('../assets/images/igual-diferente/realistas/arvore3.png'),
-  'bicicleta_vermelha.png': require('../assets/images/igual-diferente/bicicleta_vermelha.png'),
+  'bicicleta_vermelha.png': pictograms.bicicleta,
   'realistas/bicicleta2.png': require('../assets/images/igual-diferente/realistas/bicicleta2.png'),
   'realistas/bicicleta3.png': require('../assets/images/igual-diferente/realistas/bicicleta3.png'),
-  'borboleta.png': require('../assets/images/igual-diferente/borboleta.png'),
+  'borboleta.png': pictograms.borboleta,
   'realistas/borboleta2.png': require('../assets/images/igual-diferente/realistas/borboleta2.png'),
   'realistas/borboleta3.png': require('../assets/images/igual-diferente/realistas/borboleta3.png'),
 }

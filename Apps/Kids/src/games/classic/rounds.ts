@@ -55,7 +55,9 @@ export function rounds(game: GameId, difficulty: number): Challenge[] {
     case 'cena-certa':
       return shuffle(cenaCertaService.getNivel(level).itens).slice(0, 3).map(scene => ({
         pictures: [{ imagem: scene.imagem, nome: scene.descricao }],
-        prompt: 'Qual frase combina com a cena?',
+        prompt: 'contexto' in scene
+          ? scene.contexto + ' Qual frase combina com a cena?'
+          : 'Qual frase combina com a cena?',
         choices: alternatives(scene.fraseCerta, scene.frasesErradas, level === 1 ? 2 : 3),
         answer: [scene.fraseCerta],
         clue: ['Veja onde está cada um.', 'Olhe o que está acontecendo.', 'Quem recebe a ação?'][level - 1],

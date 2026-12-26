@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { Image, Text, View } from 'react-native'
 import { Action, Header, Screen } from '../ui'
-import { choices } from '../screens/choices'
+import { pictograms } from '../assets/pictograms'
 import { clues } from './clues'
 
 const images = {
-  Gato: choices.adivinha[1],
-  Bola: choices['igual-diferente'][1],
-  Livro: choices.palavras[1],
-  Uva: choices['cesto-das-coisas'][1],
-  Flor: choices['antes-e-depois'][1],
+  Gato: pictograms.gato,
+  Bola: pictograms.bola,
+  Livro: pictograms.livro,
+  Uva: pictograms.uva,
+  Flor: pictograms.flor,
 }
 
 export function Trail({ back, complete }: { back: () => void; complete: () => void }) {

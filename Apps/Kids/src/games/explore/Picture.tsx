@@ -1,31 +1,32 @@
+import { pictograms } from '../../assets/pictograms'
 import { Image } from 'react-native'
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg'
 import type { Picture } from './rules'
 
-const photos = {
-  bola: require('../../assets/images/palavras/bola.png'),
-  gato: require('../../assets/images/palavras/gato.png'),
-  uva: require('../../assets/images/palavras/uva.png'),
-  cavalo: require('../../assets/images/palavras/cavalo.png'),
-  banana: require('../../assets/images/palavras/banana.png'),
-  pato: require('../../assets/images/palavras/pato.png'),
-  elefante: require('../../assets/images/palavras/elefante.png'),
-  macaco: require('../../assets/images/palavras/macaco.png'),
-  sapo: require('../../assets/images/palavras/sapo.png'),
-  coelho: require('../../assets/images/palavras/coelho.png'),
-  casa: require('../../assets/images/palavras/casa.png'),
-  ovo: require('../../assets/images/palavras/ovo.png'),
-  sorvete: require('../../assets/images/palavras/sorvete.png'),
-  mesa: require('../../assets/images/palavras/mesa.png'),
-  sofá: require('../../assets/images/palavras/sofa.png'),
-  cama: require('../../assets/images/palavras/cama.png'),
-  cadeira: require('../../assets/images/igual-diferente/cadeira_direita.png'),
-  flor: require('../../assets/images/igual-diferente/flor.png'),
-  bolo: require('../../assets/images/igual-diferente/bolo_chocolate.png'),
-  pássaro: require('../../assets/images/adivinha/passaro.png'),
+const symbols = {
+  bola: pictograms.bola,
+  gato: pictograms.gato,
+  uva: pictograms.uva,
+  cavalo: pictograms.cavalo,
+  banana: pictograms.banana,
+  pato: pictograms.pato,
+  elefante: pictograms.elefante,
+  macaco: pictograms.macaco,
+  sapo: pictograms.sapo,
+  coelho: pictograms.coelho,
+  casa: pictograms.casa,
+  ovo: pictograms.ovo,
+  sorvete: pictograms.sorvete,
+  mesa: pictograms.mesa,
+  sofá: pictograms.sofa,
+  cama: pictograms.cama,
+  cadeira: pictograms.cadeira,
+  flor: pictograms.flor,
+  bolo: pictograms.bolo,
+  pássaro: pictograms.passaro,
 }
 
-function drawing(name: Exclude<Picture, keyof typeof photos>) {
+function drawing(name: Exclude<Picture, keyof typeof symbols>) {
   switch (name) {
     case 'mola':
       return <Path fill="none" strokeWidth={6} d="M24 87 C104 78 78 54 32 64 S50 91 73 68 S58 40 31 46 S40 72 71 50 S60 21 31 27 S46 53 69 30 S54 6 27 14" />
@@ -94,12 +95,12 @@ function drawing(name: Exclude<Picture, keyof typeof photos>) {
 }
 
 export function Figure({ name, size = 68 }: { name: Picture; size?: number }) {
-  if (name in photos) return <Image accessible={false} resizeMode="contain"
-    source={photos[name as keyof typeof photos]} style={{ width: size, height: size }} />
+  if (name in symbols) return <Image accessible={false} resizeMode="contain"
+    source={symbols[name as keyof typeof symbols]} style={{ width: size, height: size }} />
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessible={false}>
       <G stroke="#054776" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-        {drawing(name as Exclude<Picture, keyof typeof photos>)}
+        {drawing(name as Exclude<Picture, keyof typeof symbols>)}
       </G>
     </Svg>
   )

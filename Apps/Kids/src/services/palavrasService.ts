@@ -1,23 +1,24 @@
+import { pictograms } from '../assets/pictograms'
 import type { ImageSourcePropType } from 'react-native'
 import palavrasData from '../../mockup-data/palavras.json'
 
 const images: Record<string, ImageSourcePropType> = {
-  'gato.png': require('../assets/images/palavras/gato.png'),
-  'pato.png': require('../assets/images/palavras/pato.png'),
-  'sapo.png': require('../assets/images/palavras/sapo.png'),
-  'urso.png': require('../assets/images/palavras/urso.png'),
-  'cavalo.png': require('../assets/images/palavras/cavalo.png'),
-  'macaco.png': require('../assets/images/palavras/macaco.png'),
-  'cachorro.png': require('../assets/images/palavras/cachorro.png'),
-  'coelho.png': require('../assets/images/palavras/coelho.png'),
-  'elefante.png': require('../assets/images/palavras/elefante.png'),
-  'ovo.png': require('../assets/images/palavras/ovo.png'),
-  'uva.png': require('../assets/images/palavras/uva.png'),
-  'arroz.png': require('../assets/images/palavras/arroz.png'),
-  'sorvete.png': require('../assets/images/palavras/sorvete.png'),
-  'mesa.png': require('../assets/images/palavras/mesa.png'),
-  'cama.png': require('../assets/images/palavras/cama.png'),
-  'sofa.png': require('../assets/images/palavras/sofa.png'),
+  'gato.png': pictograms.gato,
+  'pato.png': pictograms.pato,
+  'sapo.png': pictograms.sapo,
+  'urso.png': pictograms.urso,
+  'cavalo.png': pictograms.cavalo,
+  'macaco.png': pictograms.macaco,
+  'cachorro.png': pictograms.cachorro,
+  'coelho.png': pictograms.coelho,
+  'elefante.png': pictograms.elefante,
+  'ovo.png': pictograms.ovo,
+  'uva.png': pictograms.uva,
+  'arroz.png': pictograms.arroz,
+  'sorvete.png': pictograms.sorvete,
+  'mesa.png': pictograms.mesa,
+  'cama.png': pictograms.cama,
+  'sofa.png': pictograms.sofa,
 }
 
 type Level = 1 | 2 | 3
