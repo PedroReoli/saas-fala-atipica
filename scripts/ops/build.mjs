@@ -71,7 +71,7 @@ function web(app, env, source, dest, revision) {
     const url = apiURL(env)
     try {
       run(source, ['node_modules/expo/bin/cli', 'export', '--platform', 'web', '--max-workers', '1',
-        '--output-dir', dest], { EXPO_PUBLIC_API_BASE_URL: url, EXPO_NO_TELEMETRY: '1', TMPDIR: tmp, TMP: tmp, TEMP: tmp })
+        '--output-dir', dest], { EXPO_PUBLIC_FALA_ENV: env, EXPO_PUBLIC_API_BASE_URL: url, EXPO_NO_TELEMETRY: '1', TMPDIR: tmp, TMP: tmp, TEMP: tmp })
       const bundles = readdirSync(dest, { recursive: true }).filter(name => name.endsWith('.js'))
       if (!bundles.some(name => readFileSync(join(dest, name)).includes(url))) {
         throw new Error('O endereço da API configurado não aparece no pacote Expo.')
@@ -80,7 +80,7 @@ function web(app, env, source, dest, revision) {
       rmSync(tmp, { recursive: true, force: true })
     }
   } else if (app !== 'site') {
-    run(source, [npm, 'run', 'build', '--', '--outDir', dest], { VITE_API_BASE_URL: apiURL(env) })
+    run(source, [npm, 'run', 'build', '--', '--outDir', dest], { VITE_FALA_ENV: env, VITE_API_BASE_URL: apiURL(env) })
   } else {
     // Next exporta sempre em out. Devolver a saída anterior mesmo quando a verificação falhar.
     const out = join(source, 'out')

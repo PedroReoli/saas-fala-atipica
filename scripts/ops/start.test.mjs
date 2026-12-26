@@ -66,10 +66,10 @@ test('Expo escuta só no loopback e aponta para a API configurada', async t => {
   const app = await fixture(t)
   app('Kids', 'node_modules/expo/bin/cli', `
     const server = require('node:net').createServer()
-    const { PORT, NODE_ENV, VITE_API_BASE_URL, EXPO_PUBLIC_API_BASE_URL } = process.env
+    const { PORT, NODE_ENV, VITE_API_BASE_URL, EXPO_PUBLIC_API_BASE_URL, VITE_FALA_ENV, EXPO_PUBLIC_FALA_ENV } = process.env
     server.listen(Number(PORT), undefined, () => {
       require('node:fs').writeFileSync('result', JSON.stringify([
-        server.address().address, PORT, NODE_ENV, VITE_API_BASE_URL, EXPO_PUBLIC_API_BASE_URL
+        server.address().address, PORT, NODE_ENV, VITE_API_BASE_URL, EXPO_PUBLIC_API_BASE_URL, VITE_FALA_ENV, EXPO_PUBLIC_FALA_ENV
       ]))
       server.close()
     })
@@ -77,7 +77,7 @@ test('Expo escuta só no loopback e aponta para a API configurada', async t => {
   await start('Kids')
   const base = 'http://127.0.0.1:' + ports.api + '/api'
   assert.deepEqual(JSON.parse(readFileSync('Apps/Kids/result', 'utf8')),
-    ['127.0.0.1', String(ports.Kids), 'development', base, base])
+    ['127.0.0.1', String(ports.Kids), 'development', base, base, 'dev', 'dev'])
 })
 
 test('verifica o conjunto antes de iniciar e encerra os irmãos em falha', async t => {

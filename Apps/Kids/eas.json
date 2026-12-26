@@ -2,18 +2,21 @@
   "build": {
     "development": {
       "environment": "development",
+      "env": { "EXPO_PUBLIC_FALA_ENV": "dev" },
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "ios": { "simulator": true }
     },
     "staging": {
       "environment": "preview",
+      "env": { "EXPO_PUBLIC_FALA_ENV": "staging" },
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "ios": { "simulator": false }
     },
     "production": {
       "environment": "production",
+      "env": { "EXPO_PUBLIC_FALA_ENV": "production" },
       "distribution": "store",
       "android": { "buildType": "app-bundle" },
       "ios": { "simulator": false }

@@ -24,6 +24,7 @@ services:
       dockerfile: deploy/docker/Dockerfile
       target: gateway
       args:
+        FALA_WEB_ENV: ${FALA_WEB_ENV:-auto}
         DOMAIN: ${FALA_DOMAIN:-localhost}
     environment:
       DOMAIN: ${FALA_DOMAIN:-localhost}

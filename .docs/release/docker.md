@@ -67,3 +67,7 @@ A prova local em /signals/state/rehearsal.json liga o arquivo ao horário da ver
 5. Ao final da atualização, o comando exige saúde do Compose, testa a API interna e consulta o banco. Antes de reabrir o acesso, confira as interfaces, HTTPS e WSS no destino.
 
 Em 26/12/2026, `NODE_ENV=test node --test deploy/docker/*.test.mjs` passou em 13 testes locais. Incluiu atualização simulada com Docker substituído, recusa de reinício após falha de verificação, ensaio real de cópia sintética SQLite da revisão 036, corrupção e recuperação após backup posterior. Os contêineres não foram iniciados no destino.
+
+## Identificação do ambiente no cliente
+
+O build do gateway usa a identificação de testes em localhost. Em um domínio privado de homologação, defina FALA_WEB_ENV=staging no ambiente de compilação. O valor padrão auto identifica um domínio externo como produção. Se trocar o destino, gere um novo artefato identificado para ele. O aviso não isola o banco de dados. Separe as instalações, os volumes e as credenciais.

@@ -55,6 +55,8 @@ function command(name,demoPassword) {
     ...process.env,
     NODE_ENV: 'development',
     PORT: port,
+    EXPO_PUBLIC_FALA_ENV: 'dev',
+    VITE_FALA_ENV: 'dev',
     EXPO_PUBLIC_API_BASE_URL: base,
     VITE_API_BASE_URL: base,
     EXPO_OFFLINE: '1',

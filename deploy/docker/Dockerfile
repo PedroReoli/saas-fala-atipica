@@ -16,6 +16,7 @@ CMD ["serve"]
 
 FROM base AS web
 ARG DOMAIN
+ARG FALA_WEB_ENV=auto
 ENV FALA_APP_DOMAIN=${DOMAIN} VITE_API_BASE_URL=https://api.${DOMAIN}/api EXPO_PUBLIC_API_BASE_URL=https://api.${DOMAIN}/api
 COPY Apps/shared Apps/shared
 COPY Apps/Pro Apps/Pro
@@ -25,6 +26,7 @@ COPY Apps/site Apps/site
 COPY Apps/Kids Apps/Kids
 COPY Apps/Tutors Apps/Tutors
 RUN set -eu; mkdir /public; for app in Pro Institution Admin site Kids Tutors; do ( \
+    if [ "$DOMAIN" = localhost ]; then stage=dev; elif [ "$FALA_WEB_ENV" = staging ]; then stage=staging; elif [ "$FALA_WEB_ENV" = auto ]; then stage=production; else exit 1; fi; export VITE_FALA_ENV="$stage" EXPO_PUBLIC_FALA_ENV="$stage"; \
     cd Apps/$app; npm ci --include=dev --no-audit --no-fund; \
     case "$app" in \
       Kids|Tutors) TMPDIR=$(mktemp -d) ./node_modules/.bin/expo export --platform web --max-workers 1 --clear --output-dir /public/$app ;; \
