@@ -1,8 +1,3 @@
-# CURSOR.md — Reoli Suite
+# FalaAtípica · instruções do repositório
 
-Consulte os roteadores antes de carregar regras ou skills.
-
-## Regras
-Leia primeiro `.agents/rules/RULES-ROUTER.json`; carregue apenas as regras indicadas para a tarefa.
-## Skills
-Leia primeiro `.agents/SKILLS-ROUTER.json`; carregue apenas as skills indicadas e as memórias necessárias em `.agents/memory/`.
+Comece por [AGENTS.md](AGENTS.md). Leia os roteadores ali indicados antes de carregar regras e skills. Consulte o [guia para assistentes](.docs/engineering/agents.md) para localizar pacotes, contratos e testes. Use dados sintéticos e respeite o escopo autorizado.

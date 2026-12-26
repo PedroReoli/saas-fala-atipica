@@ -105,3 +105,11 @@ Manter um repositório com pacotes independentes. Começar pela API existente em
 Na UI, separar renderização, estado do fluxo e acesso aos dados por funcionalidade. Extrair componentes transversais quando houver uso real. Centralizar contratos de transporte, paleta e nomes de eventos onde os consumidores precisarem da mesma semântica. Manter interações nativas específicas no aplicativo que as utiliza.
 
 Evoluir por fluxo testável. Primeiro comparar a implementação antiga com exemplos sintéticos, depois migrar um consumidor por vez. Documentar em uma decisão curta a escolha de provedor de autenticação, banco, estratégia offline e fronteira web de Institution. Registrar alternativas, impacto, autor da decisão e condição de revisão.
+
+## Piloto e orientação inicial
+
+Os clientes de adultos consultam a participação pelo contrato de [beta](../../Apps/api/src/admin/beta.js). Admin usa o espaço de autenticação administrativa. Convite, licença e vínculo de cuidado são decisões independentes. Crianças recebem orientações locais no Kids. A avaliação de uma experiência infantil pode ser feita pelo responsável no Tutors. O [guia compartilhado](../../Apps/shared/web/PilotGuide.tsx) serve PRO, Institution e Admin. Aplicativos Expo mantêm controle local adequado ao dispositivo.
+
+O destino de rede e a identificação visual têm funções diferentes. VITE_FALA_ENV e EXPO_PUBLIC_FALA_ENV identificam o ambiente no build. O servidor continua responsável pela autorização. O modo dev ou um endereço de loopback indica testes. Staging identifica homologação e production identifica produção. O navegador não deve ser usado para inferir permissões.
+
+Em 26/12/2026 o verificador percorreu 254 módulos e 548 relações locais. Não detectou ciclos ou violações nas regras cobertas. O arquivo [de análise de usabilidade](../../auto/Usabilidade/analise-usabilidade.py) de 831 linhas concentra leitura, cálculo de indicadores e exportação. Ele está fora do processo da aplicação. Mantivemos a ferramenta de pesquisa separada, sem mudar seu comportamento. Ao retomar essa automação, revisar a extração de gráficos e planilhas com testes de equivalência. A verificação estática não valida a experiência clínica nem substitui os testes de integração.

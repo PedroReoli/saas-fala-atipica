@@ -11,13 +11,14 @@ const files = new Set(execFileSync('git', [
 const paths = new Set(['.'])
 const manifests = new Map()
 const docs = new Map()
+const entryPoints = ['AI.md', 'CLAUDE.md', 'CURSOR.md', 'GEMINI.md', '.cursorrules']
 for (const file of files) {
   if (!existsSync(join(root, file))) continue
   for (let path = file; !paths.has(path); path = posix.dirname(path)) paths.add(path)
   if (/^(Apps\/[^/]+\/)?package\.json$/.test(file)) {
     manifests.set(posix.dirname(file), JSON.parse(read(file)).scripts ?? {})
   }
-  if (/^(README|TODO|AGENTS|\.old-archives\/README|(?:\.docs|\.SPRINTS|Apps|scripts|deploy)\/.+)\.md$/i.test(file)) {
+  if (entryPoints.includes(file) || /^(README|TODO|AGENTS|\.old-archives\/README|(?:\.docs|\.SPRINTS|Apps|scripts|deploy)\/.+)\.md$/i.test(file)) {
     docs.set(file, read(file).split(/\r?\n/))
   }
 }
@@ -43,7 +44,7 @@ for (const [file, lines] of docs) {
 let links = 0, fragments = 0, commands = 0
 const errors = []
 const linksByFile = new Map()
-for (const file of ['README.md', 'TODO.md', 'AGENTS.md', 'Apps/README.md', 'scripts/README.md', 'deploy/README.md', '.docs/README.md', '.SPRINTS/README.md']) {
+for (const file of [...entryPoints, 'README.md', 'TODO.md', 'AGENTS.md', 'Apps/README.md', 'scripts/README.md', 'deploy/README.md', '.docs/README.md', '.SPRINTS/README.md']) {
   if (!docs.has(file)) errors.push('Guia obrigatório ausente ou com caixa divergente em ' + file)
 }
 for (const [file, lines] of docs) {
@@ -81,6 +82,10 @@ for (const [file, lines] of docs) {
       if (!Object.hasOwn(manifests.get(dir) ?? {}, script)) fail('Script ausente em ' + dir + ' → ' + script)
     }
   })
+}
+
+for (const entry of entryPoints) {
+  if (!linksByFile.get(entry)?.has('AGENTS.md')) errors.push(entry + ' deve apontar para AGENTS.md')
 }
 
 // Guias e scripts aparecem no índice local. Cada índice aparece no da pasta anterior.

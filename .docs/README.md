@@ -4,6 +4,8 @@
 
 ## Primeira visita
 
+Para desenvolvimento assistido, consulte o [roteiro por tarefa](engineering/agents.md).
+
 1. Entenda [quem usa o produto](product/product.md) e [como as aplicações se comunicam](engineering/architecture.md).
 2. Prepare o [ambiente local](operations/operations.md) e abra a [demonstração com dados fictícios](operations/laboratorio.md).
 3. Antes de alterar uma integração, confira o [contrato da API](api/api.md) e os [limites de acesso](privacy/data.md).
