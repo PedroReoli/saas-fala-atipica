@@ -2,6 +2,8 @@
 
 [Documentação](../README.md) · [Repositório](../../README.md)
 
+[Pesquisa, referências e limites das evidências](../references/README.md)
+
 ## Visão geral
 
 - [Produto e jornadas](product.md)

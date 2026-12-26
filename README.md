@@ -2,6 +2,8 @@
 
 [Documentação](.docs/README.md) · [Guia para assistentes](.docs/engineering/agents.md) · [Aplicativos](Apps/README.md) · [Scripts](scripts/README.md) · [Infraestrutura](deploy/README.md) · [Arquitetura](.docs/engineering/architecture.md)
 
+[Pesquisa, referências e limites das evidências](.docs/references/README.md)
+
 [Site para celular](.SPRINTS/evidencias/prontidao/inicio-390.png) · [Preview e Push no T3](.docs/operations/operations.md#atalhos-no-t3) · [Preparação de produção](.docs/release/producao.md) · [Pendências](TODO.md)
 
 O FalaAtípica conecta atividades para crianças, acompanhamento da família e registros de profissionais. Escolas e clínicas podem organizar equipes e turmas no módulo institucional.

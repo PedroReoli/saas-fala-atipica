@@ -2,6 +2,8 @@
 
 [Início](../README.md) · [Aplicativos](../Apps/README.md) · [Scripts](../scripts/README.md) · [Infraestrutura](../deploy/README.md) · [Andamento](../.SPRINTS/context.md)
 
+[Pesquisa, referências e limites das evidências](references/README.md)
+
 ## Primeira visita
 
 Para desenvolvimento assistido, consulte o [roteiro por tarefa](engineering/agents.md).

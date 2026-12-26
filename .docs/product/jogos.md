@@ -9,7 +9,7 @@
 | Jogo | O que a criança faz | O que conferir na mediação |
 | --- | --- | --- |
 | Igual ou Diferente | Compara o nome de figuras que variam em aparência. | Duas bolas diferentes podem receber o mesmo nome. A nova pergunta explicita o critério e a solução nomeia as figuras. Testar com objetos reais. |
-| Cena Certa | Escolhe uma frase sobre posição, ação ou destinatário. | Localizar quem faz e quem recebe. Só pela imagem pode ser difícil inferir se alguém é mãe ou professora. Apresentar o contexto antes. |
+| Cena Certa | Escolhe uma frase sobre posição, ação ou destinatário. | Localizar quem faz e quem recebe. No nível avançado, a história apresenta os papéis antes da pergunta. A aparência não revela parentesco ou profissão. |
 | Adivinha | Associa imagem e palavra entre alternativas. | Reconhecer uma opção e nomear espontaneamente exigem tarefas distintas. Aceitar gesto ou indicação. |
 | Palavras | Completa lacunas com peças. | Verificar se a pessoa entende as letras ou combina por tentativa. A leitura do dispositivo pode variar. |
 | Memória Auditiva | Localiza pares com imagem, texto e voz opcional. | A correspondência visual permite vencer em silêncio. A pontuação não isola memória auditiva. |
@@ -30,6 +30,8 @@ Após guardar a rodada, **Brincar em dupla sem tela** abre uma ideia curta e opc
 
 ## Figuras e diversão
 
-Os 71 PNG do [acervo local](../../Apps/Kids/src/assets/images/README.md) abriram no Chromium em uma grade de inspeção. As miniaturas mostraram objetos e ações compatíveis em linhas gerais com os arquivos. A grade inclui arquivos que podem estar fora das rodadas. Ela não cobre os desenhos vetoriais, todas as combinações por nível ou a interpretação por crianças. O livro tem fundo azul, o catálogo combina ilustrações e fotos, e algumas imagens fotográficas têm uma pequena marca no canto. Conferir direitos de uso, procedência e reconhecimento em tela pequena antes de selecionar imagens para divulgação.
+O [catálogo compartilhado](../../Apps/Kids/src/assets/pictograms.ts) reúne [30 pictogramas](../../.SPRINTS/evidencias/figuras/catalogo.png) com fundo transparente. Menu, trilha e atividades reutilizam o desenho de cada conceito. Mantivemos fotos em Cena Certa e Monte a Frase para mostrar ações e em Igual ou Diferente para variar a aparência do objeto. Os desenhos sequenciais continuam vetoriais.
+
+Os 71 PNG do [acervo anterior](../../Apps/Kids/src/assets/images/README.md) abriram em grade no Chromium. Parte saiu das rodadas. Algumas fotos têm marca no canto. Conferir direitos e procedência antes de publicar. Uma inspeção técnica não demonstra reconhecimento por crianças. Veja o [roteiro de avaliação e estudos por atividade](../references/evidencias.md).
 
 O maior risco de repetição está nos pares de memória, nas quatro rimas e nas sequências de história. Para o piloto, acompanhar uma rodada escolhida pela criança e oferecer a opção de repetir, mudar ou parar. Observar separadamente se ela pede para voltar, entende a instrução, precisa de uma dica e consegue brincar com um exemplo novo. Respeitar a pausa e a recusa. Aceitar resposta por gesto, fala ou outro recurso. Registrar só observações agregadas quando houver autorização para o piloto. A repetição por medalha e o acerto após uma dica não bastam para inferir diversão ou aprendizagem independente.

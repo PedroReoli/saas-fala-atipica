@@ -17,3 +17,10 @@
 - NODE_ENV=test npm run check passou 31 testes. O check do Docker conferiu a configuração local e com domínio. A [verificação de arquitetura](../.docs/engineering/architecture.md) percorreu 254 módulos e 548 relações. A validação documental inclui os pontos de entrada das IAs. O arquivo antigo do Cursor ainda orientava a usar Supabase e uma estrutura de três aplicações. Agora os cinco pontos de entrada apontam para a mesma fonte.
 
 [Visão geral das prévias web](evidencias/piloto/visao-geral.png) · [Material Kids](evidencias/piloto/Kids) · [Material Tutors](evidencias/piloto/Tutors)
+
+## Referências e padronização visual · 26/12/2026
+
+- [Central de referências](../.docs/references/README.md) com artigo, seis referências originais, 53 endereços identificados nos guias anteriores, estudos complementares, análise dos onze jogos e ressalva sobre o cálculo histórico de usabilidade.
+- [Prancha](evidencias/figuras/catalogo.png) com 30 pictogramas gerados em Chromium. A inspeção levou à troca de uma corda ambígua por uma paisagem para Cena Certa. Quatro cenas avançadas passaram a apresentar os personagens. Os testes conferem imagens, dimensões e contexto.
+- No diretório Apps/Kids, `NODE_ENV=test node --test --test-concurrency=1 test/*.test.mjs` passou nos 84 testes. A primeira verificação de tipos acusou TS2769 no contexto de Monte a Frase. Após validar o tipo do texto, a checagem TypeScript passou no Kids. Para reproduzir a partir da raiz, use `NODE_ENV=test npm --prefix Apps/Kids run typecheck`. Na raiz, `npm run check:docs`, `node scripts/checks/check-reolicode.mjs` e `git diff --check` passaram. O analisador histórico de 831 linhas continua sinalizado para revisão.
+- Sem novo build Expo, teste em aparelho, coleta com crianças ou mudança no analisador legado. As prévias anteriores à troca dos desenhos precisam ser renovadas antes da loja. Permanecem pendentes procedência das fotos, revisão profissional e reconhecimento das imagens pelo público.
