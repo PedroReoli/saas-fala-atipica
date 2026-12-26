@@ -10,7 +10,7 @@ Os cenários usam Playwright e Chromium. Rode a partir da raiz, em série, porqu
 | --- | --- |
 | Kids | [Jogos](kids.cjs), [álbum e loja offline](collection.cjs), [avatar](avatar.cjs), [PIN dos ajustes](settings-pin.cjs) e [fila local](queue.cjs) |
 | Tutors | [Família](tutors.cjs), [PIN do responsável](tutor-pin.cjs) e [acompanhamento](tutors-followup.cjs) |
-| PRO | [Atendimento](pro.cjs) e [acompanhamento](pro-followup.cjs) |
+| PRO | [Guia e piloto](pilot.cjs), [atendimento](pro.cjs) e [acompanhamento](pro-followup.cjs) |
 | Institution | [Organização e recursos](institution.cjs) |
 | Admin | [Gestão e auditoria](admin.cjs) |
 | Site | [Páginas e imagens](site.cjs) |
@@ -36,3 +36,15 @@ node scripts/browser/visual.cjs check artifacts/referencia-local Admin Apps/Admi
 Substitua Admin pelo nome do pacote e a última pasta por seu diretório exportado, contendo index.html. Para o site use site em minúsculas. O modo record nunca sobrescreve referências. O modo check exige os PNG originais e compara os arquivos byte a byte, informando versão do Chromium e SHA-256. Diferenças retornam código 1 e geram arquivos com o sufixo atual seguido de um identificador. Fontes, navegador, sistema operacional e versão da página afetam a comparação. A aprovação de uma nova referência exige revisão humana. As telas autenticadas continuam cobertas pelos cenários funcionais.
 
 Para incluir a comparação das seis interfaces na validação de uma revisão limpa, execute `FALA_VISUAL_REFERENCE=/caminho/privado/referencias npm run candidate` na raiz. O diretório precisa conter os 12 PNG aprovados no mesmo ambiente. A rotina apenas confere as imagens e interrompe a candidata em caso de ausência ou diferença. Sem essa variável, os cenários funcionais continuam ativos.
+
+## Preparação para a Google Play
+
+A partir da raiz, com os builds web do Kids e Tutors apontando para a API de teste em 127.0.0.1 na porta 18309 e as dependências de navegador instaladas, gere as [artes](store-art.cjs) e as [prévias web](play-store.cjs) em pastas novas. Cada execução recusa sobrescrever a saída correspondente. Os cenários compartilham as portas da demonstração e devem rodar em série.
+
+```sh
+node scripts/browser/store-art.cjs artifacts/play-store
+NODE_ENV=test node scripts/browser/play-store.cjs /caminho/build-kids Kids artifacts/play-store
+NODE_ENV=test node scripts/browser/play-store.cjs /caminho/build-tutors Tutors artifacts/play-store
+```
+
+A primeira execução também gera a camada transparente de 1024 px para o ícone adaptativo. Confira o resultado antes de atualizar os arquivos em assets. Veja o [roteiro Android](../../.docs/release/google-play.md) para capturas no aparelho e revisão dos textos.

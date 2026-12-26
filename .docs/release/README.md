@@ -2,6 +2,7 @@
 
 [Documentação](../README.md) · [Repositório](../../README.md)
 
+- [Android e Google Play](google-play.md)
 - [FalaAtípica em Docker](docker.md)
 - [Homologação sintética em uma máquina](hosting.md)
 - [Preparação de produção · FalaAtípica](producao.md)

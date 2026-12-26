@@ -7,7 +7,7 @@ const { once } = require('node:events')
 const { randomUUID } = require('node:crypto')
 const http = require('node:http')
 const path = require('node:path')
-async function run(check) {
+async function run(check, display) {
   if (!process.argv[2]) throw Error('Informe a pasta do build web com API em 127.0.0.1:18309/api.')
   const dir = path.resolve(process.argv[2])
   const db = openDatabase(':memory:')
@@ -26,7 +26,7 @@ async function run(check) {
     ])
       await once(server.listen(port, '127.0.0.1'), 'listening')
     browser = await chromium.launch({ executablePath: process.env.CHROME })
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' })
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', ...display })
     page.setDefaultTimeout(6500)
     const errors = []
     page.on('pageerror', (e) => {
@@ -76,8 +76,8 @@ async function run(check) {
     db.close()
   }
 }
-module.exports = (check) =>
-  run(check).catch((error) => {
+module.exports = (check, display) =>
+  run(check, display).catch((error) => {
     console.error(error)
     process.exitCode = 1
   })
