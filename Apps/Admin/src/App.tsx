@@ -1,5 +1,7 @@
+import { EnvironmentBadge, PilotGuide } from '../../shared/web/PilotGuide'
 import { lazy } from 'react'
 import { SectionBoundary } from '../../shared/web/SectionBoundary'
+const Beta = lazy(() => import('./operations/Beta'))
 const Devices = lazy(() => import('./access/Devices').then(module => ({ default: module.Devices })))
 const Commercial = lazy(() => import('./commerce/Commercial').then(module => ({ default: module.Commercial })))
 const Control = lazy(() => import('./operations/Control').then(module => ({ default: module.Control })))
@@ -57,7 +59,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
   const [result, setResult] = useState<Result>()
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [extra, show] = useState<'control' | 'operations' | 'sponsor' | 'privacy' | 'commercial' | 'support' | 'devices' | ProLicense>()
+  const [extra, show] = useState<'beta' | 'control' | 'operations' | 'sponsor' | 'privacy' | 'commercial' | 'support' | 'devices' | ProLicense>()
   const [edit, setEdit] = useState<Edit | {kind: 'authenticator', row: import('./model').Account}>()
   useEffect(() => {
     const timer = setTimeout(() => leave(expired), Math.max(0, Date.parse(session.expiresAt) - Date.now()))
@@ -141,6 +143,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
         </button>
       </header>
       <main className="content">
+        <PilotGuide role="admin" />
         <div className="actions">
           <h1>Administração</h1>
           {extra ? <button className="light" onClick={() => open(section, offset)}>Voltar ao painel</button> :
@@ -149,7 +152,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
           </button>}
         </div>
         <SectionBoundary key={typeof extra==='string'?extra:'main'}>
-        {extra === 'control' ? <Control request={request} /> : extra === 'operations' ? <Operations request={request} /> :
+        {extra === 'beta' ? <Beta request={request} /> : extra === 'control' ? <Control request={request} /> : extra === 'operations' ? <Operations request={request} /> :
           extra === 'commercial' ? <Commercial request={request} /> :
           extra === 'sponsor' ? <Sponsorship request={request} /> :
           extra === 'devices' ? <Devices request={request} /> :
@@ -191,6 +194,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
             )
           })}
           <button className="light" onClick={() => show('operations')}>Operação e contratos</button>
+          <button className="light" onClick={() => show('beta')}>Piloto e avaliações</button>
           <button className="light" onClick={() => show('control')}>Central de operações</button>
           <button className="light" onClick={() => show('commercial')}>Comercial</button>
           <button className="light" onClick={() => show('sponsor')}>Patrocínios</button>
@@ -391,5 +395,5 @@ export function App() {
     },
     [],
   )
-  return session ? <Panel session={session} leave={leave} /> : <Login enter={setSession} notice={notice} />
+  return session ? <Panel session={session} leave={leave} /> : <><EnvironmentBadge /><Login enter={setSession} notice={notice} /></>
 }

@@ -1,0 +1,21 @@
+.fa-stage {
+  display: inline-block;
+  max-width: 100%;
+  padding: .35rem .7rem;
+  color: #613808;
+  background: #fff0cb;
+  border-radius: .7rem;
+  font: 650 .9rem/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.fa-pilot { margin-block: .7rem; min-width: 0; }
+.fa-pilot-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.fa-tour { background:#e9f6ff; color:#103b58; border-radius:1rem; padding:1rem; margin-block:.6rem; }
+.fa-tour p { margin:.45rem 0 .75rem; max-width:68ch; color:inherit; }
+.fa-pilot button {
+  background:white; color:#054776; border:1px solid #8ab0c9; padding:.55rem .9rem;
+  font:600 1rem/1.35 system-ui,sans-serif; min-height:44px; border-radius:1rem; cursor:pointer;
+}
+.fa-pilot button:hover { background:#d5edff; }
+.fa-pilot button:focus-visible { outline:3px solid #055889; outline-offset:2px; }
+@media print { .fa-pilot,.fa-stage { display:none } }

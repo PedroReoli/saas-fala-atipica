@@ -25,3 +25,14 @@ O painel de operações consulta os indicadores a cada 15 segundos enquanto vis�
 Em **Versões e atualizações**, compare a versão recomendada de cada aplicativo com as versões declaradas nas sessões ativas. A consulta agrupa até 100 combinações. Uma sessão não equivale a um dispositivo único. A recomendação não instala nem bloqueia versões.
 
 Publique avisos de manutenção, privacidade, atualização ou suporte por 1 a 30 dias para profissionais, gestores ou responsáveis. O texto é predefinido. Confira até 50 avisos vigentes e retire os que perderam a validade. Cada adulto consulta até 30 avisos do próprio perfil, com os não lidos primeiro. A confirmação fica vinculada à conta. A restauração encerra avisos antigos. O Kids não recebe comunicados administrativos.
+
+## Piloto e avaliações
+
+Abra **Piloto e avaliações → Participantes** e informe o e-mail de uma conta adulta existente e desbloqueada. O convite interno fica disponível no aplicativo do profissional, responsável ou gestor. Nenhum e-mail é disparado. Use somente perfis fictícios em testes. O convite não cria conta, licença, vínculo ou acesso a dados clínicos.
+
+O adulto pode aceitar, recusar ou sair. A suspensão no painel interrompe o envio de avaliações e cancela convites pendentes. O acesso normal à conta permanece independente. Para encerrar todo o acesso, use o bloqueio da conta em **Contas**. A restauração de backup suspende convites e participações vigentes. Depois de uma suspensão ou saída, um novo convite sempre exige outro aceite. Confirme com a pessoa antes de convidá-la novamente.
+
+- Em **Participantes**, confira a situação, data da última alteração e total enviado. As ações usam revisões para evitar sobreposição. Em conflito, atualize a lista.
+- Em **Novas avaliações**, inicie a análise. Em **Em análise**, conclua a triagem. O autor consulta a situação de suas últimas 20 avaliações no aplicativo. Fechar a análise não certifica a resolução de um problema.
+- A fila da administração mostra assunto, nota, data e número de registro, sem o nome do autor. A base mantém a associação à conta para histórico e limites. Não há anonimato garantido. Não inclua dados pessoais, imagens ou texto clínico. Revise prazos de retenção e direitos do titular antes de um piloto com dados reais.
+- A [API do piloto](../../Apps/api/src/admin/beta.js) usa GET e POST em /api/v1/beta e /api/v1/admin/beta. O envio exige participação ativa, categoria, nota de 1 a 5 e identificador de repetição. Há limite de dez avaliações por conta em 24 horas. A fila administrativa é paginada por section e before. A [migração 041](../../Apps/api/migrations/041-beta.sql) é obrigatória antes de usar os clientes atualizados.

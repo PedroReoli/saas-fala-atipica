@@ -15,6 +15,38 @@ require('./harness.cjs')(async ({ db, password, login, page, click, button, capt
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   await inspect()
+  await click('Pular guia')
+  await click('Piloto e avaliações')
+  await page.getByLabel('E-mail da conta adulta existente').fill('tutor-1@example.invalid')
+  const confirmAction = async name => {
+    page.once('dialog', dialog => dialog.accept())
+    await click(name)
+  }
+  await confirmAction('Convidar para o piloto')
+  await page.getByText(/Aguardando aceite/).waitFor()
+  const participant = await require('./fixture.cjs').account('tutor-1', password)
+  await participant('/beta', {action: 'accept', revision: 1})
+  await participant('/beta', {
+    action: 'feedback', revision: 2, category: 'performance', rating: 4,
+    requestId: require('node:crypto').randomUUID(),
+  })
+  await click('Novas avaliações')
+  await page.getByText(/Nota 4 de 5/).waitFor()
+  await confirmAction('Analisar avaliação')
+  await page.getByText('Avaliação em análise.').waitFor()
+  await click('Em análise')
+  await confirmAction('Concluir análise')
+  await page.getByText('Análise concluída.').waitFor()
+  assert.equal((await participant('/beta')).items[0].status, 'resolved')
+  await click('Participantes')
+  await page.getByText(/Participando/).waitFor()
+  await page.setViewportSize({width:320,height:820})
+  await inspect()
+  await confirmAction('Suspender participação')
+  await page.getByText('Participação suspensa.').waitFor()
+  assert.equal((await participant('/beta')).state,'suspended')
+  await page.setViewportSize({width:1280,height:840})
+  await click('Voltar ao painel')
   await click('Comercial')
   await click('Novo contato')
   await page.getByLabel('Contato comercial').fill('teste@example.invalid')

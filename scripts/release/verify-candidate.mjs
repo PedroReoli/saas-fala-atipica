@@ -51,7 +51,7 @@ for (const app of ['api', 'Pro', 'Institution', 'Admin', 'site', 'Kids', 'Tutors
 const paths = ['Kids', 'Tutors', 'Pro'].map((app) =>
   join('artifacts', packages.find((item) => item.app === app).path, 'payload'),
 )
-for (const [index, name] of [[0,'collection'],[0,'avatar'],[0,'settings-pin'],[1,'tutor-pin'],[1,'tutors-followup'],[2,'pro-followup']])
+for (const [index, name] of [[0,'collection'],[0,'avatar'],[0,'settings-pin'],[1,'tutor-pin'],[1,'tutors-followup'],[2,'pro-followup'],[2,'pilot']])
   run('scripts/browser/' + name + '.cjs', paths[index])
 run('scripts/browser/journey.cjs', ...paths)
 clean()

@@ -1,3 +1,5 @@
+import { EnvironmentBadge, PilotGuide } from '../../shared/web/PilotGuide'
+import { PilotPanel } from '../../shared/web/PilotPanel'
 import { lazy } from 'react'
 import { SectionBoundary } from '../../shared/web/SectionBoundary'
 const Planning = lazy(() => import('./resources/Planning').then(module => ({ default: module.Planning })))
@@ -73,6 +75,7 @@ export function App() {
           }}
         >
           {brand}
+          <EnvironmentBadge />
           <h1>Acesso institucional</h1>
           <p>Entre com sua conta para administrar a equipe ou revisar um convite da instituição.</p>
           <Field label="E-mail">
@@ -97,6 +100,7 @@ export function App() {
           <div className="row">
             {client.user.name}
             <SessionControls client={client} />
+            <PilotPanel client={client} />
             <Button variant="secondary" onClick={leave}>
               Sair da conta
             </Button>
@@ -104,6 +108,7 @@ export function App() {
         </div>
       </header>
       <main className="wrap stack">
+        <PilotGuide role="manager" />
         {!org ? (
           <Directory
             client={client}

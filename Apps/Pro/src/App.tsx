@@ -1,3 +1,5 @@
+import { EnvironmentBadge, PilotGuide } from '../../shared/web/PilotGuide'
+import { PilotPanel } from '../../shared/web/PilotPanel'
 import { Support } from './license/Support'
 import { SessionControls } from '../../shared/web/SessionControls'
 import { useEffect, useState } from 'react'
@@ -83,6 +85,7 @@ export function App() {
           }}
         >
           {brand}
+          <EnvironmentBadge />
           <h1>Acesso profissional</h1>
           <Field label="E-mail">
             <input required name="email" autoComplete="email" type="email" />
@@ -107,6 +110,7 @@ export function App() {
           <div className="row">
             {client.user.name}
             <SessionControls client={client} />
+            <PilotPanel client={client} />
             <Button variant="secondary" onClick={leave}>
               Sair da conta
             </Button>
@@ -114,6 +118,7 @@ export function App() {
         </div>
       </header>
       <main className="wrap">
+        <PilotGuide role="pro" />
         <Access client={client}>
           {active ? (
             <Patient
