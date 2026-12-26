@@ -28,6 +28,7 @@ const modules = [
   require('./src/care/care-plan'),
   require('./src/care/observations'),
   require('./src/care/studio'),
+  require('./src/care/practice'),
   require('./src/care/followup'),
   require('./src/identity/settings-pin'),
   require('./src/care/family'),

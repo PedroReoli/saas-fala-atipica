@@ -1,3 +1,4 @@
+import { SkillMonths } from './SkillMonths'
 import { useState, useRef } from 'react'
 import { z } from 'zod'
 import { Button, Field, Notice } from '../../../shared/web'
@@ -129,6 +130,7 @@ export function Observations({ client, childId, goal }: { client: Client; childI
                 {percent(previous)}%)
               </p>
             )}
+            <SkillMonths client={client} path={path + "/" + item.id} />
           </article>
         )
       })}

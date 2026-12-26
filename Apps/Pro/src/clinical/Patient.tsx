@@ -1,18 +1,34 @@
-import { Followup } from './Followup'
-import { Workshop } from './Workshop'
-import { Team } from './Team'
+import './practice.css'
+import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { Button, Field, Notice } from '../../../shared/web'
 import { ApiError, appointmentSchema, message, type Appointment, type Child, type Client } from './client'
+import { Followup } from './Followup'
 import { Agenda } from './Agenda'
-import { Notes } from './Notes'
-import { Reports } from './Reports'
-import { Family } from './Family'
 
 import { Comparison } from './Comparison'
-import { CarePlan } from './CarePlan'
 import { activityNames } from './careModel'
+
+const Notes = lazy(() => import('./Notes').then(module => ({ default: module.Notes })))
+const Reports = lazy(() => import('./Reports').then(module => ({ default: module.Reports })))
+const Family = lazy(() => import('./Family').then(module => ({ default: module.Family })))
+const Workshop = lazy(() => import('./Workshop').then(module => ({ default: module.Workshop })))
+const Team = lazy(() => import('./Team').then(module => ({ default: module.Team })))
+const CarePlan = lazy(() => import('./CarePlan').then(module => ({ default: module.CarePlan })))
+
+class TabBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (this.state.failed) return (
+      <Notice state="error" onRetry={() => window.location.reload()}>
+        Não foi possível abrir a seção. Confira a conexão. Recarregar a página exige novo login.
+      </Notice>
+    )
+    return this.props.children
+  }
+}
 
 const tabs = ['Agenda', 'Notas', 'Relatórios', 'Atividades', 'Plano', 'Família', 'Equipe', 'Oficina', 'Histórico'] as const
 type Tab = (typeof tabs)[number]
@@ -79,7 +95,7 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
           Todos os pacientes
         </Button>
       </div>
-      <nav className="row" aria-label="Prontuário">
+      <nav className="practice-nav" aria-label="Prontuário">
         {tabs.map((label) => (
           <Button
             key={label}
@@ -93,6 +109,8 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
           </Button>
         ))}
       </nav>
+      <TabBoundary key={tab}>
+      <Suspense fallback={<Notice state="loading">Abrindo {tab}…</Notice>}>
       {error ? (
         <Notice state="error" onRetry={() => void refresh()}>
           {error}
@@ -143,6 +161,8 @@ export function Patient({ child, client, dirty, guard, back }: Props) {
           )}
         </>
       )}
+      </Suspense>
+      </TabBoundary>
     </div>
   )
 }

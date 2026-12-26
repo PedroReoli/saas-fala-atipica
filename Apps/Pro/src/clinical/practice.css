@@ -1,0 +1,49 @@
+.practice-nav {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--fa-space-1);
+  background: var(--fa-white);
+  padding: var(--fa-space-2);
+  border-radius: var(--fa-radius);
+}
+.practice-nav .fa-button {
+  padding: var(--fa-space-2) var(--fa-space-1);
+  font-size: var(--fa-small);
+  border: 0;
+}
+.practice-nav [aria-current] {
+  box-shadow: inset 0 -4px var(--fa-yellow);
+}
+.practice-card {
+  border-radius: var(--fa-radius);
+  background: var(--fa-white);
+  padding: var(--fa-space-4);
+  border: 1px solid #cfdeed;
+  border-inline-start: 4px solid var(--fa-blue);
+}
+.practice-card summary {
+  color: var(--fa-navy);
+  font-weight: 700;
+  cursor: pointer;
+  padding-block: var(--fa-space-2);
+}
+.practice-month {
+  display: grid;
+  grid-template-columns: auto minmax(4rem, 1fr) auto;
+  gap: var(--fa-space-2);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.practice-month meter {
+  width: 100%;
+  height: var(--fa-space-5);
+}
+@media (max-width: 960px) {
+  .practice-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .practice-nav .fa-button { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 520px) {
+  .practice-month { grid-template-columns: auto 1fr; }
+  .practice-month span { grid-column: 1 / -1; }
+  .practice-card { padding: var(--fa-space-3); }
+}

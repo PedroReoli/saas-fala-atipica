@@ -1,7 +1,9 @@
 import { Waiting } from './Followup'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button, Dialog, Field, Notice } from '../../../shared/web'
 import { childSchema, appointmentSchema, message, type Client, type Child, type Appointment } from './client'
+
+const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function Dashboard({ client, open }: { client: Client; open: (child: Child) => void }) {
   const [waiting, showWaiting] = useState(false)
@@ -58,12 +60,17 @@ export function Dashboard({ client, open }: { client: Client; open: (child: Chil
       setSaving(false)
     }
   }
-  const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  const scheduled = new Set(visits.filter(v => v.state === 'planned' && Date.parse(v.startsAt) >= Date.now())
+  const indexed = useMemo(() => people?.map(child => ({
+    child,
+    label: normalize(child.name),
+  })), [people])
+  const names = useMemo(() => new Map(people?.map(person => [person.id, person])), [people])
+  const term = normalize(search.trim())
+  const now = Date.now()
+  const scheduled = new Set(visits.filter(v => v.state === 'planned' && Date.parse(v.startsAt) >= now)
     .map(v => v.childId))
-  const filtered = people?.filter(c => (!withoutVisit || !scheduled.has(c.id)) &&
-    normalize(c.name).includes(normalize(search.trim())))
-  const names = new Map(people?.map((person) => [person.id, person]))
+  const filtered = indexed?.filter(({ child, label }) => (!withoutVisit || !scheduled.has(child.id)) &&
+    label.includes(term))
   const today = new Date().toDateString()
   const next = visits.find((v) => v.state === 'planned' && Date.parse(v.startsAt) >= Date.now())
   const agenda = visits.filter((v) => new Date(v.startsAt).toDateString() === today || v === next)
@@ -179,6 +186,9 @@ export function Dashboard({ client, open }: { client: Client; open: (child: Chil
                 <option value="none">Sem próxima sessão agendada</option>
               </select>
             </Field>
+            {filtered && filtered.length > 0 && <small aria-live="polite">
+              Exibindo {Math.min(limit, filtered.length)} de {filtered.length} · {people.length} no total
+            </small>}
             {!filtered?.length && (
               <Notice state="empty">
                 {search || withoutVisit
@@ -186,7 +196,7 @@ export function Dashboard({ client, open }: { client: Client; open: (child: Chil
                   : 'Cadastre o primeiro paciente ou aceite um convite da família.'}
               </Notice>
             )}
-            {filtered?.slice(0, limit).map((child) => (
+            {filtered?.slice(0, limit).map(({ child }) => (
               <button className="patient" key={child.id} onClick={() => open(child)}>
                 {child.name}
                 <span aria-hidden="true">→</span>

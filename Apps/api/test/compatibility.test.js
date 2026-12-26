@@ -254,3 +254,62 @@ test('as 42 operações do MVP continuam indisponíveis, inclusive com sessão v
   }
   assert.equal(changes(), before)
 })
+
+// Leitores estritos reproduzidos da revisão d36a489. Não importar validadores da API atual.
+const pair036 = z.strictObject({
+  first: person, second: person, channel: z.uuid().nullable(), version: z.int().nonnegative(),
+})
+const chat036 = z.strictObject({
+  items: z.array(z.strictObject({
+    seq: z.int().positive(), sender: z.string(), content: z.string(), sentAt: z.iso.datetime(),
+  })).max(30),
+})
+
+test('Tutors e PRO 036 recebem registros atuais sem mudança no formato nem perda da revogação', async t => {
+  const db = openDatabase(':memory:')
+  const { app, io } = createService(db)
+  t.after(async () => { await io.close(); db.close() })
+  const password = randomUUID()
+  await seed(db, password)
+  db.exec("INSERT INTO links VALUES ('pro-2','child-1',NULL)")
+  async function signIn(name, client) {
+    const result = await inject(app, '/v1/login', undefined, { email: name + '@example.invalid', password, client })
+    assert.equal(result.status, 200)
+    return session.parse(result.data).token
+  }
+  const pro = await signIn('pro-1', { app: 'pro', release: '0.0.0' })
+  const peer = await signIn('pro-2')
+  const tutor = await signIn('tutor-1', { app: 'tutors', release: '1.0.0' })
+  const path = '/v1/children/child-1/team'
+  const list = z.strictObject({ items: pair036.array().max(10) })
+  const old = list.parse((await inject(app, path, tutor)).data).items[0]
+  const grant = { first: old.first.id, second: old.second.id, channel: old.channel, version: old.version }
+  const obsolete = await inject(app, path, tutor, grant)
+  assert.equal(obsolete.status, 400)
+  assert.equal(obsolete.error.code, 'TERMS_REQUIRED')
+  assert.equal(obsolete.data, undefined)
+  assert.equal(db.prepare('SELECT count(*) n FROM team_channels').get().n, 0)
+  const accepted = pair036.parse((await inject(app, path, tutor, { ...grant, termsVersion: '1' })).data)
+  assert.ok(accepted.channel)
+  const channel = path + '/' + accepted.channel
+  const plain = { requestId: randomUUID(), content: 'Proposta de horário' }
+  assert.deepEqual((await inject(app, channel + '/messages', peer, plain)).data, { requestId: plain.requestId })
+  for (const kind of ['meeting', 'activity', 'plan']) {
+    const record = { requestId: randomUUID(), kind, title: 'Exemplo', detail: 'Síntese fictícia', action: 'Rever' }
+    assert.equal((await inject(app, channel + '/records', pro, record)).status, 200)
+  }
+  const { items } = chat036.parse((await inject(app, channel + '/messages', peer)).data)
+  assert.equal(items.length, 4)
+  assert.equal(items[3].content, plain.content)
+  assert.ok(items.slice(0, 3).every(item => item.content.includes('Síntese fictícia')))
+  const closed = pair036.parse((await inject(app, path, tutor, {
+    ...grant, version: accepted.version, channel: accepted.channel,
+  })).data)
+  assert.equal(closed.channel, null)
+  for (const suffix of ['/messages', '/records?kind=meeting']) {
+    const denied = await inject(app, channel + suffix, peer)
+    assert.equal(denied.status, 404)
+    assert.equal(denied.error.code, 'NOT_FOUND')
+    assert.equal(denied.data, undefined)
+  }
+})

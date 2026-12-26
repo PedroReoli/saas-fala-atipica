@@ -1,3 +1,4 @@
+import { TeamRecords } from './TeamRecords'
 import { useEffect, useState, useRef } from 'react'
 import { z } from 'zod'
 import { Button, Field, Notice } from '../../../shared/web'
@@ -28,6 +29,7 @@ type Props = { client: Client; child: Child; dirty: (value: boolean) => void }
 export function Team({ client, child, dirty }: Props) {
   const path = '/children/' + child.id + '/team'
   const [channels, setChannels] = useState<Channel[]>()
+  const [records, openRecords] = useState(false)
   const [selected, select] = useState<Channel>()
   const [error, setError] = useState('')
   const [reload, refresh] = useState(0)
@@ -48,6 +50,7 @@ export function Team({ client, child, dirty }: Props) {
   }, [client, path, reload])
   function reset() {
     dirty(false)
+    openRecords(false)
     select(undefined)
     setChannels(undefined)
     setError('')
@@ -57,7 +60,10 @@ export function Team({ client, child, dirty }: Props) {
   return (
     <section className="panel stack">
       <h2>Conversas da equipe</h2>
-      {selected ? (
+      {selected && records ? (
+        <TeamRecords path={path + '/' + selected.channel + '/records'}
+          peer={peer(selected)} client={client} dirty={dirty} close={reset} />
+      ) : selected ? (
         <Conversation
           path={path + '/' + selected.channel + '/messages'}
           peer={peer(selected)}
@@ -83,9 +89,14 @@ export function Team({ client, child, dirty }: Props) {
                 <Notice state="empty">Nenhuma conversa autorizada para este acompanhamento.</Notice>
               )}
               {channels.map((row) => (
-                <Button key={row.channel} onClick={() => select(row)}>
+                <div key={row.channel} className="practice-card row">
+                <Button onClick={() => select(row)}>
                   Conversar com {peer(row).name}
                 </Button>
+                <Button variant="secondary" onClick={() => { openRecords(true); select(row) }}>
+                  Plano, atas e atividades com {peer(row).name}
+                </Button>
+                </div>
               ))}
               <Button variant="secondary" onClick={reset}>
                 Atualizar equipe

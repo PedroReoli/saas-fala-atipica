@@ -165,3 +165,4 @@ module.exports = (route) => {
     },
   })
 }
+module.exports.authorized = authorized

@@ -88,3 +88,11 @@ A aba Equipe apresenta as [conversas autorizadas](../.docs/product/conversas.md)
 ## 21/12/2026 · Oficina e retorno à consulta
 
 [Oficina](../.docs/product/studio.md) cobre edição, envio, resposta no Kids e resultados privados. A guia Histórico inclui preparo local da consulta, linha do tempo e espera. Agenda permite série com revisão de datas e registro de falta. Relatórios permitem cabeçalho na impressão. TypeScript e lint do PRO passaram. Dos 26 testes, dois inicialmente recusaram login com o ambiente de produção herdado. Repetição com NODE_ENV=test passou 26/26. A [jornada sintética](../scripts/browser/journey.cjs) ganhou seleção de figura, envio e lista de espera. A primeira execução de testes da API encontrou uma migração paralela incompleta. Após correção, studio, followup e contract passaram 4/4. O prazo é de validade da atividade com quantidade total de rodadas. Não há recorrência diária automática de prescrição nem carregamento de imagens externas.
+
+## 26/12/2026 · Prática profissional e compatibilidade
+
+A [Oficina e acompanhamento](../.docs/product/studio.md) inclui anamnese e evolução por especialidade, seleção por profissional, limites de jogo do Kids, comparação mensal privada e coordenação por dupla. As atas, planos e propostas passam pela conversa autorizada, com os mesmos controles de revogação e retenção. A [compatibilidade](../.docs/api/compatibilidade.md) documenta a leitura pelos clientes anteriores.
+
+NODE_ENV=test node --test Apps/api/test/{practice,contract,team-chat}.test.js passou 4/4 e NODE_ENV=test node --test Apps/api/test/compatibility.test.js passou 3/3. No PRO, a execução inicial herdou NODE_ENV=production e dois testes de acesso com dados sintéticos falharam. Na repetição com NODE_ENV=test, 28/28 passaram. Lint, TypeScript e build passaram. Uma anotação de dependência em zod foi ignorada pelo Rollup.
+
+Na mesma configuração Vite de produção com API de ensaio local, o arquivo JS de entrada passou de 370,70 kB para 324,54 kB, ou de 114,61 kB para 101,08 kB em gzip. Notas, relatórios, família, oficina, equipe e plano carregam sob demanda. A medição se refere à entrada, sem incluir os recursos baixados ao abrir as seções. Não houve medição de latência real. Roteiros clínicos e termos exigem revisão humana antes do uso com pacientes.

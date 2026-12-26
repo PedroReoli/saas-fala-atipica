@@ -1,3 +1,4 @@
+import { Difficulty } from './Difficulty'
 import { Observations } from './Observations'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Field, Notice } from '../../../shared/web'
@@ -10,6 +11,7 @@ type Props = { child: Child; client: Client; dirty: (changed: boolean) => void; 
 export function CarePlan({ child, client, dirty, guard }: Props) {
   const path = '/children/' + encodeURIComponent(child.id) + '/care-plan/goals'
   const [versions, setVersions] = useState<Goal[]>()
+  const [author, filter] = useState('')
   const [choice, choose] = useState('')
   const idea = ideas.find(item => item.game === choice)
   const [rows, setRows] = useState<Goal[]>()
@@ -42,6 +44,7 @@ export function CarePlan({ child, client, dirty, guard }: Props) {
     setError('')
     setSuccess('')
     setVersions(undefined)
+    filter('')
     setRows(undefined)
     refresh(n => n + 1)
   }
@@ -102,14 +105,33 @@ export function CarePlan({ child, client, dirty, guard }: Props) {
     }
   }
   if (!rows) return error ? <Notice state="error" onRetry={update}>{error}</Notice> : <Notice state="loading" />
+  const authors = new Map(rows.map(item => [item.proId, item.name]))
+  const visible = rows.filter(item => !author || item.proId === author)
   return (
     <section className="stack">
       <div className="row between">
         <h2>Plano da equipe</h2>
         <Button variant="secondary" disabled={busy} onClick={update}>Atualizar plano</Button>
       </div>
+      <Difficulty childId={child.id} client={client} />
       {!rows.length && <Notice state="empty">A equipe ainda não definiu objetivos.</Notice>}
-      {rows.map(row => (
+      {authors.size > 1 && <section className="practice-card stack">
+        <Field label="Objetivos por profissional">
+          <select value={author} onChange={event => filter(event.target.value)}>
+            <option value="">Equipe completa</option>
+            {Array.from(authors, ([id, name]) => <option key={id} value={id}>
+              {name}{id === client.user.id ? ' (você)' : ''}
+            </option>)}
+          </select>
+        </Field>
+        <span aria-live="polite">
+          Em andamento · {visible.filter(item => item.status === 'active').length}
+          {' / '}Concluídos · {visible.filter(item => item.status === 'completed').length}
+          {' / '}Privados · {visible.filter(item => item.status === 'paused').length}
+        </span>
+        <small>Abra Equipe para combinar um plano com uma dupla autorizada. O filtro não altera seus objetivos.</small>
+      </section>}
+      {visible.map(row => (
         <article key={row.proId + ':' + row.slot} className="panel stack">
           <strong>{row.name} · #{row.slot} · {states[row.status]}</strong>
           <h3>{row.goal}</h3>

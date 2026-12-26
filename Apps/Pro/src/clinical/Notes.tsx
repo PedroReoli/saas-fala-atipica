@@ -157,7 +157,7 @@ function Editor({ client, child, appointment, dirty }: Props) {
           Apenas você pode ler esta anotação. A família recebe somente o resumo que você liberar.
         </p>
       </div>
-      <Interview />
+      {ready && <Interview text={draft.text} insert={text => edit({ text })} />}
       {notice && <Notice state={changed ? 'info' : 'success'}>{notice}</Notice>}
       {status === 'uncertain' && (
         <Notice state="error" onRetry={() => void persist(true)}>
