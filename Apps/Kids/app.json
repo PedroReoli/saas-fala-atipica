@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kids",
+    "name": "FalaAtípica Kids",
     "slug": "Kids",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,10 +18,12 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#FFF3CC"
       },
       "edgeToEdgeEnabled": true,
-      "allowBackup": false
+      "allowBackup": false,
+      "package": "com.falaatipica.kids",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
