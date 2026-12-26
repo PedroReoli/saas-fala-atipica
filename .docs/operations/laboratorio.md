@@ -28,3 +28,7 @@ Para testar somente a API, execute `NODE_ENV=development npm --prefix Apps/api r
 - `NODE_ENV=test npm --prefix Apps/api run sandbox:load` gera uma instância própria, com 1.000 pacientes adicionais e 80 leituras em grupos de oito. Confere a identificação do sandbox. O resultado é local e depende da máquina, do banco em memória e da carga simultânea.
 
 O Swagger de testes e a demonstração têm processos distintos. Não há parâmetro para desligar a persistência da API de produção.
+
+## Carga contínua
+
+Execute `NODE_ENV=test npm --prefix Apps/api run sandbox:soak` para dez minutos ou acrescente ` -- 75` para uma rodada curta de 75 segundos. O intervalo permitido é de 10 a 2.700 segundos. O processo cria o próprio sandbox local, inclui 1.000 pacientes sintéticos e consulta quatro páginas em paralelo, com pausa de dois segundos entre rodadas. Confira leituras concluídas, duração, máximo e p95 em milissegundos. A validação rejeita páginas incompletas ou deslocamentos inesperados. Esse ensaio mede paginação em memória. Escritas concorrentes, rede móvel e capacidade de uma VPS exigem medições próprias.

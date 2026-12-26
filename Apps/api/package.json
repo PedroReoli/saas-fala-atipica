@@ -7,6 +7,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "sandbox": "node sandbox/start.js",
+    "sandbox:soak": "node sandbox/load.js --soak",
     "sandbox:load": "node sandbox/load.js",
     "test": "node --test test/*.test.js",
     "admin:init": "node admin-init.js",
