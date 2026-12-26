@@ -1,3 +1,4 @@
+import { Bulletins } from './Bulletins'
 import { AccountRecord } from './AccountRecord'
 import { useState } from 'react'
 import { Dialog, Button, Notice } from './index'
@@ -37,6 +38,7 @@ export function SessionControls({ client }: { client: Client }) {
 
   return (
     <>
+      <Bulletins client={client} />
       <Button variant="secondary" disabled={busy} onClick={() => void refresh()}>Sessões</Button>
       <Dialog open={open} title="Segurança da conta" onClose={() => show(false)}>
         {busy && <Notice state="loading" />}

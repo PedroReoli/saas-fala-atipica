@@ -1,3 +1,4 @@
+const command = require('./command')
 const { randomUUID } = require('node:crypto')
 const { statfsSync, readFileSync } = require('node:fs')
 const { z } = require('zod')
@@ -120,6 +121,7 @@ function snapshot({ db, metrics }) {
 const requiresOtp = () => Boolean(process.env.FALA_ADMIN_TOTP_SECRET) || process.env.NODE_ENV === 'production'
 const revision = count
 const action = z.discriminatedUnion('kind', [
+  ...command.actions,
   z.strictObject({ kind: z.literal('schedule'), start: date, end: date }),
   z.strictObject({ kind: z.literal('inspect'), check: z.enum(['database', 'audit']) }),
   z.strictObject({ kind: z.literal('redact'), requestId: z.uuid(), userId: id, confirmed: z.literal(true) }),
@@ -142,6 +144,7 @@ function change(ctx) {
   )
     conflict()
   ctx.auditAction = a.kind
+  const before = command.capture(db,a)
   switch (a.kind) {
     case 'schedule': {
       const start = Date.parse(a.start),
@@ -208,6 +211,7 @@ function change(ctx) {
       ctx.auditTarget = a.userId
       ctx.refreshSockets = true
   }
+  command.record(ctx,before)
   return snapshot(ctx)
 }
 module.exports = function (register) {

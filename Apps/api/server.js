@@ -16,6 +16,7 @@ const modules = [
   require('./src/admin/operations'),
   require('./src/identity/devices').routes,
   require('./src/admin/governance'),
+  require('./src/admin/command').routes,
   require('./src/privacy/permissions'),
   require('./src/privacy/privacy'),
   require('./src/privacy/privacy-audit'),

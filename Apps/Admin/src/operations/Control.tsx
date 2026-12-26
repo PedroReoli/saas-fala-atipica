@@ -1,3 +1,5 @@
+import { ChangeLog } from './ChangeLog'
+import { Releases } from './Releases'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import type { Request } from '../model'
@@ -55,6 +57,7 @@ const categories: Record<string, string> = {
 }
 const features: Record<string, string> = {
   team: 'Conversas',
+  studio: 'Estúdio de atividades',
   reports: 'Relatórios',
   'care-plan': 'Plano de cuidado',
 }
@@ -236,6 +239,8 @@ export function Control({ request }: { request: Request }) {
               </p>
             ))}
           </details>
+          <Releases key={"release"+policy.revision} {...{request,busy,change}} />
+          <ChangeLog key={"history"+policy.revision} request={request} />
           <details className="card">
             <summary>Fila de verificações</summary>
             <p>
@@ -393,7 +398,13 @@ export function Control({ request }: { request: Request }) {
             </p>
             {data.disabled.map((d) => (
               <p key={d.proId + d.feature}>
-                {d.proId} · {features[d.feature]}
+                {d.proId} · {features[d.feature]}{' '}
+                <button
+                  disabled={busy}
+                  onClick={() => change({ kind: 'switch', ...d, enabled: true }, 'Reativar este recurso na licença?')}
+                >
+                  Reativar {features[d.feature]} para {d.proId}
+                </button>
               </p>
             ))}
           </details>

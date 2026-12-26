@@ -1,5 +1,5 @@
 const { z } = require('zod')
-const feature = z.enum(['team', 'reports', 'care-plan'])
+const feature = z.enum(['team', 'reports', 'care-plan', 'studio'])
 
 function maintenance(db, now = Date.now()) {
   return !!db.prepare('SELECT 1 FROM operating_policy WHERE starts_at<=? AND ends_at>?').get(now, now)

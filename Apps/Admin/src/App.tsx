@@ -1,11 +1,13 @@
-import { Devices } from './access/Devices'
-import { Commercial } from './commerce/Commercial'
-import { Control } from './operations/Control'
-import { Support } from './operations/Support'
-import { Operations } from './operations/Operations'
-import { Sponsorship } from './commerce/Sponsorship'
-import { PrivacyAudit } from './operations/PrivacyAudit'
-import { Invoices } from './commerce/Invoices'
+import { lazy } from 'react'
+import { SectionBoundary } from '../../shared/web/SectionBoundary'
+const Devices = lazy(() => import('./access/Devices').then(module => ({ default: module.Devices })))
+const Commercial = lazy(() => import('./commerce/Commercial').then(module => ({ default: module.Commercial })))
+const Control = lazy(() => import('./operations/Control').then(module => ({ default: module.Control })))
+const Support = lazy(() => import('./operations/Support').then(module => ({ default: module.Support })))
+const Operations = lazy(() => import('./operations/Operations').then(module => ({ default: module.Operations })))
+const Sponsorship = lazy(() => import('./commerce/Sponsorship').then(module => ({ default: module.Sponsorship })))
+const PrivacyAudit = lazy(() => import('./operations/PrivacyAudit').then(module => ({ default: module.PrivacyAudit })))
+const Invoices = lazy(() => import('./commerce/Invoices').then(module => ({ default: module.Invoices })))
 import type { ProLicense } from './model'
 import { useEffect, useState, useMemo } from 'react'
 import { ShieldCheck, Users, ReceiptText, History, LogOut, RefreshCw, Plus } from 'lucide-react'
@@ -146,6 +148,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
             <RefreshCw size={17} /> Atualizar
           </button>}
         </div>
+        <SectionBoundary key={typeof extra==='string'?extra:'main'}>
         {extra === 'control' ? <Control request={request} /> : extra === 'operations' ? <Operations request={request} /> :
           extra === 'commercial' ? <Commercial request={request} /> :
           extra === 'sponsor' ? <Sponsorship request={request} /> :
@@ -361,6 +364,7 @@ function Panel({ session, leave }: { session: Session; leave: (reason: string) =
           )}
         </section>
           </>}
+        </SectionBoundary>
         {edit?.kind === 'authenticator' ? (
           <Authenticator account={edit.row} request={request} close={() => { setEdit(undefined); open(section, offset) }} />
         ) : edit && (

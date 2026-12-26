@@ -253,3 +253,9 @@ li .buttons {
 .control-center form {display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin-block:1rem}
 .control-center label {min-width:0;max-width:100%}
 .control-center .card > * + * {margin-top:1rem}
+.policy-line {border-inline-start:4px solid #168473;background:#f3faf9;padding:1rem;border-radius:.45rem}
+.control-center select {max-width:100%;text-overflow:ellipsis}
+.control-center summary {padding-block:.55rem}
+.pulse {display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;font-size:.95rem;margin:1rem 0}
+.pulse::before {content:"";width:.65rem;height:.65rem;border-radius:50%;background:#167759}
+.pulse[data-paused="true"]::before {background:#8a5900}

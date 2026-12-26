@@ -27,19 +27,32 @@ export function Operations({ request }: { request: Request }) {
   const [data, setData] = useState<z.infer<typeof schema>>()
   const [error, setError] = useState('')
   const [reload, update] = useState(0)
+  const [live,setLive]=useState(true)
+  const [timestamp,stamp]=useState('')
   useEffect(() => {
-    let active = true
-    request('operations', schema)
-      .then((value) => {
-        if (active) setData(value)
-      })
-      .catch((e) => {
-        if (active) setError(e.message)
-      })
-    return () => {
-      active = false
+    let active=true, pending=false
+    async function read() {
+      if (pending || document.hidden) return
+      pending=true
+      try {
+        const value=await request('operations',schema)
+        if(active){
+          setData(value)
+          stamp(new Date().toLocaleTimeString('pt-BR'))
+          setError('')
+        }
+      } catch(e) { if(active)setError((e as Error).message) }
+      finally { pending=false }
     }
-  }, [request, reload])
+    void read()
+    const timer=live?window.setInterval(read,15000):undefined
+    if(live) document.addEventListener('visibilitychange',read)
+    return ()=>{
+      active=false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange',read)
+    }
+  },[request,reload,live])
   return (
     <section className="card">
       <div className="actions">
@@ -54,6 +67,10 @@ export function Operations({ request }: { request: Request }) {
         >
           Atualizar indicadores
         </button>
+      </div>
+      <div className="pulse" data-paused={!live || !!error}>
+        {error?'Sem atualização':live?'Atualização a cada 15 s':'Atualização pausada'} {timestamp && '· Última leitura '+timestamp}
+        <button className="light" aria-pressed={live} onClick={()=>setLive(!live)}>{live?'Pausar atualização':'Retomar atualização'}</button>
       </div>
       {error ? (
         <p role="alert">{error}</p>
@@ -111,6 +128,9 @@ export function Operations({ request }: { request: Request }) {
             </article>
           </div>
           <h3>Perda de licenças PRO no mês</h3>
+          {data.retention && data.retention.initial>0 && (
+            <p>Retenção · <strong>{((1-data.retention.lost/data.retention.initial)*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</strong> da base inicial</p>
+          )}
           {!data.retention ? (
             <p>O acompanhamento começa no primeiro mês completo de histórico.</p>
           ) : data.retention.initial === 0 ? (
