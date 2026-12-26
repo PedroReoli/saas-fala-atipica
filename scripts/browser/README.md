@@ -8,7 +8,7 @@ Os cenários usam Playwright e Chromium. Rode a partir da raiz, em série, porqu
 
 | Aplicativo | Cenários |
 | --- | --- |
-| Kids | [Jogos](kids.cjs), [avatar](avatar.cjs), [PIN dos ajustes](settings-pin.cjs) e [fila local](queue.cjs) |
+| Kids | [Jogos](kids.cjs), [álbum e loja offline](collection.cjs), [avatar](avatar.cjs), [PIN dos ajustes](settings-pin.cjs) e [fila local](queue.cjs) |
 | Tutors | [Família](tutors.cjs), [PIN do responsável](tutor-pin.cjs) e [acompanhamento](tutors-followup.cjs) |
 | PRO | [Atendimento](pro.cjs) e [acompanhamento](pro-followup.cjs) |
 | Institution | [Organização e recursos](institution.cjs) |
@@ -21,3 +21,18 @@ Os cenários usam Playwright e Chromium. Rode a partir da raiz, em série, porqu
 - A [jornada integrada](journey.cjs) recebe, nessa ordem, os diretórios dos builds web de Kids, Tutors e PRO. Os aplicativos devem apontar para http://127.0.0.1:18309/api.
 - Os cenários individuais que usam o [ambiente compartilhado](harness.cjs) recebem a pasta do build do aplicativo. O site recebe a pasta exportada. Os testes do [protótipo](design.cjs), da fila e do sandbox dispensam esses argumentos.
 - [Dados sintéticos](fixture.cjs) e [verificação de imagens](images.cjs) são auxiliares utilizados pelos cenários.
+
+## Regressão visual local
+
+O [comparador de telas](visual.cjs) abre a página inicial do site ou a tela de login de Kids, Tutors, Pro, Institution e Admin. Use apenas builds de teste confiáveis. A página roda em contexto novo, com data e idioma fixos, movimento reduzido, sem acesso a APIs ou dados de usuário. O roteiro captura a página inteira em 390 × 844 e 1280 × 900, recusa imagens inválidas, erro de renderização, rolagem horizontal e captura instável.
+
+Exemplo com o pacote de administração em dois momentos diferentes. Na primeira execução, escolha um diretório privado vazio fora do build. Inspecione as duas imagens antes de aceitá-las como referência. Após alterar a interface, gere o novo build e rode o segundo comando no mesmo ambiente.
+
+```sh
+node scripts/browser/visual.cjs record artifacts/referencia-local Admin Apps/Admin/dist
+node scripts/browser/visual.cjs check artifacts/referencia-local Admin Apps/Admin/dist
+```
+
+Substitua Admin pelo nome do pacote e a última pasta por seu diretório exportado, contendo index.html. Para o site use site em minúsculas. O modo record nunca sobrescreve referências. O modo check exige os PNG originais e compara os arquivos byte a byte, informando versão do Chromium e SHA-256. Diferenças retornam código 1 e geram arquivos com o sufixo atual seguido de um identificador. Fontes, navegador, sistema operacional e versão da página afetam a comparação. A aprovação de uma nova referência exige revisão humana. As telas autenticadas continuam cobertas pelos cenários funcionais.
+
+Para incluir a comparação das seis interfaces na validação de uma revisão limpa, execute `FALA_VISUAL_REFERENCE=/caminho/privado/referencias npm run candidate` na raiz. O diretório precisa conter os 12 PNG aprovados no mesmo ambiente. A rotina apenas confere as imagens e interrompe a candidata em caso de ausência ou diferença. Sem essa variável, os cenários funcionais continuam ativos.

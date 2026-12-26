@@ -40,13 +40,18 @@ for (const app of ['api', 'Pro', 'Institution', 'Admin', 'site', 'Kids', 'Tutors
   const manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf8'))
   if (manifest.revision !== revision) throw Error('A revisão da saída não corresponde à candidata.')
   if (platform === 'server') await checkServerPackage(join(path, 'payload'))
-  if (platform === 'web') run('scripts/browser/' + app.toLowerCase() + '.cjs', join(path, 'payload'))
+  if (platform === 'web') {
+    const payload = join(path, 'payload')
+    run('scripts/browser/' + app.toLowerCase() + '.cjs', payload)
+    const references = process.env.FALA_VISUAL_REFERENCE
+    if (references) run('scripts/browser/visual.cjs', 'check', resolve(references), app, payload)
+  }
   packages.push({ ...manifest, path: path.slice(resolve('artifacts').length + 1) })
 }
 const paths = ['Kids', 'Tutors', 'Pro'].map((app) =>
   join('artifacts', packages.find((item) => item.app === app).path, 'payload'),
 )
-for (const [index, name] of [[0,'avatar'],[0,'settings-pin'],[1,'tutor-pin'],[1,'tutors-followup'],[2,'pro-followup']])
+for (const [index, name] of [[0,'collection'],[0,'avatar'],[0,'settings-pin'],[1,'tutor-pin'],[1,'tutors-followup'],[2,'pro-followup']])
   run('scripts/browser/' + name + '.cjs', paths[index])
 run('scripts/browser/journey.cjs', ...paths)
 clean()
