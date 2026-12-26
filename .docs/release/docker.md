@@ -42,10 +42,28 @@ Sem domínio, o proxy publica somente em 127.0.0.1. Os endereços são https://w
 | `./fala backup` | Cria uma cópia manual e testa a recuperação |
 | `./fala verify` | Verifica a cópia mais nova em área temporária |
 | `./fala restore-copy` | Materializa a última cópia em /copies/verified/recovery, sem substituir a base ativa ou uma recuperação anterior |
-| `./fala upgrade-confirmed` | Compila, para cópias e API, verifica uma cópia, aplica migrações em transação e inicia a nova versão. Exige autorização para atualizar a base |
+| `./fala upgrade-confirmed` | Preserva imagens, compila, para cópias e API, ensaia recuperação e migração, migra a base, verifica a cópia anterior e sobe a versão. Exige autorização para atualizar a base |
+| `./fala verify-upgrade` | Repete o ensaio temporário da cópia usada na última preparação de migração bem-sucedida |
+| `./fala restore-upgrade` | Verifica esse ponto e materializa a base anterior em /copies/verified/recovery. Não troca o banco em uso |
 
 Antes de atualizar, preserve a versão anterior das imagens e a configuração. A variável FALA_RELEASE identifica as imagens. Use uma etiqueta diferente por versão e mantenha a selecionada no ambiente para os comandos seguintes. Um rollback após mudança de esquema requer recuperação separada, validação de versões e reconciliação de dados posteriores à cópia. A promoção de uma restauração é deliberadamente manual. Os acessos, convites pendentes, transferências e fatores da equipe são invalidados. PINs existentes ficam bloqueados até nova configuração no Tutors.
 
 A API fica em loopback no espaço de rede do proxy, sem porta própria publicada. O proxy não monta banco nem chaves do aplicativo. A API executa como usuário node e monta chaves de serviço somente para leitura. O processo de cópias fica sem rede, com banco e chave de backup em leitura. Sem réplicas concorrentes do escritor SQLite.
 
 O agendador verifica a cada hora se a última cópia automática tem 24 horas ou mais. Conserva sete automáticas após validar a nova cópia e sinaliza atraso acima de 26 horas. Cópias manuais e restaurações permanecem até descarte autorizado. Cópias usam AES-256-GCM. A restauração materializada contém dados em claro e exige custódia privada. Os volumes state, keys, vault e copies têm funções distintas. Guarde cópias protegidas das chaves separadamente. Não use down -v. Perder o disco pode destruir todos os volumes. Consulte a [rotina de segundo volume](../operations/backup.md) para recuperação fora do host. A instalação local não ativa essa rotina nem envia alertas a terceiros.
+
+## Ensaio periódico de restauração
+
+O [agendador](../../deploy/docker/snapshots.cjs) ensaia a cópia diária mais recente a cada seis horas e sempre que uma cópia nova aparece. A [rotina](../../deploy/docker/rehearsal.cjs) abre uma restauração temporária no volume de cópias, testa as migrações, confere a integridade, as referências e a ausência de sessões ativas na cópia, depois remove a pasta temporária. O agendador não recebe chaves de autenticação da API.
+
+A prova local em /signals/state/rehearsal.json liga o arquivo ao horário da verificação e às versões do banco antes e depois do ensaio. Se a prova tiver sete horas ou mais, a cópia superar 26 horas ou os arquivos divergirem, a verificação de saúde falha. Em falha de execução, o agendador retira o sinal de backup do Admin, registra backup.rehearsal com resultado failed e tenta de novo no ciclo horário seguinte. Confira disco, integridade, permissões e custódia das chaves. Não descarte as cópias antigas enquanto o problema persistir. Verifique pastas temporárias privadas após uma interrupção abrupta.
+
+## Atualização com ponto de recuperação
+
+1. Em janela autorizada, confira a saúde da versão instalada, preserve os manifestos e garanta espaço para imagens, cópia cifrada e bancos temporários. Use a mesma pasta do projeto. Defina FALA_RELEASE para a nova versão. Os contêineres api e gateway anteriores precisam estar em execução.
+2. Execute `./fala upgrade-confirmed`. Uma trava local impede outra atualização simultânea na pasta. Antes de compilar, o comando marca as imagens em uso com uma etiqueta recovery identificada por data UTC e processo. Guarde as etiquetas e os IDs exibidos. São referências de contingência, separadas das versões estáveis do planejador. Se uma interrupção deixar .fala-upgrade.lock, confira se há outra atualização em execução antes de remover a trava vazia.
+3. Após parar os escritores, a rotina registra o caminho da cópia cifrada e ensaia sua recuperação, incluindo migração e conferência do autenticador administrativo. Uma preparação bem-sucedida atualiza /copies/verified/upgrade.json. Se a preparação falhar, o marcador pode continuar apontando para uma atualização anterior. Confira o nome do arquivo antes de usá-lo. Depois da migração, a rotina repete o ensaio sobre o mesmo arquivo, sem selecionar um backup mais novo.
+4. Se uma etapa falhar, interrompa a liberação e confira `./fala status`. A versão nova pode estar parcialmente em execução se a falha ocorrer ao iniciar os serviços. Para revalidar o ponto de recuperação, mantenha a imagem de manutenção usada na migração e rode `./fala verify-upgrade`. Havendo autorização para gerar dados em claro, use `./fala restore-upgrade`. A restauração preserva o esquema de origem e invalida acessos. A reconciliação de gravações posteriores e a promoção de uma cópia exigem decisão humana.
+5. Ao final da atualização, o comando exige saúde do Compose, testa a API interna e consulta o banco. Antes de reabrir o acesso, confira as interfaces, HTTPS e WSS no destino.
+
+Em 26/12/2026, `NODE_ENV=test node --test deploy/docker/*.test.mjs` passou em 13 testes locais. Incluiu atualização simulada com Docker substituído, recusa de reinício após falha de verificação, ensaio real de cópia sintética SQLite da revisão 036, corrupção e recuperação após backup posterior. Os contêineres não foram iniciados no destino.

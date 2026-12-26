@@ -14,6 +14,10 @@ function isolated(t) {
     `#!/bin/sh
 echo "$FALA_DOMAIN $FALA_BIND $*" >> calls
 if [ "$FAIL" = "$*" ]; then exit 1; fi
+case "$*" in
+  *" ps -q api"|*" ps -q gateway") echo container ;;
+  "inspect --type container "*) echo sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ;;
+esac
 if [ "$1" = info ]; then echo "\${ENGINE:-25.0.0}"; fi
 `,
     { mode: 0o700 },
@@ -46,7 +50,10 @@ test('domínio explícito permanece nos comandos posteriores e entradas inválid
   assert.equal(run('status').status, 0)
   assert.match(calls(), /fala.example.org 0.0.0.0 .*maintenance status/)
   assert.equal(run('upgrade-confirmed').status, 0)
-  assert.match(calls(), /stop snapshots api[\s\S]*migrate-confirmed[\s\S]*up -d --wait/)
+  assert.match(calls(), /image tag sha256:.* fala-api:recovery-/)
+  assert.match(calls(), /image tag sha256:.* fala-web:recovery-/)
+  assert.match(calls(), /stop snapshots api[\s\S]*migrate-confirmed[\s\S]*verify-upgrade[\s\S]*up -d --wait[\s\S]*control.cjs health/)
+  assert.equal(existsSync(join(cwd, '.fala-upgrade.lock')), false)
 })
 test('falha de inicialização aborta antes de abrir portas', (t) => {
   const { cwd, run, calls, env } = isolated(t)
@@ -85,4 +92,26 @@ test('diagnóstico somente leitura e instalação recusada sem Engine compatíve
   assert.equal(run('install').status, 1)
   assert.doesNotMatch(calls(), /build|maintenance|up -d/)
   assert.equal(existsSync(join(cwd, '.fala-domain')), false)
+})
+
+test('falha de verificação do ponto anterior bloqueia início da versão nova', (t) => {
+  const { cwd, run, calls, env } = isolated(t)
+  writeFileSync(join(cwd, '.fala-domain'), 'localhost\n')
+  env.FAIL = 'compose --env-file /dev/null -f compose.yaml run --rm --no-deps maintenance verify-upgrade'
+  assert.equal(run('upgrade-confirmed').status, 1)
+  assert.match(calls(), /maintenance migrate-confirmed/)
+  assert.doesNotMatch(calls(), /up -d/)
+  assert.equal(existsSync(join(cwd, '.fala-upgrade.lock')), false)
+  delete env.FAIL
+  assert.equal(run('verify-upgrade').status, 0)
+  assert.equal(run('restore-upgrade').status, 0)
+  assert.doesNotMatch(calls(), /up -d/)
+})
+
+test('ausência da imagem anterior interrompe antes da compilação ou parada', (t) => {
+  const { cwd, run, calls, env } = isolated(t)
+  writeFileSync(join(cwd, '.fala-domain'), 'localhost\n')
+  env.FAIL = 'compose --env-file /dev/null -f compose.yaml ps -q gateway'
+  assert.equal(run('upgrade-confirmed').status, 1)
+  assert.doesNotMatch(calls(), /build api|stop snapshots|migrate-confirmed|up -d/)
 })

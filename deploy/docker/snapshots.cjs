@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const { join } = require('node:path')
 const { databasePath } = require('../../Apps/api/src/core/runtime')
 const { parseBackupName, checkFiles } = require('../../Apps/api/src/core/maintenance')
+const { periodic } = require('./rehearsal.cjs')
 const day = 86400000
 
 function catalog(dir) {
@@ -52,10 +53,16 @@ function signal(copies, directory) {
 }
 async function schedule(copies) {
   for (;;) {
-    const file = await backup(copies, 'daily')
-    signal(copies, '/signals/state')
-    if (file)
-      console.log(JSON.stringify({ at: new Date().toISOString(), operation: 'backup', result: 'verified' }))
+    try {
+      const file = await backup(copies, 'daily')
+      const tested = await periodic(catalog(join(copies, 'daily'))[0], '/signals/state')
+      signal(copies, '/signals/state')
+      if (file || tested)
+        console.log(JSON.stringify({ at: new Date().toISOString(), operation: 'backup.rehearsal', result: 'verified' }))
+    } catch {
+      fs.rmSync('/signals/state/verified', { force: true })
+      console.error(JSON.stringify({ at: new Date().toISOString(), operation: 'backup.rehearsal', result: 'failed' }))
+    }
     await new Promise((resolve) => setTimeout(resolve, 3600000))
   }
 }

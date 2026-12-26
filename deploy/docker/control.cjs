@@ -1,5 +1,6 @@
 const fs = require('node:fs')
 const { backup, schedule, catalog } = require('./snapshots.cjs')
+const { prepare, checkpoint, checkFresh } = require('./rehearsal.cjs')
 const { randomBytes } = require('node:crypto')
 const { join } = require('node:path')
 const { Secret, TOTP } = require('../../Apps/api/node_modules/otpauth')
@@ -115,17 +116,27 @@ async function main(action) {
   if (action === 'schedule') return schedule(copies)
   if (action === 'fresh') {
     const last = catalog(join(copies, 'daily'))[0]
-    if (!last || Date.now() - last.time > 26 * 3600000) throw Error('Backup diário pendente.')
+    checkFresh(last, '/signals/state')
     return
   }
   load(keys)
   if (action === 'serve') return require('../../Apps/api/server').start()
   if (['backup', 'verify', 'restore-copy'].includes(action))
     return console.log('Cópia verificada', await backup(copies, action))
+  if (action === 'verify-upgrade' || action === 'restore-upgrade')
+    return console.log('Ponto de recuperação verificado', await checkpoint(copies, action === 'restore-upgrade'))
   if (action === 'migrate-confirmed') {
-    await backup(copies)
+    const file = await backup(copies)
+    console.log('Cópia anterior à migração', file)
+    const proof = await prepare(copies, file)
     const db = openDatabase(runtime.databasePath())
-    db.close()
+    try {
+      runtime.checkAdmin(db)
+    } finally {
+      db.close()
+    }
+    if (maintenance.status(runtime.databasePath()).version !== proof.targetVersion)
+      throw Error('Versão diferente do ensaio. Mantenha o serviço parado.')
   } else if (action !== 'status') throw Error('Operação desconhecida.')
   console.log('Versão do banco', maintenance.status(runtime.databasePath()).version)
 }

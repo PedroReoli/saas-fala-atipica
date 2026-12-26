@@ -28,6 +28,14 @@ start_stack() {
   compose up -d --wait --wait-timeout 180
   echo "Site https://www.$domain | Administração https://admin.$domain"
 }
+preserve_image() {
+  container=$(compose ps -q "$1")
+  [ -n "$container" ] || { echo "Serviço $1 ausente. Atualização interrompida." >&2; return 1; }
+  image=$(docker inspect --type container --format '{{.Image}}' "$container")
+  printf '%s\n' "$image" | LC_ALL=C grep -Eq '^sha256:[0-9a-f]{64}$' || return 1
+  docker image tag "$image" "$2:$recovery"
+  echo "Imagem preservada $2:$recovery ($image)"
+}
 diagnose() {
   command -v docker >/dev/null || { echo 'Docker não encontrado no PATH.' >&2; exit 1; }
   compose --profile tools config -q || { echo 'Confira a instalação do Compose e o arquivo compose.yaml.' >&2; exit 1; }
@@ -56,19 +64,32 @@ case "$action" in
   up|upgrade-confirmed)
     [ -f .fala-domain ] || { echo 'Falta o domínio da instalação. Consulte o guia Docker.' >&2; exit 1; }
     if [ "$action" = upgrade-confirmed ]; then
+      diagnose
+      mkdir .fala-upgrade.lock || { echo 'Confira se há outra atualização em andamento.' >&2; exit 1; }
+      trap 'rmdir .fala-upgrade.lock' EXIT
+      trap 'exit 1' HUP INT TERM
+      recovery="recovery-$(date -u +%Y%m%d%H%M%S)-$$"
+      preserve_image api fala-api
+      preserve_image gateway fala-web
       compose build api gateway
       compose stop snapshots api
       maintain migrate-confirmed
+      maintain verify-upgrade
     fi
     start_stack
+    if [ "$action" = upgrade-confirmed ]; then
+      compose exec -T api node deploy/docker/control.cjs health
+      maintain status
+      echo 'API e banco verificados. Confira HTTPS, WSS e as interfaces antes de liberar o acesso.'
+    fi
     ;;
   stop) compose stop ;;
   status) compose ps && maintain status ;;
-  backup|verify|restore-copy) maintain "$action" ;;
+  backup|verify|restore-copy|verify-upgrade|restore-upgrade) maintain "$action" ;;
   local-ca)
     [ "$domain" = localhost ] || exit 2
     compose exec -T gateway cat /data/caddy/pki/authorities/local/root.crt
     ;;
-  *) echo 'Uso: ./fala doctor [domínio] | check [domínio] | install [domínio] | up | stop | status | backup | verify | restore-copy | local-ca | upgrade-confirmed'
+  *) echo 'Uso: ./fala doctor [domínio] | check [domínio] | install [domínio] | up | stop | status | backup | verify | restore-copy | verify-upgrade | restore-upgrade | local-ca | upgrade-confirmed'
      [ "$action" = help ] || exit 2 ;;
 esac
