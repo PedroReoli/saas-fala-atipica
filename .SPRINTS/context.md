@@ -1,5 +1,7 @@
 # Retomada · do MVP ao produto
 
+**26/12/2026** · [Piloto, jogos e preparação Android](24-pilot.md) até a migração 041.
+
 **26/12/2026** · [Prioridades 2 e 3](23-product.md) até a migração 040. Validação local com dados sintéticos.
 
 **21/12/2026** · [Rodada local S13–S22](13-22-local.md) até a migração 036, com testes descartáveis e limites de validação. O aceite das etapas originais continua separado.

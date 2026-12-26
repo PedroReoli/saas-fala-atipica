@@ -1,0 +1,19 @@
+# Piloto, atividades e preparação Android · 26/12/2026
+
+[Retomada](context.md) · [Quadro](README.md) · [Navegação para IAs](../.docs/engineering/agents.md)
+
+## Entrega local
+
+- [Gestão do piloto](../.docs/admin/central.md) com convite interno de adultos, aceite, recusa, saída, suspensão, reingresso, fila de avaliações, limite e histórico. A [migração 041](../Apps/api/migrations/041-beta.sql) introduz as tabelas. Validamos o contrato em memória com 146 operações e 106 caminhos. Nenhum banco de produção foi alterado.
+- O guia inicial pode ser pulado ou reaberto nos cinco aplicativos. Kids, Tutors, PRO e Institution registram a conclusão no dispositivo ou navegador. O Admin mantém o estado em memória. A indicação do ambiente acompanha a configuração de execução. A [análise de impacto](../.docs/privacy/impacto.md) registra os novos dados.
+- [Jogos](../.docs/product/jogos.md) com orientações após a rodada, duas cenas adicionais, dicas e explicações. A revisão das imagens verificou o acervo em grade. A avaliação com crianças, o reconhecimento das cenas em aparelhos e a conferência de procedência permanecem pendentes.
+- [Preparação Android](../.docs/release/google-play.md) com nomes e identificadores propostos, versão, ícones, destaques, textos e roteiro das capturas. Não houve assinatura, upload, deploy, convite externo ou lançamento na loja.
+
+## Evidências e limites
+
+- Passaram testes de Kids (82), Tutors (32), PRO (29), Institution (5) e Admin (5), tipos dos aplicativos Expo, builds e lint dos três painéis web, além de 11 testes direcionados da API. A execução integral da API terminou por SIGTERM após 58 cenários principais aprovados, sem resultado da suíte completa.
+- Os cenários admin, pilot e institution passaram em Chromium. O piloto do PRO cobriu primeiro uso, reabertura, persistência, aceite, avaliação e saída. A jornada do Admin conferiu convite, triagem, suspensão e acessibilidade em 320 px. A experiência de um adulto ao testar a aplicação é separada do ingresso no teste fechado do Google.
+- Os dois roteiros de captura do conjunto inicial passaram em builds web anteriores à faixa e ao guia. O pacote local teve cabeçalhos de 16 PNG, seis textos e integridade ZIP conferidos. Os builds combinados Expo Web e Android foram interrompidos para poupar RAM. As versões finais dos roteiros móveis e a inclusão dos dados sintéticos adicionais nas capturas tiveram apenas conferência de sintaxe. Persistência nativa e AAB permanecem sem validação. Não executar novas exportações como rotina de revisão.
+- NODE_ENV=test npm run check passou 31 testes. O check do Docker conferiu a configuração local e com domínio. A [verificação de arquitetura](../.docs/engineering/architecture.md) percorreu 254 módulos e 548 relações. A validação documental inclui os pontos de entrada das IAs. O arquivo antigo do Cursor ainda orientava a usar Supabase e uma estrutura de três aplicações. Agora os cinco pontos de entrada apontam para a mesma fonte.
+
+[Visão geral das prévias web](evidencias/piloto/visao-geral.png) · [Material Kids](evidencias/piloto/Kids) · [Material Tutors](evidencias/piloto/Tutors)

@@ -1,6 +1,6 @@
 # Próxima entrega · homologação
 
-[Rodada local 037–040](.SPRINTS/23-product.md) · [Rodada local 026–036](.SPRINTS/13-22-local.md) · Revisar o [inventário de impacto](.docs/privacy/impacto.md), a custódia e a retenção com responsáveis designados. A candidata anterior permanece histórica.
+[Piloto e Android 041](.SPRINTS/24-pilot.md) · [Rodada local 037–040](.SPRINTS/23-product.md) · [Rodada local 026–036](.SPRINTS/13-22-local.md) · Revisar o [inventário de impacto](.docs/privacy/impacto.md), a custódia e a retenção com responsáveis designados. A candidata anterior permanece histórica.
 
 **S12 EM VALIDAÇÃO · publicação BLOQUEADA.** A [candidata 654f624](.docs/release/producao.md) usa dados sintéticos. Ver [quadro](.SPRINTS/README.md), [checkpoint](.SPRINTS/context.md) e [evidências](.SPRINTS/12-release.md).
 
@@ -14,7 +14,7 @@
 
 - [ ] Pedro informou que não há dados anteriores. Na instalação nova, verificar habilitação de profissionais e ensaiar a recuperação em caso de ausência de responsável. A migração 014 suspende aprovações anteriores e exige revalidação pelo Admin. Consulte [compatibilidade](.docs/api/compatibilidade.md).
 - [ ] Definir preço, renovação, tratamento de cancelamentos e canal de suporte. O painel de operação soma contratos vigentes dos dois perfis e separa recebimentos manuais do PRO. O e-mail abre no aparelho e depende de envio manual.
-- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior às migrações 013 a 040. Não utilizá-lo para estes fluxos.
+- [ ] Gerar nova candidata integrada. O pacote 654f624 é anterior às migrações 013 a 041. Não utilizá-lo para estes fluxos.
 
 ## Prioridade técnica
 
