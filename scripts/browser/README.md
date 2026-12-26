@@ -48,3 +48,5 @@ NODE_ENV=test node scripts/browser/play-store.cjs /caminho/build-tutors Tutors a
 ```
 
 A primeira execução também gera a camada transparente de 1024 px para o ícone adaptativo. Confira o resultado antes de atualizar os arquivos em assets. Veja o [roteiro Android](../../.docs/release/google-play.md) para capturas no aparelho e revisão dos textos.
+
+Veja também o [gerador de pictogramas do Kids](pictograms/README.md).
