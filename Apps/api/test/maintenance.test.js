@@ -30,6 +30,8 @@ test('backup com WAL inclui gravações confirmadas e preserva o banco alterado 
         ('p1','a@example.invalid','A','pro','x'), ('p2','b@example.invalid','B','pro','x'),
         ('t1','t@example.invalid','T','tutor','x');
       INSERT INTO users VALUES ('m1','m@example.invalid','M','manager','x');
+      INSERT INTO beta_members(user_id,state,revision,updated) VALUES
+        ('t1','active',2,'2026-12-01T00:00:00Z'),('p1','invited',1,'2026-12-01T00:00:00Z');
       INSERT INTO orgs VALUES ('org','Escola');
       INSERT INTO org_members VALUES ('org','m1','manager',NULL);
       INSERT INTO org_facility_config VALUES ('org','Escola','blue',1,1);
@@ -48,6 +50,8 @@ test('backup com WAL inclui gravações confirmadas e preserva o banco alterado 
     assert.equal(recovered.version, saved.version)
     const copy = new DatabaseSync(recovered.filename, { readOnly: true })
     try {
+      assert.equal(copy.prepare("SELECT count(*) n FROM beta_members WHERE state='suspended'").get().n, 2)
+      assert.equal(copy.prepare("SELECT revision FROM beta_members WHERE user_id='t1'").get().revision, 3)
       assert.equal(copy.prepare('SELECT managers FROM org_facility_config').get().managers, 0)
       assert.equal(copy.prepare('SELECT scope FROM reservation_access').get().scope, 'read')
       assert.equal(db.prepare('SELECT managers FROM org_facility_config').get().managers, 1)

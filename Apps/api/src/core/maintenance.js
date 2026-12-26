@@ -138,6 +138,9 @@ function invalidateAccess(filename) {
       // Uma revogação posterior ao backup não pode reabrir conversas privadas.
       if (expected.counts.family_entries)
         db.exec('UPDATE family_entries SET reader=NULL WHERE reader IS NOT NULL')
+      if (expected.counts.beta_members)
+        db.exec(`UPDATE beta_members SET state='suspended',revision=revision+1,
+          updated=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE state IN ('active','invited')`)
       if (expected.counts.bulletins) db.exec("UPDATE bulletins SET closed=1")
       if (expected.counts.team_channels)
         db.exec('UPDATE team_channels SET closed_at=CURRENT_TIMESTAMP WHERE closed_at IS NULL')

@@ -23,6 +23,7 @@ const modules = [
   require('./src/privacy/privacy-record'),
   require('./src/commerce/sponsorship'),
   require('./src/admin/support'),
+  require('./src/admin/beta'),
   require('./src/commerce/commercial'),
   require('./src/identity/access'),
   require('./src/care/activity'),
