@@ -6,7 +6,7 @@ Use `npm run ops` para abrir o menu. Ao acrescentar uma ação, confira como o c
 
 | Responsabilidade | Implementação | Teste |
 | --- | --- | --- |
-| Comandos e seleção de pacotes | [Menu](index.mjs), [catálogo](catalog.mjs), [executor](run.mjs) | [Menu](menu.test.mjs) |
+| Comandos e seleção de pacotes | [Menu](index.mjs), [painel de inicialização](ui.mjs), [catálogo](catalog.mjs), [executor](run.mjs) | [Menu](menu.test.mjs) |
 | Diagnóstico de ambiente | [Doctor](doctor.mjs) | [Pré-requisitos](doctor.test.mjs) |
 | Inicialização local | [Serviços](start.mjs), [demonstração](demo.mjs) | [Inicialização](start.test.mjs), [API descartável](../../Apps/api/test/demo.test.js) |
 | Dados locais | [Armazenamento](storage.mjs) | [Recuperação](storage.test.mjs) |

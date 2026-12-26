@@ -95,3 +95,7 @@ O [inventário npm](../.docs/release/sbom.md) gerou 2.256 entradas de biblioteca
 ## Verificação integrada de f0bff42 · 21/12/2026
 
 Com a árvore limpa e dados sintéticos, npm run candidate concluiu 284 testes e as jornadas em Chromium, incluindo a oficina, histórico, Socket.IO e revogação de conversa. A rotina conferiu sete pacotes de desenvolvimento e gerou localmente o manifesto candidate-f0bff4284c51f1b46fbafe89ce9fe199011bbc2c-1797864673382.json em artifacts. Outros 26 testes de operação e inventário passaram. As duas configurações de ./fala check passaram. O acesso ao daemon Docker foi negado. Aparelhos físicos, implantação, recuperação no destino e homologação humana seguem pendentes. Nenhum deploy.
+
+## Recuperação de 26/12/2026
+
+A [rodada de produto](23-product.md) inclui ensaios locais de recuperação, carga, compatibilidade, comparação visual e atualização Docker. As simulações não substituem o teste da candidata em ambiente autorizado.

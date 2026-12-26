@@ -5,6 +5,7 @@
 <details>
 <summary>Nesta página</summary>
 
+- [Prática profissional e leitores anteriores](#prática-profissional-e-leitores-anteriores)
 - [Revisão local 036 · 21/12/2026](#revisão-local-036--21122026)
 - [Referência histórica](#referência-histórica)
 - [Ensaio de contrato](#ensaio-de-contrato)
@@ -14,6 +15,14 @@
 - [Ordem de atualização](#ordem-de-atualização)
 
 </details>
+
+## Prática profissional e leitores anteriores
+
+Em 26/12/2026, o [ensaio em memória](../../Apps/api/test/compatibility.test.js) incorporou os formatos consumidos pelo Tutors e pelo PRO da revisão d36a489. O teste abre o canal com aviso confirmado, envia uma mensagem comum e os três [registros de coordenação](../product/studio.md#coordenação-da-dupla) e valida que a conversa antiga recebe os quatro textos sem campos adicionais. O fechamento pelo formato anterior impede a leitura de ambas as rotas. Sem aceitar o aviso, um pedido antigo de abertura recebe 400 com TERMS_REQUIRED e não cria canal.
+
+A revisão 037 mantém o acesso por sessão com ou sem versão declarada do cliente. Clientes anteriores que leem a conversa veem o texto das atas, atividades e planos. A filtragem por categoria e os níveis profissionais dependem dos clientes atualizados. Atualize a API antes deles. O ensaio reproduz os leitores em código e não executa binários arquivados.
+
+As revisões 038 a 040 acrescentam o [calendário particular](../product/familia.md), o [planejamento institucional](../product/recursos.md) e a [central de operações](../admin/central.md). Antes de liberar os clientes, confira o esquema 040 e valide as restrições de licença, incluindo a nova opção do Estúdio. O [teste de migração](../../Apps/api/test/command.test.js) preserva os três tipos de bloqueio anteriores. Versões recomendadas e avisos são informativos. Antes de restaurar uma cópia anterior, concilie também os registros da família e os controles administrativos.
 
 ## Revisão local 036 · 21/12/2026
 

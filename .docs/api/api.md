@@ -19,7 +19,7 @@
 
 [Laboratório integrado](../operations/laboratorio.md) · [Mudanças de contrato](compatibilidade.md) · [Controle operacional](../admin/central.md) · [Dados e privacidade](../privacy/data.md)
 
-O contrato com licenças profissionais registra **127 operações em 94 caminhos** e 36 migrações. O [contrato do Admin](../../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](../admin/expansao.md).
+O contrato com licenças profissionais registra **142 operações em 104 caminhos** e 40 migrações. O [contrato do Admin](../../Apps/api/ADMIN.md) descreve sessões, contas, licenças e auditoria. Consulte também [direitos e limites do atendimento](../admin/expansao.md).
 
 [Instalação](../operations/operations.md) · [Migração das 42 operações](migration.md) · [Dados](../privacy/data.md) · [Eventos](events.md)
 
