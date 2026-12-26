@@ -78,3 +78,7 @@ O responsável confirma a abertura e o encerramento de [conversas por dupla](../
 ## Em casa · 21/12/2026
 
 [Diário, álbum e rotina](../.docs/product/familia.md) disponíveis no Tutors com acesso por responsável. TypeScript e 29 testes do Tutors passaram. O teste integrado da API passou com dois responsáveis, isolamento entre perfis, autorização individual de leitura, retirada, novo vínculo, exclusão e repetição por identificador de envio. Sem uso de dados reais.
+
+## Rodada local de 26/12/2026
+
+Acolhimento, biblioteca pesquisável, relatório semanal e calendário privado com acontecimentos por data em [Família](../.docs/product/familia.md). npm --prefix Apps/Tutors run typecheck passou. O teste do pacote inicialmente herdou NODE_ENV=production e recusou o login fictício. Com NODE_ENV=test npm --prefix Apps/Tutors test passaram 32 testes. NODE_ENV=test node --test Apps/api/test/home.test.js passou com base sintética, inclusive revogação, isolamento, validação, idempotência e exclusão. Em cinco séries locais de 50 cálculos com 800 horários fictícios, a mediana de tempo do agrupamento semanal foi 367,1 ms antes e 56,4 ms com a indexação dos dias. Essa medição isolada não inclui renderização ou rede. Falta avaliação com famílias e aparelhos físicos.

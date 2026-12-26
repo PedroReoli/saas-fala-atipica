@@ -1,12 +1,12 @@
 import { TeamSharing } from './TeamSharing'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { randomUUID } from 'expo-crypto'
 import { Action, Field, QueryState } from '../ui'
 import { COLORS } from '../constants/colors'
 import { ApiError, invite, revoke, send } from './api'
 import type { Child, Overview, Session } from './types'
-import { isEntry, journalPrefix, prompts, validMessage } from './home'
+import { filterGuides, isEntry, journalPrefix, prompts, validMessage } from './home'
 import type { createDrafts } from './drafts'
 
 type Props = {
@@ -66,7 +66,13 @@ function useSubmission(denied: () => void) {
 }
 
 function Reports({ data, child, session }: Props) {
-  const reports = data.reports.filter((item) => item.childId === child.id && item.tutorId === session.user.id)
+  const [search, find] = useState('')
+  const [library, toggle] = useState(false)
+  const [author, select] = useState('')
+  const [limit, more] = useState(5)
+  const reports = useMemo(() => data.reports.filter((item) => item.childId === child.id && item.tutorId === session.user.id), [data.reports, child.id, session.user.id])
+  const authors = useMemo(() => [...new Set(reports.filter(item => item.guidance).map(item => item.proId))], [reports])
+  const visible = useMemo(() => library ? filterGuides(reports, author, search) : reports, [library, author, search, reports])
   if (!reports.length) {
     return (
       <QueryState
@@ -78,7 +84,21 @@ function Reports({ data, child, session }: Props) {
 
   return (
     <>
-      {reports.map((report) => {
+      <View style={styles.panel}>
+        <Text accessibilityRole="header" style={styles.title}>Biblioteca de orientações</Text>
+        <Text style={styles.text}>Releia as sugestões que os profissionais escolheram compartilhar nos relatórios.</Text>
+        <Action label={library ? 'Mostrar relatórios completos' : 'Pesquisar orientações'} variant="secondary"
+          onPress={() => { toggle(!library); more(5) }} />
+        {library && <>
+          <Field label="Buscar nas orientações" maxLength={90} value={search} onChangeText={v => { find(v); more(5) }} />
+          <Action label="Todos os profissionais" variant={author ? 'secondary' : 'primary'} onPress={() => { select(''); more(5) }} />
+          {authors.map((id, index) => <Action key={id}
+            label={'Sugestões de ' + (data.contacts.find(item => item.id === id)?.name ?? 'profissional ' + (index + 1))}
+            variant={id === author ? 'primary' : 'secondary'} onPress={() => { select(id); more(5) }} />)}
+          <Text style={styles.meta} accessibilityLiveRegion="polite">{visible.length ? 'Resultados · ' + visible.length : 'Nenhuma orientação encontrada. Tente outra palavra ou consulte os relatórios completos.'}</Text>
+        </>}
+      </View>
+      {visible.slice(0, limit).map((report) => {
         const contact = data.contacts.find((item) => item.id === report.proId)
         return (
           <View key={report.id} style={styles.panel}>
@@ -95,15 +115,18 @@ function Reports({ data, child, session }: Props) {
                 </Text>
               </>
             )}
+            {!library && <>
             <Text accessibilityRole="header" style={styles.title}>
               Resumo do atendimento
             </Text>
             <Text selectable style={styles.text}>
               {report.summary}
             </Text>
+            </>}
           </View>
         )
       })}
+      {visible.length > limit && <Action label={library ? 'Ver mais orientações' : 'Ver mais relatórios'} onPress={() => more(limit + 5)} />}
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { Bulletins } from './Bulletins'
 import { FamilySpace } from './FamilySpace'
 import { Reminders } from './Reminders'
 import type { preferencesForSession } from './reminderRules'
@@ -141,7 +142,7 @@ export function Family({ child, session, change, leave, denied, preferences }: P
         ) : section === 'Em casa' ? (
           <FamilySpace key={child.id} {...{ session, data, denied }} childId={child.id} />
         ) : section === 'Hoje' || section === 'Agenda' || section === 'Progresso' ? (
-          <Activity {...{ section, data, open, busy }} confirm={confirmTime} />
+          <Activity childId={child.id} {...{ section, data, open, busy, session, denied }} confirm={confirmTime} />
         ) : (
           <Sharing
             {...{ section, session, child, data, refresh, drafts }}
@@ -150,6 +151,7 @@ export function Family({ child, session, change, leave, denied, preferences }: P
             }}
           />
         )}
+        {section === "Hoje" && !!data && !error && <Bulletins session={session} />}
         {section === "Hoje" && !!data && !error && <SettingsPin key={child.id} session={session} childId={child.id} />}
         <Action label="Atualizar" variant="secondary" onPress={refresh} />
         <Action label="Sair da conta" variant="secondary" onPress={leave} />

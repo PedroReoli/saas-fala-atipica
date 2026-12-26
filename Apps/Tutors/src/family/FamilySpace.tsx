@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { randomUUID } from 'expo-crypto'
 import { z } from 'zod'
 import { Action, Field, QueryState } from '../ui'
 import { ApiError, request } from './api'
-import { activityWindow, rounds } from './activityRules'
+import { weeklyCare } from './home'
+import { activityWindow, rounds, gameName, conversation } from './activityRules'
 import type { Overview, Session } from './types'
 
 const labels = {
@@ -54,7 +55,13 @@ const answers = [
 export function FamilySpace(props: Props) {
   const [section, select] = useState<Section>('journal')
   const [answer, show] = useState('')
-  const week = activityWindow(props.data.attempts, props.data.total, new Date())
+  const { week, care } = useMemo(() => {
+    const now = new Date()
+    const week = activityWindow(props.data.attempts, props.data.total, now)
+    return { week, care: weeklyCare(props.data.appointments, props.data.reports, week.days[0].date, now) }
+  }, [props.data])
+  const favorite = [...week.games].sort((a, b) => b.count - a.count)[0]
+  const date = (value: Date) => value.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
   const days = week.days.filter((day) => day.count).length
   return (
     <>
@@ -67,8 +74,20 @@ export function FamilySpace(props: Props) {
             ? `Nos últimos sete dias, vocês brincaram em ${days} ${days === 1 ? 'dia' : 'dias'} e registraram ${rounds(week.week)} no Kids.`
             : 'Ainda não chegaram rodadas dos últimos sete dias. Uma conversa ou brincadeira fora da tela também merece ser lembrada.'}
         </Text>
+        <Text style={styles.title}>{date(week.days[0].date)} a {date(week.days[6].date)}</Text>
+        <View style={styles.row}>
+          {week.days.map(day => <View key={+day.date} style={[styles.dot, day.count > 0 && { backgroundColor: '#DDF5ED' }]}>
+            <Text style={styles.label}>{day.date.toLocaleDateString('pt-BR', { weekday: 'short' })}</Text>
+            <Text style={styles.title}>{day.count}{day.incomplete ? '+' : ''}</Text>
+          </View>)}
+        </View>
+        <Text style={styles.body}>Consultas concluídas · {care.finished}{'\n'}Orientações em relatórios atualizados · {care.guidance}</Text>
+        {favorite && <View style={styles.prompt}>
+          <Text style={styles.title}>Para conversar sobre {gameName(favorite.game)}</Text>
+          <Text style={styles.body}>{conversation(favorite.game)}</Text>
+        </View>}
         {week.partialWeek && (
-          <Text style={styles.body}>Resumo parcial das últimas 100 rodadas recebidas.</Text>
+          <Text style={styles.body}>Resumo parcial das últimas 100 rodadas recebidas. O sinal + indica que pode haver outras rodadas nesse dia.</Text>
         )}
       </View>
       <View style={styles.row}>
@@ -342,6 +361,9 @@ function Notebook({ childId, session, section, denied, data }: Props & { section
   )
 }
 const styles = StyleSheet.create({
+  dot: { flexGrow: 1, minWidth: 40, alignItems: 'center', borderRadius: 12, paddingVertical: 10, backgroundColor: '#F3F6FA' },
+  label: { color: '#244562', fontSize: 15 },
+  prompt: { gap: 6, borderRadius: 12, padding: 12, backgroundColor: '#FFF4DA' },
   panel: { gap: 12, padding: 16, borderRadius: 16, backgroundColor: 'white' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   body: { fontSize: 16, lineHeight: 24, color: '#173D59' },

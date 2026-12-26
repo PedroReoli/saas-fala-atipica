@@ -1,4 +1,4 @@
-import type { Appointment, Message } from './types'
+import type { Appointment, Message, Report } from './types'
 
 export const prompts = [
   ['Uma escolha', 'Como a criança mostrou o que queria?'],
@@ -23,11 +23,36 @@ export function validMessage(text: string) {
 }
 
 export function calendar(items: Appointment[], now: Date, offset: number) {
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset * 7 + index)
-    const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
-    const visits = items.filter(item => item.state !== 'cancelled' &&
-      Date.parse(item.startsAt) >= +date && Date.parse(item.startsAt) < +end)
-    return { date, visits }
-  })
+  const days = Array.from({ length: 7 }, (_, index) => ({
+    date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset * 7 + index),
+    visits: [] as Appointment[],
+  }))
+  const byDay = new Map(days.map(day => [civilDay(day.date), day.visits]))
+  for (const item of items) {
+    if (item.state !== 'cancelled') byDay.get(civilDay(new Date(item.startsAt)))?.push(item)
+  }
+  for (const day of days) day.visits.sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+  return days
+}
+
+export function civilDay(date: Date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+}
+
+export function weeklyCare(visits: Appointment[], reports: Report[], start: Date, now: Date) {
+  const within = (iso: string) => Date.parse(iso) >= +start && Date.parse(iso) <= +now
+  return {
+    finished: visits.filter(v => v.state === 'finished' && within(v.startsAt)).length,
+    guidance: reports.filter(r => r.guidance?.trim() && within(r.updatedAt)).length,
+  }
+}
+
+function searchable(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+}
+
+export function filterGuides(reports: Report[], author: string, query: string) {
+  const needle = searchable(query)
+  return reports.filter(report => (!author || author === report.proId) &&
+    report.guidance?.trim() && searchable(report.guidance).includes(needle))
 }

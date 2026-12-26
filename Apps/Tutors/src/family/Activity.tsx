@@ -1,3 +1,4 @@
+import { SupportHub } from './SupportHub'
 import { Calendar } from './Calendar'
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -5,13 +6,16 @@ import { Award, CalendarDays, CheckCircle } from 'lucide-react-native'
 import { COLORS } from '../constants/colors'
 import { Action, QueryState } from '../ui'
 import { activityWindow, agenda, appointmentInfo, conversation, duration, gameName, latestGuidance, rounds } from './activityRules'
-import type { Appointment, Attempt, Overview } from './types'
+import type { Appointment, Attempt, Overview, Session } from './types'
 
 type Section = 'Hoje' | 'Progresso' | 'Agenda'
 type Props = {
   data: Overview
+  session: Session
+  childId: string
+  denied: () => void
   section: Section
-  open: (section: Section | 'Orientações' | 'Mensagens' | 'Vínculos') => void
+  open: (section: Section | 'Orientações' | 'Mensagens' | 'Vínculos' | 'Em casa') => void
   confirm: (appointment: Appointment) => void
   busy: boolean
 }
@@ -145,7 +149,7 @@ function Progress({ data, window }: { data: Overview; window: ReturnType<typeof 
   )
 }
 
-export function Activity({ data, section, open, confirm, busy }: Props) {
+export function Activity({ data, section, open, confirm, busy, session, childId, denied }: Props) {
   const now = new Date()
   const window = activityWindow(data.attempts, data.total, now)
   if (section === 'Progresso') return <Progress data={data} window={window} />
@@ -157,7 +161,7 @@ export function Activity({ data, section, open, confirm, busy }: Props) {
   if (section === 'Agenda') return (
     <>
       <Text style={styles.subtle}>{zoneLabel}</Text>
-      <Calendar now={now} visits={[...started, ...upcoming].sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} />
+      <Calendar {...{ now, session, childId, denied }} visits={data.appointments} />
       <ScheduleGroup title="Em andamento" items={started} {...visitProps} />
       {!upcoming.length && <QueryState state="empty" message="Nenhum atendimento futuro agendado." />}
       <ScheduleGroup title="Próximos atendimentos" items={upcoming} {...visitProps} />
@@ -171,6 +175,7 @@ export function Activity({ data, section, open, confirm, busy }: Props) {
   const next = started[0] ?? upcoming[0]
   return (
     <>
+      <SupportHub open={open} />
       <View style={styles.summary}>
         <Text style={styles.highlight} accessibilityRole="header">
           {window.today ? (window.partialToday ? 'Pelo menos ' : '') + rounds(window.today) + ' hoje' : 'Sem rodadas sincronizadas hoje'}
