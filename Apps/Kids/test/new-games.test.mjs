@@ -86,3 +86,14 @@ test('cada brincadeira tem duas propostas distintas para brincar em dupla', asyn
   assert.equal(new Set(prompts).size, 22)
   assert.ok(prompts.every(text => text.length > 20 && text.length <= 120))
 })
+
+test('cada jogo oferece uma forma de participar sem falar ou repetir palavras', async () => {
+  const { together } = await import('../src/games/together.ts')
+  for (const [game, prompts] of Object.entries(together)) {
+    assert.equal(prompts.length, 2, game)
+    assert.ok(prompts.some(text => /gesto|apontar|dedo|escutar|observar|mímica|figura|mãos/u.test(text)), game)
+    for (const text of prompts) {
+      assert.doesNotMatch(text, /\b(?:repita|diga|fale|pronuncie|responda em voz alta)\b/iu, game)
+    }
+  }
+})

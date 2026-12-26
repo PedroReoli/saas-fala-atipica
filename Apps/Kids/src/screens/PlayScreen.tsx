@@ -73,7 +73,7 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
   useEffect(() => {
     const state = AppState.addEventListener('change', (value) => {
       if (value !== 'active') {
-        if (finished.current) stop()
+        if (finished.current || paused) stop()
         else pause()
       }
     })
@@ -86,7 +86,7 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
       state.remove()
       back.remove()
     }
-  }, [pause, saved, home, stop])
+  }, [pause, paused, saved, home, stop])
   useEffect(() => stop, [stop])
   async function save(attempt: Attempt) {
     setSaveError(false)
@@ -120,6 +120,24 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
     setCompleted(attempt)
     void save(attempt)
   }
+  const invitation = idea === undefined ? (
+    <Action variant="secondary" label="Brincar em dupla sem tela" onPress={() => setIdea(0)} />
+  ) : (
+    <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: COLORS.TEXT_WHITE }}>
+      <Text accessibilityRole="header" style={{ color: COLORS.BACKGROUND_BLUE, fontWeight: '800', fontSize: 21 }}>
+        Vamos brincar em dupla?
+      </Text>
+      <Text accessibilityLiveRegion="polite" style={{ color: COLORS.BACKGROUND_BLUE, fontSize: 19 }}>
+        {together[game][idea]}
+      </Text>
+      {sound && <Action label="Ouvir ideia" onPress={() => speak(together[game][idea])} />}
+      {!!voice && <Text accessibilityLiveRegion="polite">{voice}</Text>}
+      <Action variant="secondary" label="Outra ideia" onPress={() => {
+        stop()
+        setIdea((idea + 1) % together[game].length)
+      }} />
+    </View>
+  )
   if (completed)
     return (
       <Screen>
@@ -137,24 +155,7 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
           <>
             <QueryState state="success" message="Rodada guardada neste aparelho." />
             <Action label="Escolher outro jogo" onPress={home} />
-            {idea === undefined ? (
-              <Action variant="secondary" label="Brincar em dupla sem tela" onPress={() => setIdea(0)} />
-            ) : (
-              <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: COLORS.TEXT_WHITE }}>
-                <Text accessibilityRole="header" style={{ color: COLORS.BACKGROUND_BLUE, fontWeight: '800', fontSize: 21 }}>
-                  Vamos brincar em dupla?
-                </Text>
-                <Text accessibilityLiveRegion="polite" style={{ color: COLORS.BACKGROUND_BLUE, fontSize: 19 }}>
-                  {together[game][idea]}
-                </Text>
-                {sound && <Action label="Ouvir ideia" onPress={() => speak(together[game][idea])} />}
-                {!!voice && <Text accessibilityLiveRegion="polite">{voice}</Text>}
-                <Action variant="secondary" label="Outra ideia" onPress={() => {
-                  stop()
-                  setIdea((idea + 1) % together[game].length)
-                }} />
-              </View>
-            )}
+            {invitation}
           </>
         )}
       </Screen>
@@ -168,6 +169,8 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
           <Action
             label="Continuar"
             onPress={() => {
+              stop()
+              setIdea(undefined)
               start.current = Date.now()
               setPaused(false)
             }}
@@ -176,6 +179,8 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
             variant="secondary"
             label="Recomeçar"
             onPress={() => {
+              stop()
+              setIdea(undefined)
               start.current = Date.now()
               elapsed.current = 0
               setRestart(restart + 1)
@@ -183,6 +188,7 @@ export function PlayScreen({ look, calm, onSaved, session, game, level, sound, s
             }}
           />
           <Action variant="secondary" label="Sair sem concluir" onPress={home} />
+          {invitation}
         </>
       )}
       <View style={{ display: paused ? 'none' : 'flex', gap: 14 }}>

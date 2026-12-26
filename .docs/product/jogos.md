@@ -20,7 +20,7 @@
 | Antes e Depois | Ordena imagens de uma transformação. | O final recapitula a sequência. Convidar a contar com gestos, figuras ou palavras. A ordem esperada é a desta história. |
 | Mapa dos Bichos | Planeja deslocamentos pelas setas para alcançar o ninho. | Pedir para indicar o caminho em outro mapa. O jogo aceita desvios e não mede eficiência de percurso. |
 
-Após guardar a rodada, **Brincar em dupla sem tela** abre uma ideia curta e opcional. **Outra ideia** alterna entre duas por jogo. A voz depende da preferência de som. O app não registra a resposta, não concede pontos extras e permite voltar diretamente aos jogos. Veja [propostas](../../Apps/Kids/src/games/together.ts) e [tela de partida](../../Apps/Kids/src/screens/PlayScreen.tsx).
+Durante a pausa ou após guardar a rodada, **Brincar em dupla sem tela** abre uma ideia curta e opcional. **Outra ideia** alterna entre duas por jogo. A voz depende da preferência de som. O app não registra a resposta, não concede pontos extras e permite voltar diretamente aos jogos. Veja [propostas](../../Apps/Kids/src/games/together.ts) e [tela de partida](../../Apps/Kids/src/screens/PlayScreen.tsx).
 
 ## Referências e limites
 

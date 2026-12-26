@@ -3,47 +3,47 @@ import type { GameId } from './types'
 // Convites opcionais para brincar em dupla. Nenhuma resposta é coletada.
 export const together = {
   'igual-diferente': [
-    'Encontrem duas coisas com o mesmo nome e cores diferentes. Podem apontar!',
-    'Uma pessoa faz uma pose. A outra copia e muda só uma coisa. O que mudou?',
+    'Encontrem duas coisas com o mesmo nome. Se a criança apontar um copo, o adulto pode mostrar outro. “Dois copos!”',
+    'Uma pessoa faz uma pose. A outra pode copiar e mudar um gesto. Façam uma pausa para ver se alguém quer continuar.',
   ],
   'cena-certa': [
-    'Faça de conta que está pulando corda. Quem está com você consegue adivinhar a ação?',
-    'Escondam uma mão embaixo da mesa. Agora mostrem a mão em cima da mesa.',
+    'A criança pode apontar um brinquedo. O adulto acompanha a brincadeira e conta o que vê. “O carro subiu!”',
+    'Escondam a mão debaixo da mesa. Esperem um pouco. Se a mão subir, o adulto pode dizer “A mão subiu!”',
   ],
   adivinha: [
-    'Quem faz miau? Mostre com um gesto ou faça o som. Agora é sua vez de dar uma pista!',
-    'Escolha uma coisa por perto. Dê uma pista com as mãos para alguém adivinhar.',
+    'O adulto imita um gato. Façam uma pausa. Se a criança fizer um gesto, o adulto pode imitá-lo também.',
+    'Escolham algo por perto. Um gesto pode ser a pista. O adulto tenta adivinhar e espera um sinal da criança.',
   ],
   palavras: [
-    'Bola e banana começam com B. Procurem essa letra em uma embalagem.',
-    'Desenhem no ar a primeira letra de um nome que vocês conhecem.',
+    'A criança pode apontar uma letra numa embalagem. O adulto mostra outra igual ou desenha a letra no ar.',
+    'Escolham um nome querido. O adulto desenha a primeira letra no ar. A criança pode acompanhar com o dedo.',
   ],
   'memoria-auditiva': [
-    'Uma pessoa bate palmas e toca o nariz. A outra repete na mesma ordem. Troquem de vez!',
-    'Escolham dois sons de animais. Uma pessoa faz a sequência e a outra repete.',
+    'Uma palma, depois um toque na mesa. Façam uma pausa. A criança pode inventar outro ritmo para o adulto copiar.',
+    'A criança escolhe um bicho por gesto ou figura. O adulto imita o som e espera. Vale só escutar.',
   ],
   'monte-a-frase': [
-    'Alguém começa com “O gato…”. Complete a história com uma palavra ou um gesto.',
-    'Uma pessoa faz um movimento. A outra conta quem fez e o que aconteceu.',
+    'Se a criança apontar uma bola, o adulto pode dizer “A bola rolou!” e esperar. Vale responder com um gesto.',
+    'Se a criança disser ou mostrar “mais”, o adulto pode ampliar a ideia. “Mais bolhas!” Façam de conta que sopram.',
   ],
   'trilha-das-silabas': [
-    'Façam dois toques para bo-la. Quantos toques tem o seu nome?',
-    'Batam palmas para ba-na-na. Agora alguém escolhe outra fruta.',
+    'Escolham um nome. O adulto marca cada pedacinho com um toque, como em A-na. A criança pode só observar.',
+    'A criança pode indicar uma fruta. O adulto bate uma palma por pedacinho do nome, como em ba-na-na.',
   ],
   'casa-das-rimas': [
-    'Gato, pato, sapato! Inventem uma palavra com o mesmo final. Pode ser de faz de conta.',
-    'Quem rima com balão, leão ou gato? Façam a cara do bicho que escolheram.',
+    'O adulto brinca com “gato, pato, sapato” e faz uma pausa. A criança pode escolher um deles com uma mímica.',
+    'Façam um balão imaginário. O adulto diz “balão, leão”. A criança pode fazer uma juba com as mãos.',
   ],
   'cesto-das-coisas': [
-    'Que móveis há por perto? Cada pessoa aponta um de cada vez.',
-    'Imaginem um piquenique. O que dá para comer? Cada pessoa escolhe uma coisa.',
+    'A criança pode indicar um móvel. O adulto mostra outro do mesmo grupo. “Uma cadeira e uma mesa. São móveis!”',
+    'Imaginem um piquenique. Se a criança escolher uma fruta por gesto ou figura, o adulto pode incluir outra fruta.',
   ],
   'antes-e-depois': [
-    'Mostrem com gestos como uma semente vira uma flor. O que aparece primeiro?',
-    'Façam de conta que vão lavar as mãos. O que vem antes de secar?',
+    'Uma mão fechada vira semente. Esperem. Quando a mão se abrir, o adulto pode contar “A semente virou flor!”',
+    'Ao lavar as mãos, o adulto comenta uma ação e espera. A criança pode mostrar o próximo passo com um gesto.',
   ],
   'mapa-dos-bichos': [
-    'Façam um pássaro com a mão. Alguém indica o caminho até o ninho com gestos.',
-    'Movam um dedo para cima e depois para o lado. Troquem de vez e inventem outro caminho.',
+    'A criança pode indicar o ninho com um gesto. O adulto faz um pássaro com a mão e segue o caminho até lá.',
+    'Façam uma trilha com o dedo. O adulto segue a direção que a criança indicar e comenta “Para cima!” ou “Para baixo!”',
   ],
 } as const satisfies Record<GameId, readonly [string, string]>
