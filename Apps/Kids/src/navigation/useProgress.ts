@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import type { GameId } from '../games/types'
-import { recommendations, syncProgress, ApiError, type Session } from '../sync'
+import { recommendations, difficulty, syncProgress, ApiError, type Session } from '../sync'
 
 export function useProgress(session: Session) {
   const [suggested, suggest] = useState<GameId[]>([])
+  const [limits, constrain] = useState({ min: 1, max: 3, adaptive: false })
   const [unavailable, setUnavailable] = useState(false)
   const [pending, setPending] = useState(0)
   const [achievements, setAchievements] = useState<string[]>([])
@@ -29,8 +30,15 @@ export function useProgress(session: Session) {
         setAchievements(data.achievements)
         setError('')
         try {
-          suggest(await recommendations(session))
-          setUnavailable(false)
+          const [games, range] = await Promise.allSettled([recommendations(session), difficulty(session)])
+          for (const result of [games, range]) {
+            if (result.status === 'rejected' && result.reason instanceof ApiError &&
+                [401, 403].includes(result.reason.status)) throw result.reason
+          }
+          if (games.status === 'rejected') throw games.reason
+          suggest(previous => previous.join() === games.value.join() ? previous : games.value)
+          if (range.status === 'fulfilled') constrain(old => old.min === range.value.min && old.max === range.value.max && old.adaptive === range.value.adaptive ? old : range.value)
+          setUnavailable(range.status === 'rejected')
         } catch (error) {
           if (error instanceof ApiError && [401, 403, 404].includes(error.status)) throw error
           suggest([])
@@ -64,5 +72,5 @@ export function useProgress(session: Session) {
       subscription.remove()
     }
   }, [refresh, expired])
-  return { suggested, unavailable, pending, total, achievements, error, expired, busy, refresh }
+  return { suggested, limits, unavailable, pending, total, achievements, error, expired, busy, refresh }
 }

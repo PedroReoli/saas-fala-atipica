@@ -1,3 +1,5 @@
+import { createContext, useContext } from 'react'
+import { frames } from '../collection/rules'
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg'
 import { dyes, shirts, skies, tones, type Look } from './model'
 
@@ -5,7 +7,11 @@ import { Friend } from './Friend'
 
 const ink = '#241c32'
 const star = 'M0 -10 L3 -4 10 -3 5 2 6 9 0 6 -6 9 -5 2 -10 -3 -3 -4Z'
-export function Portrait({ look, size, calm }: { look: Look; size: number; calm: boolean }) {
+export const Frame = createContext<number | null>(null)
+export function Portrait({ look, size, calm, frame }: { look: Look; size: number; calm: boolean; frame?: number | null }) {
+  const current = useContext(Frame)
+  const id = frame === undefined ? current : frame
+  const edge = id === null ? null : frames[id]
   const skin = tones[look.tone]
   const hair = dyes[look.dye]
   const { accessory, eyes, mouth } = look
@@ -189,6 +195,7 @@ export function Portrait({ look, size, calm }: { look: Look; size: number; calm:
           <Friend look={look} />
         </G>
       )}
+      {edge && <Circle cx="80" cy="80" r="77" fill="none" stroke={edge.color} strokeWidth="5" strokeLinecap="round" strokeDasharray={calm ? undefined : edge.dash} />}
     </Svg>
   )
 }

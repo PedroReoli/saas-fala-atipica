@@ -238,3 +238,30 @@ test('primeiro acesso usa convite no corpo, confirma vínculo e encerra sessão 
     assert.deepEqual(calls, ['/login', '/invitations/accept', status === 200 ? '/children?limit=2' : '/logout'])
   }
 })
+
+test('consulta dificuldade da criança, valida limites e não envia a sessão na URL', async () => {
+  for (const [min, max, adaptive] of [[1,2,true], [0,1,false], [1,4,true], [2,1,false], [2,2,1]]) {
+    const client = createClient(base, memory(), async (url, req) => {
+      assert.equal(url, base + '/v1/children/child-1/practice/difficulty')
+      assert.equal(req.headers.Authorization, 'Bearer ' + session.token)
+      return success({min,max,adaptive})
+    })
+    if (min === 1 && max === 2) assert.deepEqual(await client.difficulty(session), { min,max,adaptive })
+    else await assert.rejects(client.difficulty(session),check(502))
+    await assert.rejects(client.difficulty({...session, expiresAt:'2000-01-01T00:00:00Z'}),check(401))
+  }
+})
+
+test('sincronização varre a fila uma vez antes do envio e outra para reconciliar o histórico', async () => {
+  let scans = 0
+  const storage = memory()
+  const keys = storage.getAllKeys
+  storage.getAllKeys = () => { scans++; return keys() }
+  const client = createClient(base, storage, async (_, req) =>
+    req.method === 'POST' ? receipt(req.body) : success({ total:1, achievements:[] }))
+  const counts = []
+  await client.enqueue(session, round())
+  await client.syncProgress(session, value => counts.push(value))
+  assert.equal(scans, 2)
+  assert.deepEqual(counts, [1,0])
+})

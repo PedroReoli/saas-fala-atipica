@@ -65,6 +65,50 @@ export const islands = [
       },
     ],
   },
+  {
+    name: 'Estação dos trens',
+    prompt: 'O trem vai sair. Quem vem com a gente?',
+    choices: [
+      {
+        action: 'O coelho',
+        line: 'O coelho trouxe uma mala cheia de cenouras. Onde ela cabe?',
+        endings: [
+          ['Debaixo do banco', 'O coelho guardou a mala e esticou as orelhas para ouvir o apito!'],
+          ['No bagageiro', 'A mala ficou lá em cima. Pela janela, vocês viram uma horta enorme!'],
+        ],
+      },
+      {
+        action: 'A tartaruga',
+        line: 'Ela gosta de viajar devagar. O que podemos fazer juntos?',
+        endings: [
+          ['Contar as pontes', 'Uma, duas, três! Na última ponte o trem fez um barulhinho de tambor.'],
+          ['Acenar na janela', 'A tartaruga acenou para as vacas. Uma delas respondeu com um muuu!'],
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Feira das frutas',
+    prompt: 'A feira abriu e o carrinho está vazio. O que vamos escolher?',
+    choices: [
+      {
+        action: 'Frutas amarelas',
+        line: 'Uma banana e um abacaxi estão na banca. Qual vai primeiro?',
+        endings: [
+          ['A banana', 'A banana parecia um sorriso. A dona da banca sorriu também!'],
+          ['O abacaxi', 'A coroa do abacaxi apareceu por cima do carrinho. Viva o rei da feira!'],
+        ],
+      },
+      {
+        action: 'Frutas vermelhas',
+        line: 'Que cheirinho bom de morango! Para quem vamos levar?',
+        endings: [
+          ['Para uma amiga', 'Sua amiga trouxe maçãs. Vocês montaram uma salada toda vermelha!'],
+          ['Para a família', 'Na mesa, os morangos viraram o nariz de uma carinha de frutas.'],
+        ],
+      },
+    ],
+  },
 ] as const
 export const decor = ['Flores', 'Pipa', 'Borboletas', 'Sem enfeite']
 export const skies = ['Manhã', 'Entardecer', 'Noite']

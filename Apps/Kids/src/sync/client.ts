@@ -202,6 +202,13 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     return data
   }
 
+  async function difficulty(session: Session) {
+    if (!(Date.parse(session.expiresAt) > Date.now())) throw expired()
+    const { min, max, adaptive } = await request('/children/' + encodeURIComponent(session.childId) + '/practice/difficulty', session.token)
+    if (!integer(min, 3) || !integer(max, 3) || min < 1 || min > max || typeof adaptive !== 'boolean') throw invalid()
+    return { min, max, adaptive }
+  }
+
   async function recommendations(session: Session): Promise<GameId[]> {
     if (!(Date.parse(session.expiresAt) > Date.now())) throw expired()
     const result = await request('/children/' + encodeURIComponent(session.childId) + '/recommendations?scope=all', session.token)
@@ -249,10 +256,12 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     }))
   }
 
-  async function sync(session: Session) {
+  async function sync(session: Session, count?: (pending: number) => void) {
     const prefix = scope(session)
     await sending(prefix, async () => {
-      for (const item of await loadPending(session)) {
+      const rows = await loadPending(session)
+      count?.(rows.length)
+      for (const item of rows) {
         const receipt = await request(path(session), session.token, item)
         if (typeof receipt.id !== 'string' || !uuid.test(receipt.id) ||
             !Object.entries(item).every(([field, value]) => receipt[field] === value)) throw invalid()
@@ -268,9 +277,8 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
   }
 
   async function syncProgress(session: Session, count: (pending: number) => void) {
-    count((await loadPending(session)).length)
     try {
-      await sync(session)
+      await sync(session, count)
       const result = await history(session)
       count((await loadPending(session)).length)
       return result
@@ -286,5 +294,5 @@ export function createClient(base: string, storage: Storage, send: typeof fetch)
     }
   }
 
-  return { practice, checkSettings, login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations }
+  return { practice, difficulty, checkSettings, login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations }
 }

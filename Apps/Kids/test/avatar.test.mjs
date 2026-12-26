@@ -89,8 +89,8 @@ test('migra escolhas anteriores sem alterar índices de cabelo e acessórios', (
 })
 test('cada lugar tem duas escolhas com dois finais distintos por escolha', () => {
   const endings = islands.flatMap(island => island.choices.flatMap(choice => choice.endings.map(pair => pair[1])))
-  assert.equal(islands.length,3)
-  assert.equal(new Set(endings).size,12)
+  assert.equal(islands.length,5)
+  assert.equal(new Set(endings).size,20)
   assert.ok(endings.every(line=>line.trim()))
 })
 test('frases e passos descartam linhas vazias e respeitam os limites', () => {

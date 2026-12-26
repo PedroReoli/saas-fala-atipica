@@ -106,3 +106,11 @@ A nova execução do TypeScript com Practice passou. O roteiro do avatar em Chro
 ## 21/12/2026 · Minhas atividades
 
 O [cliente de atividades](../Apps/Kids/src/screens/Practice.tsx) abre apenas prescrições disponíveis, com figuras vetoriais ou palavras, áudio opcional e ordem sorteada. O TypeScript passou. A API conferiu que não envia gabarito e que o reenvio da resposta não conta uma segunda rodada. As atividades da [Oficina](../.docs/product/studio.md) exigem rede, separadas dos onze jogos offline.
+
+## Álbum, ritmo e regressão visual · 26/12/2026
+
+- O [guia do Kids](../.docs/product/universo.md) descreve as 17 medalhas, quatro molduras virtuais, cinco histórias, trilha local e perfis sensoriais. A dificuldade consulta a equipe e preserva a rodada iniciada.
+- npm --prefix Apps/Kids run typecheck e npm --prefix Apps/Kids test passaram, 77 testes, além da exportação Expo Web local. Os roteiros kids, avatar e [collection](../scripts/browser/collection.cjs) passaram em Chromium. O último desligou a conexão após entrar e verificou narrativa, trilha, medalhas e troca de folhas. Conferiu limites horizontais de botões em 320, 390 e 960 px. Depois de ajustar a proteção da exclusão nativa de uma coleção ilegível e renomear o módulo de pistas, foram repetidos tipos, testes, exportação e comparação visual do login.
+- Desempenho de syncProgress, com 20 rodadas e recibos simulados no mesmo adaptador em memória. Na revisão d36a489 eram três chamadas de getAllKeys e 60 leituras de itens. Nesta árvore foram duas chamadas e 40 leituras. A fila terminou vazia em ambos os casos. O teste automatizado protege as duas varreduras. Esses números não medem tempo de resposta no aparelho.
+- O [comparador visual](../scripts/browser/visual.cjs) gerou e conferiu 12 referências temporárias com Chromium 157.0.8103.78, em 390 e 1280 px, para os cinco logins e a página inicial do site. Um exemplo sintético com texto modificado produziu duas divergências e saída 1. A tentativa de sobrescrita da referência também foi recusada. As comparações confirmam repetibilidade local e exigem revisão humana das referências antes de adoção em CI.
+- Pendências de validação em dispositivos Android e iOS, especialmente o SecureStore, e revisão das pistas com famílias e profissionais. Sem publicação.

@@ -4,4 +4,4 @@ import { createClient } from './client'
 
 export { ApiError } from './client'
 export type { Session, Attempt } from './client'
-export const { practice, checkSettings, login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations } = createClient(API_BASE_URL, AsyncStorage, fetch)
+export const { practice, difficulty, checkSettings, login, logout, loadPending, enqueue, sync, history, syncProgress, recommendations } = createClient(API_BASE_URL, AsyncStorage, fetch)

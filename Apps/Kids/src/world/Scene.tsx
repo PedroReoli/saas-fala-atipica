@@ -75,6 +75,26 @@ export function Scene({
               <Ellipse cx="173" cy="193" rx="157" ry="46" fill={island === 2 ? '#9383ca' : '#a6dc85'} />
             </G>
           )}
+          {island === 3 && (
+            <G>
+              <Path d="M0 146H340" stroke="#352957" strokeWidth="5" />
+              <Rect x="8" y="95" width="90" height="42" rx="8" fill="#e84658" />
+              <Rect x="14" y="67" width="45" height="44" rx="7" fill="#dd3141" />
+              <Rect x="22" y="73" width="29" height="24" rx="3" fill="#fff6bd" />
+              <Path d="M81 96V76" stroke="#435177" strokeWidth="12" />
+              {[30,75].map(x => <Circle key={x} cx={x} cy="135" r="10" fill="#352957" />)}
+            </G>
+          )}
+          {island === 4 && (
+            <G>
+              <Path d="M237 156V75H311V156" stroke="#8d4c24" strokeWidth="8" fill="none" />
+              <Rect x="223" y="122" width="102" height="38" rx="4" fill="#ffde77" />
+              {[0,1,2,3,4].map(i => <G key={i}>
+                <Rect x={223+20*i} y="60" width="20" height="31" rx="5" fill={i%2 ? '#fff':'#d33660'}/>
+                <Circle cx={234+20*i} cy="115" r="10" fill={i%2 ? '#ffb536':'#bc244c'}/>
+              </G>)}
+            </G>
+          )}
           {prop === 0 &&
             [68, 91, 249, 277].map((x, i) => (
               <G key={x} transform={`translate(${x} ${140 + (i % 2) * 12})`}>

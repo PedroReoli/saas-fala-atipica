@@ -1,22 +1,25 @@
+import { Trail } from './Trail'
 import { useState } from 'react'
 import { Text, View, StyleSheet } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
-import { Mountain, Palmtree, Trees } from 'lucide-react-native'
+import { Mountain, Palmtree, Trees, TrainFront, Apple } from 'lucide-react-native'
 import { Action, Screen, Header } from '../ui'
 import type { Look } from '../avatar/model'
 import { Scene } from './Scene'
 import { islands, decor, skies } from './story'
 
 type Place = { sky: number; prop: number }
-export const landscape: Place[] = islands.map((_, i) => ({ sky: i, prop: i }))
+export const landscape: Place[] = islands.map((_, i) => ({ sky: i % skies.length, prop: i < 3 ? i : 3 }))
 type Props = {
+  award: (id:string) => void
   look: Look
   calm: boolean
   back: () => void
   places: Place[]
   update: (places: Place[]) => void
 }
-export function Adventure({ look, calm, back, places, update }: Props) {
+export function Adventure({ award, look, calm, back, places, update }: Props) {
+  const [trail, showTrail] = useState(false)
   const [index, go] = useState<number>()
   const [branch, choose] = useState<number>()
   const [ending, end] = useState<number>()
@@ -31,6 +34,7 @@ export function Adventure({ look, calm, back, places, update }: Props) {
     rewind()
     go(undefined)
   }
+  if (trail) return <Trail back={() => showTrail(false)} complete={() => award("trail")} />
   if (index === undefined)
     return (
       <Screen>
@@ -39,6 +43,7 @@ export function Adventure({ look, calm, back, places, update }: Props) {
           subtitle="Escolha um lugar. Cada caminho tem uma história."
           onBack={back}
         />
+        <Action label="Trilha das pistas" onPress={() => showTrail(true)} />
         <View style={{ gap: 30, padding: 14, borderRadius: 22, backgroundColor: calm ? '#fff' : '#dff6ff' }}>
           {!calm && (
             <Svg
@@ -60,12 +65,12 @@ export function Adventure({ look, calm, back, places, update }: Props) {
             </Svg>
           )}
           {islands.map(({ name }, i) => {
-            const Icon = [Trees, Palmtree, Mountain][i]
+            const Icon = [Trees, Palmtree, Mountain, TrainFront, Apple][i]
             return (
               <View
                 key={name}
                 style={{
-                  alignSelf: i === 1 ? 'flex-end' : 'flex-start',
+                  alignSelf: i % 2 === 1 ? 'flex-end' : 'flex-start',
                   maxWidth: '100%',
                   backgroundColor: 'white',
                   borderRadius: 22,
@@ -133,11 +138,13 @@ export function Adventure({ look, calm, back, places, update }: Props) {
           </Text>
           {done ? (
             <>
+              <Text style={s.text}>Vamos recontar?</Text>
+              <Text style={{fontSize:18, textAlign:'center'}}>Primeiro escolhi “{choice.action}”. Depois, “{choice.endings[ending][0]}”. Mostre com gestos ou invente outro final.</Text>
               <Action label="Outra história" onPress={exit} />
               <Action label="Contar de novo" variant="secondary" onPress={rewind} />
             </>
           ) : choice ? (
-            choice.endings.map(([label], i) => <Action key={label} label={label} onPress={() => end(i)} />)
+            choice.endings.map(([label], i) => <Action key={label} label={label} onPress={() => { end(i); award("story-" + index) }} />)
           ) : (
             story.choices.map(({ action }, i) => (
               <Action key={action} label={action} onPress={() => choose(i)} />
