@@ -1,3 +1,6 @@
+import { useGuide } from './useGuide'
+import { EnvironmentBadge } from '../components/EnvironmentBadge'
+import { FamilyGuide, Pilot } from '../family/Pilot'
 import { preferencesForSession } from '../family/reminderRules'
 import { Continuity } from '../family/Continuity'
 import { Privacy } from '../family/Privacy'
@@ -41,6 +44,7 @@ export function AppNavigator() {
   return (
     <Screen>
       <Logo color="#054776" />
+      <EnvironmentBadge />
       <Header
         title="Acompanhe em família"
         subtitle="Use sua conta de responsável. Para começar, peça um convite ao profissional da criança."
@@ -68,6 +72,7 @@ export function AppNavigator() {
 }
 
 function Profiles({ session, leave }: { session: Session; leave: () => void }) {
+  const [step, go] = useGuide()
   const [preferences] = useState(preferencesForSession)
   const [profiles, setProfiles] = useState<Child[]>()
   const [active, setActive] = useState<Child>()
@@ -122,6 +127,7 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
   if (active)
     return (
       <Family
+        step={step} go={go}
         key={active.id}
         preferences={preferences}
         session={session}
@@ -134,7 +140,9 @@ function Profiles({ session, leave }: { session: Session; leave: () => void }) {
   return (
     <Screen>
       <Logo color="#054776" />
+      <EnvironmentBadge />
       <Header title="Quem você acompanha?" subtitle={session.user.name} />
+      {profiles && <><FamilyGuide step={step} go={go}/><Pilot session={session}/></>}
       {!!notice && <QueryState state="denied" message={notice} />}
       {!!error && <QueryState state="error" message={error} onRetry={() => void list()} />}
       {!profiles && !error && <QueryState state="loading" />}

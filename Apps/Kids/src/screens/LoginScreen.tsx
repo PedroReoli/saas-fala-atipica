@@ -1,3 +1,4 @@
+import { EnvironmentBadge } from '../components/EnvironmentBadge'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Logo } from '../components/Logo'
@@ -28,6 +29,7 @@ export function LoginScreen({ onLogin, notice }: { onLogin: (session: Session) =
       <View style={{ alignItems: 'center', paddingTop: 24 }}>
         <Logo size="large" color="#054776" />
       </View>
+      <EnvironmentBadge />
       <Header title="Vamos brincar?" subtitle="Peça a um adulto para entrar com a conta da criança." />
       {!!notice && <QueryState state="offline" message={notice} />}
       <Field

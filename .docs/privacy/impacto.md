@@ -27,3 +27,7 @@ Rascunho local de 21/12/2026 para revisão do controlador. Este documento não c
 - **Tutors** mantém registros particulares por autor e criança. A exclusão limpa texto, dia e hora na base ativa, preservando as chaves de repetição. A retirada do vínculo restringe a leitura. Na análise de pedidos, considerar também os registros do calendário e cópias anteriores.
 - **Institution** registra totais operacionais por unidade e mês. Título e rodapé são campos livres que podem aparecer em impressões. Orientar os gestores a omitir dados pessoais e revisar o destino das cópias impressas.
 - **Admin** registra revisões com o identificador do administrador, além da confirmação de leitura por conta e aviso. Os avisos são gerais por perfil. Expiração e encerramento retiram o aviso de circulação. Definir retenção dos recibos, dos históricos de operação e das cópias antes do piloto. A pseudonimização da conta adulta não apaga esses históricos.
+
+## Participação no piloto · revisão 041
+
+A participação é voluntária e limitada a contas adultas existentes. O servidor conserva vínculo com a conta, categoria, nota, horário, chave de repetição e situação da avaliação. O formulário não recebe texto livre, captura, gravação ou prontuário. A retirada ou suspensão interrompe novos envios e preserva o histórico. Definir retenção antes de uso real. Uma restauração suspende a participação ativa e convites pendentes. O guia inicial guarda apenas uma preferência de conclusão local por aplicativo, compartilhada entre contas do aparelho. No Admin a escolha vale apenas na sessão.

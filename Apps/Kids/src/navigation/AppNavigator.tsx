@@ -1,3 +1,4 @@
+import { useGuide } from './useGuide'
 import { Frame } from '../avatar/Portrait'
 import { useCollection } from '../collection/useCollection'
 import { Collection } from '../collection/Collection'
@@ -85,6 +86,7 @@ function Playroom({book, session, exit, notice}: {
   exit: (message: string) => void
   notice: string
 }) {
+  const [guide, guideTo] = useGuide()
   const [round, play] = useState<{game: GameId; level: number; adaptive: boolean}>()
   const game = round?.game
   const [settings, show] = useState(false)
@@ -222,7 +224,7 @@ function Playroom({book, session, exit, notice}: {
     )
   return (
     <DashboardScreen
-      {...{ start, sound, toggle, calm, open }} look={avatar.look}
+      {...{ start, sound, toggle, calm, open, guide, guideTo }} look={avatar.look}
       offline={!!progress.error}
       suggested={progress.suggested}
       settings={() => show(true)}

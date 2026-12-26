@@ -1,3 +1,5 @@
+import { EnvironmentBadge } from '../components/EnvironmentBadge'
+import { FamilyGuide, Pilot } from './Pilot'
 import { Bulletins } from './Bulletins'
 import { FamilySpace } from './FamilySpace'
 import { Reminders } from './Reminders'
@@ -19,9 +21,9 @@ import type { Appointment, Child, Overview, Session } from './types'
 
 const sections = ['Hoje', 'Progresso', 'Agenda', 'Orientações', 'Mensagens', 'Vínculos', 'Em casa'] as const
 type Section = (typeof sections)[number]
-type Props = { preferences: ReturnType<typeof preferencesForSession>; child: Child; session: Session; change: () => void; leave: () => void; denied: () => void }
+type Props = { step:number;go:(n:number)=>void;preferences: ReturnType<typeof preferencesForSession>; child: Child; session: Session; change: () => void; leave: () => void; denied: () => void }
 
-export function Family({ child, session, change, leave, denied, preferences }: Props) {
+export function Family({ step,go,child, session, change, leave, denied, preferences }: Props) {
   const [flags, setFlags] = useState(() => preferences.get(child.id))
   const [section, open] = useState<Section>('Hoje')
   const [data, setData] = useState<Overview>()
@@ -105,6 +107,7 @@ export function Family({ child, session, change, leave, denied, preferences }: P
         </Pressable>
       </View>
       <Screen key={section}>
+        <EnvironmentBadge />
         <View style={styles.nav}>
           {sections.map((label) => (
             <Pressable
@@ -121,6 +124,7 @@ export function Family({ child, session, change, leave, denied, preferences }: P
             </Pressable>
           ))}
         </View>
+        {section === 'Hoje' && <><FamilyGuide step={step} go={go}/><Pilot session={session}/></>}
         {!!notice && (
           <Text accessibilityLiveRegion="polite" style={styles.link}>
             {notice}

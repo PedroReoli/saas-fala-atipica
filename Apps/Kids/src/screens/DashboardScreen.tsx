@@ -1,3 +1,5 @@
+import { Welcome } from './Welcome'
+import { EnvironmentBadge } from '../components/EnvironmentBadge'
 import { memo } from 'react'
 import { Portrait } from '../avatar/Portrait'
 import type { Look } from '../avatar/model'
@@ -10,6 +12,8 @@ import { orderGames } from '../navigation/preferences'
 import { choices } from './choices'
 
 type Props = {
+  guide: number
+  guideTo: (step:number)=>void
   look: Look
   open: (panel:'world'|'avatar'|'board'|'routine'|'practice'|'album')=>void
   start: (game: GameId) => void
@@ -22,10 +26,12 @@ type Props = {
   pending: number
   achievements: string[]
 }
-export function DashboardScreen({ look, open, start, settings, sound, toggle, offline, pending, achievements, calm, suggested }: Props) {
+export function DashboardScreen({ guide, guideTo, look, open, start, settings, sound, toggle, offline, pending, achievements, calm, suggested }: Props) {
   return (
     <Screen>
       <Logo color="#054776" />
+      <EnvironmentBadge />
+      <Welcome step={guide} go={guideTo} />
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12}}>
         <Pressable accessibilityRole="button" accessibilityLabel="Meu avatar" onPress={()=>open('avatar')}>
           <Portrait size={88} {...{look,calm}}/>
