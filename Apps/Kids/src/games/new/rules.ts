@@ -29,6 +29,8 @@ export function startMemory(level: number): Memory {
   return { deck: makeDeck(level), open: [], found: [], wrong: 0, retrying: false }
 }
 
+// A imagem também resolve o par. FA02 orienta manter o resultado ligado à tarefa,
+// sem usá-lo como medida isolada de memória auditiva ou desenvolvimento da fala.
 export function flip(state: Memory, index: number): Memory {
   const { deck, open, found, wrong, retrying } = state
   if (!deck[index] || open.length === 2 || open.includes(index) || found.includes(index)) return state

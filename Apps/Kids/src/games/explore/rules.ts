@@ -8,6 +8,8 @@ const levels = [
   [['cavalo', 'ca · va · lo'], ['banana', 'ba · na · na'], ['pato', 'pa · to']],
   [['elefante', 'e · le · fan · te'], ['macaco', 'ma · ca · co'], ['sapo', 'sa · po']],
 ] as const
+// FA06 orienta brincar com sons. Os pares em português são escolhas locais,
+// sujeitas a variação regional. Acertar pelo texto também é possível.
 const rhymes = [
   ['gato', 'pato', 'ato'], ['bola', 'mola', 'ola'], ['coelho', 'espelho', 'elho'], ['casa', 'asa', 'asa'],
 ] as const

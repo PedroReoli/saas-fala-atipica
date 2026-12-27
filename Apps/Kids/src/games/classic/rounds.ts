@@ -64,6 +64,8 @@ export function rounds(game: GameId, difficulty: number): Challenge[] {
         solution: scene.fraseCerta,
       }))
     case 'adivinha': {
+      // Alternativas dão apoio para reconhecer a figura. A nomeação espontânea
+      // exigiria outra observação, fora desta rodada (matriz pedagógica em .docs/references).
       const objects = adivinhaService.getCategorias().flatMap(category => category.itens)
       return shuffle(objects).slice(0, 3).map(item => ({
         pictures: [item],

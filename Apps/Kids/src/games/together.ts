@@ -1,6 +1,8 @@
 import type { GameId } from './types'
 
 // Convites opcionais para brincar em dupla. Nenhuma resposta é coletada.
+// FA04 inspira a espera e a expansão na rotina. FA05 orienta preservar gestos e figuras.
+// Adaptamos esses princípios, sem atribuir o efeito de uma intervenção aos convites do app.
 export const together = {
   'igual-diferente': [
     'Encontrem duas coisas com o mesmo nome. Se a criança apontar um copo, o adulto pode mostrar outro. “Dois copos!”',
