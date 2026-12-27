@@ -6,6 +6,9 @@
 
 | Pergunta | Onde conferir |
 | --- | --- |
+| Como citar e conferir uma obra? | [Bibliografia ABNT](bibliografia.md) · [BibTeX](bibliografia.bib) |
+| Que teste cobre cada atividade? | [Matriz de rastreabilidade](matriz.md) |
+| O que mudou entre revisões? | [Histórico da metodologia](historico.md) |
 | Como pesamos as fontes e o que mudou? | [Decisões, recência e critérios de validação](decisoes.md) |
 | Como distinguir fala, linguagem e audição? | [Fonoaudiologia e encaminhamento](fonoaudiologia.md) |
 | Como brincar sem exigir repetição? | [Mediação na rotina e limites dos ensaios](mediacao.md) |

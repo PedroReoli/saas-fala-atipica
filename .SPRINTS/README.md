@@ -1,5 +1,7 @@
 # Plano de evolução · 12 etapas
 
+**27/12/2026** · [Ciência, pesquisa e demonstrações dos jogos](26-science.md) em desenvolvimento local.
+
 **27/12/2026** · [Apresentações, acessibilidade e ensaios locais](25-presentations.md) sem migração ou publicação.
 
 **26/12/2026** · [Piloto, jogos e preparação Android](24-pilot.md) até a migração 041.

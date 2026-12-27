@@ -159,6 +159,8 @@ O artigo [FalaAtípica: tecnologia assistiva para crianças com atraso de fala](
 
 [Central de referências](.docs/references/README.md) · [Fonoaudiologia](.docs/references/fonoaudiologia.md) · [Avaliação dos jogos](.docs/references/evidencias.md) · [Decisões de produto](.docs/references/decisoes.md)
 
+[Bibliografia comentada](.docs/references/bibliografia.md) · [BibTeX](.docs/references/bibliografia.bib) · [Jogos, fontes e testes](.docs/references/matriz.md) · [Histórico da metodologia](.docs/references/historico.md)
+
 ## Validação
 
 As verificações leves abaixo conferem o repositório, os links locais e as fronteiras entre módulos sem gerar builds do Expo.
