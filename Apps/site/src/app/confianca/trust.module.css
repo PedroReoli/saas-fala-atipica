@@ -1,0 +1,39 @@
+.notice {
+  padding: 1.25rem;
+  background: #fff5d9;
+  border-inline-start: 5px solid var(--gold);
+  border-radius: 0 1rem 1rem 0;
+  color: var(--navy);
+}
+
+.permissions {
+  margin: 0;
+  border-block: 1px solid var(--line);
+}
+
+.permissions > div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+
+.permissions > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.permissions dt {
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.permissions dd {
+  margin: 0;
+}
+
+@media (max-width: 610px) {
+  .permissions > div {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

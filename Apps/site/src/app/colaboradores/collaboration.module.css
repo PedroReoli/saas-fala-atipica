@@ -1,0 +1,27 @@
+.paths {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem;
+}
+
+.paths article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  border-top: 5px solid var(--gold);
+  padding-top: 1rem;
+}
+
+.paths article:nth-child(2) {
+  border-color: var(--green);
+}
+
+.paths article:last-child {
+  border-color: var(--blue);
+}
+
+.paths a {
+  margin-top: auto;
+}
