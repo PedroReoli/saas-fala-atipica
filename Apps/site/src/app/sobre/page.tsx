@@ -31,6 +31,7 @@ export default function About() {
         <h2>O TCC no UniFOA</h2>
         <p>Pedro levou a pergunta para o Trabalho de Conclusão de Curso (TCC). Pesquisou a literatura e conversou com profissionais para entender o que cada pessoa precisava observar antes, durante e depois de uma brincadeira.</p>
         <p>A professora Lú Jasmin ajudou a pensar a acessibilidade e a organização das telas. Com o professor Venício, Pedro trabalhou na documentação dos fluxos e das decisões do projeto.</p>
+        <Link className="text-link" href="/pesquisa/">Ler o artigo e conhecer o método →</Link>
         <h2>Depois da apresentação</h2>
         <p>O trabalho continuou. Jogos como Adivinha, Igual ou Diferente, Cena Certa e Palavras ganharam um lugar em uma rotina maior. Se uma criança gosta de formar palavras com figuras, como a família pode contar isso na próxima sessão? Como levar uma sugestão do profissional de volta para casa?</p>
         <p>Hoje, o projeto em desenvolvimento reúne o Kids, o Tutors, o PRO e o Institution. A API conecta os quatro aplicativos e verifica os vínculos de acesso. A próxima etapa envolve testar essa rotina com profissionais e instituições parceiras.</p>
