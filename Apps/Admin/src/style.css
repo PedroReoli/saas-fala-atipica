@@ -259,3 +259,8 @@ li .buttons {
 .pulse {display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;font-size:.95rem;margin:1rem 0}
 .pulse::before {content:"";width:.65rem;height:.65rem;border-radius:50%;background:#167759}
 .pulse[data-paused="true"]::before {background:#8a5900}
+.triage h3 { margin:0; color:var(--ink) }
+.triage-alert, .triage-review { border-inline-start:4px solid; padding:.85rem 1rem; border-radius:.5rem }
+.triage-alert { background:#fff1ed; color:#902e21 }
+.triage-review { background:#fff8dc; color:#67470b }
+.triage :is(.triage-alert, .triage-review) p { margin:.45rem 0 0; color:inherit }

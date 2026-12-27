@@ -1,3 +1,4 @@
+import { Diagnostics } from './Diagnostics'
 import { ChangeLog } from './ChangeLog'
 import { Releases } from './Releases'
 import { useEffect, useState } from 'react'
@@ -66,7 +67,11 @@ const mib = (bytes: number) => Math.round(bytes / 1048576).toLocaleString('pt-BR
 type Action = { kind: string; [key: string]: unknown }
 
 export function Control({ request }: { request: Request }) {
-  const [data, show] = useState<z.infer<typeof control>>()
+  const [snapshot, setSnapshot] = useState<{ data: z.infer<typeof control>; receivedAt: number }>()
+  const data = snapshot?.data
+  function show(value?: z.infer<typeof control>) {
+    setSnapshot(value ? { data: value, receivedAt: Date.now() } : undefined)
+  }
   const [error, fail] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -136,6 +141,7 @@ export function Control({ request }: { request: Request }) {
       {!data && !error && <p role="status">Consultando o serviço…</p>}
       {data && policy && (
         <>
+          <Diagnostics signals={data} receivedAt={snapshot.receivedAt} />
           <div className="stats">
             <article>
               API v{data.apiVersion} · banco {data.schema}
@@ -159,9 +165,6 @@ export function Control({ request }: { request: Request }) {
             <article>
               Última cópia diária verificada
               <strong>{data.backupAt ? date(data.backupAt) : 'Sem sinal'}</strong>
-              {data.backupAt && Date.now() - Date.parse(data.backupAt) > 93600000
-                ? 'Verificação atrasada'
-                : ''}
             </article>
           </div>
           {data.requiresOtp && (

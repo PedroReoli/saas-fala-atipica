@@ -4,6 +4,19 @@
 
 O [painel](../../Apps/Admin/src/operations/Control.tsx) usa GET e POST em /api/v1/admin/control. Para alterar uma política, envie a revisão atual e a ação. Em conflito 409, atualize os dados e reavalie a decisão. Alterações exigem código TOTP quando configurado, obrigatório em produção. Consulte a [implementação](../../Apps/api/src/admin/governance.js).
 
+## Diagnóstico operacional
+
+O [resumo de sinais](../../Apps/Admin/src/operations/Diagnostics.tsx) da Central de operações organiza uma leitura do serviço pelo horário de recebimento no dispositivo. **Atualizar central** faz uma nova consulta. Não há monitoramento em segundo plano nem envio automático de diagnósticos.
+
+| Situação | Decisão |
+| --- | --- |
+| Cópia verificada há mais de 26 horas | Revisar o agendador e preservar a última cópia. A janela segue o [guia Docker](../release/docker.md). A ausência de sinal também é possível no desenvolvimento isolado. |
+| Volume do banco sem espaço livre | Verificar o armazenamento antes de novas gravações. Uma medição indisponível não equivale a zero. |
+| Falha na última inspeção concluída de banco ou auditoria | Investigar o resultado. Uma nova inspeção na fila não apaga o alerta anterior enquanto aquele resultado permanecer no histórico. |
+| Incidente em aberto ou falha de servidor nos 15 minutos anteriores à consulta | Conferir a lista e os identificadores de requisição. O filtro considera somente as últimas 20 falhas mantidas pelo processo. É uma janela de triagem, sem garantia de cobertura. |
+
+O [cálculo local](../../Apps/Admin/src/operations/signalRules.ts) separa sinais incompletos de situações que pedem resposta. Reiniciar o serviço limpa os históricos de inspeções e falhas na memória. Sem alertas visíveis, o operador ainda precisa verificar a restauração independente, a disponibilidade externa e a capacidade do volume. Veja os [testes dos critérios](../../Apps/Admin/test/signals.test.mjs).
+
 ## Leitura e resposta
 
 - Confira versão, esquema, sessões, memória do processo, CPU acumulada e espaço livre no volume do banco. Sem arquivo ou sem medição, o espaço aparece indisponível. A data de backup representa o último sinal do agendador. Para concluir uma recuperação é preciso restaurar e conferir uma cópia separada.
