@@ -265,3 +265,41 @@ test('sincronização varre a fila uma vez antes do envio e outra para reconcili
   assert.equal(scans, 2)
   assert.deepEqual(counts, [1,0])
 })
+
+test('90 dias sem rede, perda do recibo e retomada preservam ordem e outras contas', async () => {
+  const storage = memory()
+  const ledger = new Map()
+  const second = { ...session, userId: 'kid-2', childId: 'child-2' }
+  const other = round()
+  const rows = Array.from({ length: 90 }, (_, day) => round(new Date(Date.UTC(2025, 0, day + 1)).toISOString()))
+  const offline = createClient(base, storage, async () => { throw Error('Offline') })
+  await offline.enqueue(second, other)
+  for (const item of [...rows].reverse()) await offline.enqueue(session, item)
+  await assert.rejects(offline.sync(session), check(0))
+  assert.deepEqual(await offline.loadPending(session), rows)
+
+  let lost = true
+  const sent = []
+  async function receive(url, options) {
+    assert.equal(url, base + '/v1/children/child-1/attempts')
+    const item = JSON.parse(options.body)
+    sent.push(item.requestId)
+    if (!ledger.has(item.requestId)) ledger.set(item.requestId, { ...item, id: randomUUID(), score: 0 })
+    if (lost && ledger.size === 45) {
+      lost = false
+      throw Error('Conexão interrompida depois da gravação')
+    }
+    return success(ledger.get(item.requestId))
+  }
+
+  const reconnect = createClient(base, storage, receive)
+  await assert.rejects(reconnect.sync(session), check(0))
+  assert.deepEqual(await reconnect.loadPending(session), rows.slice(44))
+  const restarted = createClient(base, storage, receive)
+  await restarted.sync({ ...session, token: 'y'.repeat(43) })
+  assert.deepEqual([...ledger.keys()], rows.map(item => item.requestId))
+  assert.equal(sent.length, 91)
+  assert.equal(sent[44], sent[45])
+  assert.deepEqual(await restarted.loadPending(session), [])
+  assert.deepEqual(await restarted.loadPending(second), [other])
+})
