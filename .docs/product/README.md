@@ -6,6 +6,8 @@
 
 ## Visão geral
 
+- [Apresentações por público e catálogo de funcionalidades](apresentacoes.md)
+
 - [Produto e jornadas](product.md)
 - [Interface, identidade e conteúdo](design.md)
 - [Acompanhamento em casa e no consultório](acompanhamento.md)

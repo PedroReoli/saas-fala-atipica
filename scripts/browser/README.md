@@ -50,3 +50,14 @@ NODE_ENV=test node scripts/browser/play-store.cjs /caminho/build-tutors Tutors a
 A primeira execução também gera a camada transparente de 1024 px para o ícone adaptativo. Confira o resultado antes de atualizar os arquivos em assets. Veja o [roteiro Android](../../.docs/release/google-play.md) para capturas no aparelho e revisão dos textos.
 
 Veja também o [gerador de pictogramas do Kids](pictograms/README.md).
+
+## Apresentações em PDF
+
+O [verificador de slides](slides.cjs) lê o site exportado e serve os arquivos diretamente ao Chromium por interceptação local, sem abrir porta. A partir da raiz, com as dependências do site e dos scripts de navegador instaladas, use uma pasta de saída nova. Se necessário, indique o executável do Chromium pela variável CHROME.
+
+```sh
+npm --prefix Apps/site run build
+node scripts/browser/slides.cjs Apps/site/out artifacts/apresentacoes
+```
+
+O script verifica sete títulos por apresentação, navegação por botões e teclado, gesto horizontal simulado, entrada e saída da tela cheia, retomada pela URL e largura a 320, 390 e 1440 px. Com o segundo argumento, escreve quatro PDFs de sete páginas, sem substituir arquivos anteriores. Omita o diretório de saída para testar apenas a navegação. Veja os [roteiros](../../.docs/product/apresentacoes.md).

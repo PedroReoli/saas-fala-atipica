@@ -41,6 +41,10 @@ O FalaAtípica aproxima esses momentos. O profissional propõe uma atividade, a 
 
 **O acesso começa pelo profissional.** O PRO solicita uma licença, a administração analisa o pedido e a família entra por convite. Até cinco profissionais podem acompanhar a mesma criança. A participação de uma instituição depende dos vínculos e das permissões concedidas. Veja as [regras de acesso](.docs/engineering/architecture.md#fronteira-de-licença).
 
+## Apresentações
+
+No site, abra **Slides** e escolha [uma das quatro apresentações](.docs/product/apresentacoes.md). A família acompanha uma situação de lanche, a instituição conhece a turma Girassol e o psicólogo passa da observação à devolutiva. O roteiro geral apresenta a origem do projeto no UniFOA. Cada percurso tem sete slides e pode ser impresso. Consulte o [guia de exportação local](scripts/browser/README.md#apresentações-em-pdf).
+
 ## O que existe hoje
 
 | Aplicação | Para que serve | Tecnologia |

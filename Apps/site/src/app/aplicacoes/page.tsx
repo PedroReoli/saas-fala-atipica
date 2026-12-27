@@ -54,6 +54,9 @@ export default function Applications() {
             <h2>{p.name}</h2>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
+            <Link className="text-link" href={'/apresentacoes/' + ({ kids: 'projeto', tutors: 'familias', pro: 'psicologos', institution: 'instituicoes' })[p.id] + '/'}>
+              Ver apresentação em slides
+            </Link>
             <Link className="text-link" href={p.id === 'institution' ? '/parcerias/' : '/profissionais/'}>
               {p.id === 'institution' ? 'Propor um piloto' : p.id === 'pro' ? 'Solicitar licença PRO' : 'Como receber um convite'}
             </Link>
@@ -75,6 +78,10 @@ export default function Applications() {
           </a>
         </section>
       ))}
+      <section className="connection">
+        <h2>Quem cuida dos acessos?</h2>
+        <p>A administração analisa os pedidos de licença, acompanha o piloto e verifica alertas operacionais, como a data do último sinal de backup. A API confere permissões ao receber uma ação. Se a conexão cair, o Kids guarda as rodadas no aparelho para sincronizar depois.</p>
+      </section>
       <section className="connection">
         <h2>Como os aplicativos conversam?</h2>
         <p>A API recebe as rodadas do Kids, verifica quem está vinculado à criança e entrega as informações permitidas a cada aplicativo. O Institution organiza turmas sem acesso às anotações privadas do PRO.</p>

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import './globals.css'
 import './mobile.css'
 import './project.css'
+import './presentations.css'
 import { MobileNav } from '@/Mobile'
 import { ArrowUpRight } from 'lucide-react'
 import { contact, email } from '@/contact'
@@ -33,6 +34,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <nav aria-label="Principal">
               <Link href="/aplicacoes/">Aplicativos</Link>
               <Link href="/sobre/">Projeto</Link>
+              <Link href="/#apresentacoes">Slides</Link>
               <Link href="/parcerias/">Parcerias</Link>
               <Link href="/patrocinio/">Patrocínio</Link>
             </nav>
@@ -66,6 +68,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div className="wrap bar">
             <Brand />
             <nav aria-label="Rodapé">
+              <Link href="/#apresentacoes">Apresentações</Link>
               <Link href="/privacidade/">Privacidade</Link>
               <Link href="/#duvidas">Dúvidas</Link>
               <Link href="/parcerias/">Parcerias</Link>

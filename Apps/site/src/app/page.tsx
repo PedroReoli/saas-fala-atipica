@@ -1,3 +1,4 @@
+import { Gallery } from '@/presentations/Gallery'
 import { MobileIntro } from '@/Mobile'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -76,6 +77,7 @@ export default function Home() {
           </figure>
         </div>
       </section>
+      <Gallery />
       <section id="demonstracao" className="section wrap">
         <p className="eyebrow">Uma rodada de Palavras</p>
         <h2>Da tela do jogo à conversa em casa</h2>

@@ -147,6 +147,11 @@ function validateLinks(pages, base, origin, files) {
         assert(!/%0[ad]/i.test(url.pathname), 'Destinatário inválido')
         continue
       }
+      if (route.startsWith('/apresentacoes/') && [
+        'https://doi.org/10.47385/tudoeciencia.2519.2025',
+        'https://mhealth.jmir.org/2025/1/e59992',
+        'https://pubmed.ncbi.nlm.nih.gov/39666897/',
+      ].includes(href)) continue
       if (route === '/sobre/' && pressArticles.includes(href)) continue
       assert(url.origin === base || url.origin === origin, route + ' destino externo sem validação')
       if (files.has(url.pathname) && /\.(png|webp|jpe?g|avif|svg)$/i.test(url.pathname)) continue
@@ -282,7 +287,7 @@ async function run() {
         if (path === '/' && process.env.FALA_CAPTURE_DIR)
           await page.screenshot({ path: join(process.env.FALA_CAPTURE_DIR, 'site-' + width + '.png') })
         if (captures && publicRoutes.includes(path)) {
-          const name = path === '/' ? 'inicio' : path.split('/')[1]
+          const name = path === '/' ? 'inicio' : path.split('/').filter(Boolean).join('-')
           await page.screenshot({ path: join(captures, name + '-' + width + '.png'), fullPage: true })
         }
         assert.equal((await page.reload()).status(), 200, 'Recarga ' + path)
