@@ -31,3 +31,9 @@ Rascunho local de 21/12/2026 para revisão do controlador. Este documento não c
 ## Participação no piloto · revisão 041
 
 A participação é voluntária e limitada a contas adultas existentes. O servidor conserva vínculo com a conta, categoria, nota, horário, chave de repetição e situação da avaliação. O formulário não recebe texto livre, captura, gravação ou prontuário. A retirada ou suspensão interrompe novos envios e preserva o histórico. Definir retenção antes de uso real. Uma restauração suspende a participação ativa e convites pendentes. O guia inicial guarda apenas uma preferência de conclusão local por aplicativo, compartilhada entre contas do aparelho. No Admin a escolha vale apenas na sessão.
+
+## Personalização, impressões e apresentações
+
+- As frases, histórias e associações de desenhos do [Kids](../product/universo.md) permanecem em memória durante a sessão. Não escrever nomes completos ou dados de saúde. A leitura em voz alta pode ser ouvida por outras pessoas e depende do mecanismo de voz configurado no aparelho.
+- As [fichas de brincadeira](../product/acompanhamento.md) usam o catálogo estático. Os cartões personalizados do PRO incluem as frases digitadas e os símbolos escolhidos. Não inserir nomes ou dados clínicos. A devolutiva individual segue as permissões do relatório. Confirmar destinatário, revisar o texto e proteger cópias impressas ou salvas. Os cabeçalhos do navegador podem incluir a URL.
+- Os [slides do site](../product/apresentacoes.md) contêm prévias com perfis fictícios. A posição integra o fragmento da URL. Não há solicitação de dados da família para abrir o material. Ao seguir uma referência, aplicam-se as condições do site de destino.
