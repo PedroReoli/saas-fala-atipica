@@ -14,6 +14,7 @@
     "trello": "reoli-central sync",
     "ops": "node scripts/ops/index.mjs",
     "check:docs": "node scripts/checks/check-docs.mjs",
+    "check:references": "node scripts/checks/check-references.mjs",
     "check:architecture": "node scripts/checks/check-reolicode.mjs",
     "check:concurrency": "node scripts/checks/check-concurrency.cjs",
     "sbom": "node scripts/release/sbom.mjs",

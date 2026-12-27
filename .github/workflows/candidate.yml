@@ -29,6 +29,8 @@ jobs:
           npm run ops -- install all
           npm --prefix scripts/browser ci --include=dev
           scripts/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Conferir bibliografia sem rede
+        run: npm run check:references && node --test scripts/checks/check-references.test.mjs
       - name: Testar homologação privada
         run: node --test deploy/docker/*.test.mjs deploy/hosting.test.mjs deploy/backup/*.test.mjs deploy/audit/*.test.mjs deploy/production/*.test.mjs scripts/push-dev.test.mjs
       - name: Conferir contratos, testes, recuperação, builds e jornadas
