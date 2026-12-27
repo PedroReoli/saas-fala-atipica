@@ -78,6 +78,20 @@ export default function Home() {
         </div>
       </section>
       <Gallery />
+      <section className="wrap section split research-start">
+        <div>
+          <p className="eyebrow">Por dentro do FalaAtípica</p>
+          <h2>O que cabe em uma brincadeira?</h2>
+          <p>Experimente uma rodada, veja como participar em casa e descubra por que um acerto na tela conta só uma parte da história.</p>
+        </div>
+        <div className="press">
+          <Link href="/jogos/">Experimentar os 11 jogos →</Link>
+          <Link href="/ciencia/">Entender as evidências →</Link>
+          <Link href="/pesquisa/">Do TCC à versão atual →</Link>
+          <Link href="/confianca/">Quem pode ver os dados? →</Link>
+          <Link href="/colaboradores/">Contribuir com a pesquisa →</Link>
+        </div>
+      </section>
       <section id="demonstracao" className="section wrap">
         <p className="eyebrow">Uma rodada de Palavras</p>
         <h2>Da tela do jogo à conversa em casa</h2>

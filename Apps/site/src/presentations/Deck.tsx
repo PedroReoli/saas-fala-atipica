@@ -117,6 +117,7 @@ export function Deck({ id }: { id: Audience }) {
           frame.current?.scrollIntoView()
         }}>{title}</button></li>)}</ol>
         <p>O <a href="https://doi.org/10.47385/tudoeciencia.2519.2025">artigo do UniFOA</a> descreve o protótipo. A <a href="https://mhealth.jmir.org/2025/1/e59992">revisão de intervenções digitais</a> discute limites da evidência. A <a href="https://pubmed.ncbi.nlm.nih.gov/39666897/">revisão sobre ensino em situações naturais</a> orientou as ideias em família. Nenhuma delas comprova eficácia clínica desta versão.</p>
+        <p><Link href="/ciencia/">Consultar a bibliografia comentada</Link> · <Link href="/jogos/">Experimentar as atividades</Link></p>
       </details>
     </div>
   </>

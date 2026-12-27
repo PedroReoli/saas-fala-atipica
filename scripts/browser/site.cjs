@@ -120,16 +120,22 @@ async function inspect(page, route, width) {
   return data
 }
 
+const references = require('../../Apps/site/src/references.json')
 const pressArticles = [
   'https://www.unifoa.edu.br/noticias/egresso-plataforma-apoiar-criancas-fala/',
   'https://www.correiodamanha.com.br/sul-fluminense/educacao/2026/07/303632-egresso-do-unifoa-cria-plataforma-de-auxilio-infantil.html',
 ]
 
 function validateLinks(pages, base, origin, files) {
+  const science = pages.get('/ciencia/')
+  for (const { id, url } of references) {
+    assert.equal(science.ids.filter(value => value === id).length, 1, 'ID bibliográfico ' + id)
+    assert(science.links.includes(url), 'Fonte ausente ' + id)
+  }
   const project = pages.get('/sobre/')
   for (const article of pressArticles) assert(project.links.includes(article), 'Matéria ausente')
   assert.match(project.body, /TCC/)
-  for (const [path, topic] of [['/profissionais/', 'Licença FalaAtípica PRO'], ['/patrocinio/', 'Patrocínio do FalaAtípica'], ['/parcerias/', 'Piloto do FalaAtípica'], ['/privacidade/', 'Privacidade no FalaAtípica']]) {
+  for (const [path, topic] of [['/confianca/', 'Privacidade no FalaAtípica'], ['/colaboradores/', 'Colaboração com o FalaAtípica'], ['/profissionais/', 'Licença FalaAtípica PRO'], ['/patrocinio/', 'Patrocínio do FalaAtípica'], ['/parcerias/', 'Piloto do FalaAtípica'], ['/privacidade/', 'Privacidade no FalaAtípica']]) {
     const draft = pages.get(path).links.find(link => link.startsWith('mailto:'))
     const url = new URL(draft)
     assert.equal(url.pathname, 'pedrosousa2160@gmail.com')
@@ -151,6 +157,11 @@ function validateLinks(pages, base, origin, files) {
         'https://doi.org/10.47385/tudoeciencia.2519.2025',
         'https://mhealth.jmir.org/2025/1/e59992',
         'https://pubmed.ncbi.nlm.nih.gov/39666897/',
+      ].includes(href)) continue
+      if (route === '/ciencia/' && references.some(source => source.url === href)) continue
+      if (route === '/pesquisa/' && [...pressArticles,
+        'https://conferencias.unifoa.edu.br/tc/article/download/2519/2147/5471',
+        'https://doi.org/10.47385/tudoeciencia.2519.2025',
       ].includes(href)) continue
       if (route === '/sobre/' && pressArticles.includes(href)) continue
       assert(url.origin === base || url.origin === origin, route + ' destino externo sem validação')
@@ -289,6 +300,16 @@ async function run() {
         if (captures && publicRoutes.includes(path)) {
           const name = path === '/' ? 'inicio' : path.split('/').filter(Boolean).join('-')
           await page.screenshot({ path: join(captures, name + '-' + width + '.png'), fullPage: true })
+        }
+        if (path === '/jogos/') {
+          const game = page.locator('article#igual-diferente')
+          const choose = name => game.getByRole('button', { name, exact: true }).click()
+          await choose('Igual')
+          assert.doesNotMatch(await game.getByRole('status').innerText(), /^Isso!/)
+          await choose('Diferente')
+          assert.match(await game.getByRole('status').innerText(), /^Isso!/)
+          await choose('Recomeçar')
+          assert(await game.getByRole('button', { name: 'Igual', exact: true }).isEnabled())
         }
         assert.equal((await page.reload()).status(), 200, 'Recarga ' + path)
         assert.equal(await page.title(), data.title)

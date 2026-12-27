@@ -5,6 +5,7 @@ import Link from 'next/link'
 import './globals.css'
 import './mobile.css'
 import './project.css'
+import './research.css'
 import './presentations.css'
 import { MobileNav } from '@/Mobile'
 import { ArrowUpRight } from 'lucide-react'
@@ -34,6 +35,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <nav aria-label="Principal">
               <Link href="/aplicacoes/">Aplicativos</Link>
               <Link href="/sobre/">Projeto</Link>
+              <Link href="/ciencia/">Ciência</Link>
               <Link href="/#apresentacoes">Slides</Link>
               <Link href="/parcerias/">Parcerias</Link>
               <Link href="/patrocinio/">Patrocínio</Link>
@@ -75,6 +77,13 @@ export default function Layout({ children }: { children: ReactNode }) {
               <Link href="/patrocinio/">Patrocínio</Link>
             </nav>
           </div>
+          <nav className="wrap research-links" aria-label="Conheça as bases do projeto">
+            <Link href="/ciencia/">Base científica</Link>
+            <Link href="/jogos/">Guia dos jogos</Link>
+            <Link href="/pesquisa/">Pesquisa e TCC</Link>
+            <Link href="/confianca/">Dados e acesso</Link>
+            <Link href="/colaboradores/">Colaborar</Link>
+          </nav>
         </footer>
         <MobileNav />
       </body>

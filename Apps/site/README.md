@@ -27,3 +27,12 @@ Não definir FALA_SITE_ORIGIN no desenvolvimento padrão. A ausência de uma ori
 As imagens em [demo](public/images/demo) são capturas das aplicações com contas sintéticas. Cada roteiro de navegador aceita o caminho do pacote e um caminho de imagem como argumentos. Revisar a imagem antes de incorporá-la. Não substituir por imagens de participantes.
 
 [Ensaios e limitações](../../.SPRINTS/11-site.md)
+
+## Ciência, demonstrações e colaboração
+
+- [Ciência](src/app/ciencia/page.tsx) publica o [catálogo](src/references.json). A âncora `/ciencia/#FA03` identifica uma obra também na [bibliografia](../../.docs/references/bibliografia.md).
+- [Jogos](src/app/jogos/page.tsx) apresenta onze amostras locais para adultos. Veja os [testes](test/games.mjs) e a [matriz](../../.docs/references/matriz.md).
+- [Pesquisa](src/app/pesquisa/page.tsx) separa o TCC, o artigo, a cobertura jornalística e o piloto.
+- [Confiança](src/app/confianca/page.tsx) explica acesso, privacidade e limites. [Colaboradores](src/app/colaboradores/page.tsx) abre uma proposta no e-mail do visitante.
+
+As cinco páginas fazem parte das 16 rotas elegíveis para indexação se a origem estiver configurada. As cinco rotas históricas continuam fora do sitemap.
