@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import * as Speech from 'expo-speech'
+import { useState } from 'react'
+import { Image, Pressable, Text, View } from 'react-native'
+import { useVoice } from './useVoice'
+import { pictograms } from '../assets/pictograms'
+import { type Custom, vocabulary } from './custom'
+import { Story, FindPicture } from './Story'
 import {
   MessageCircle,
   Star,
@@ -53,32 +56,12 @@ const baseCards = [
 ] as const
 const ink = '#054776'
 type Props = { back: () => void; sound: boolean; slow: boolean; calm: boolean }
-export function Board({ back, sound, slow, calm, phrases }: Props & { phrases: string[] }) {
-  const cards = [...baseCards, ...phrases.map((line, i) => [line, symbols[i]] as const)]
+export function Board({ back, sound, slow, calm, custom }: Props & { custom: Custom }) {
+  const { phrases, large, manualVoice } = custom
+  const cards = [...baseCards, ...phrases.map(({text}, i) => [text, symbols[i]] as const)]
   const [selected, choose] = useState<number>()
-  const [error, notify] = useState(false)
-  const serial = useRef(0)
-  useEffect(
-    () => () => {
-      serial.current++
-      void Speech.stop().catch(() => notify(true))
-    },
-    [],
-  )
+  const { say, stop, error } = useVoice(sound, slow)
   const phrase = selected === undefined ? undefined : cards[selected][0]
-  function say(text: string) {
-    const id = ++serial.current
-    notify(false)
-    const failed = () => {
-      if (id === serial.current) notify(true)
-    }
-    Speech.stop()
-      .then(() => {
-        if (id === serial.current)
-          Speech.speak(text, { language: 'pt-BR', rate: slow ? 0.65 : 0.85, onError: failed })
-      })
-      .catch(failed)
-  }
   return (
     <Screen>
       <Header title="Quero dizer" onBack={back} />
@@ -89,52 +72,66 @@ export function Board({ back, sound, slow, calm, phrases }: Props & { phrases: s
         {phrase ?? 'Escolha uma figura'}
       </Text>
       {sound && phrase && (
-        <Action label="Falar de novo" icon={<Volume2 color="white" />} onPress={() => say(phrase)} />
+        <Action label={manualVoice ? 'Ouvir escolha' : 'Falar de novo'} icon={<Volume2 color="white" />} onPress={() => say(phrase)} />
       )}
       {(!sound || error) && (
         <Text>{error ? 'Voz indisponível.' : 'Som desligado.'} Mostre a figura para alguém.</Text>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-        {cards.map(([text, Icon], i) => (
-          <Pressable
-            key={i}
-            accessibilityRole="button"
-            accessibilityLabel={text}
-            accessibilityState={{ selected: i === selected }}
-            onPress={() => {
-              choose(i)
-              if (sound) say(text)
-            }}
-            style={{
-              width: '47%',
-              minHeight: 108,
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              padding: 6,
-              borderRadius: 20,
-              borderWidth: 3,
-              borderColor: i === selected ? ink : '#e2edf6',
-              backgroundColor: calm ? 'white' : ['#daf5da', '#ffe7ee', '#dff3ff', '#fff2bc'][i % 4],
-            }}
-          >
-            <Icon size={42} color={ink} />
-            <Text style={{ fontSize: 18, fontWeight: '700', textAlign: 'center', color: ink }}>{text}</Text>
-          </Pressable>
-        ))}
+        {cards.map(([text, Icon], i) => {
+          const picture = phrases[i - baseCards.length]?.picture
+          return (
+            <Pressable
+              key={i}
+              accessibilityRole="button"
+              accessibilityLabel={text}
+              accessibilityState={{ selected: i === selected }}
+              onPress={() => {
+                choose(i)
+                if (manualVoice && sound) stop()
+                else say(text)
+              }}
+              style={{
+                width: large ? '100%' : '47%',
+                minHeight: 108,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                padding: 6,
+                borderRadius: 20,
+                borderWidth: 3,
+                borderColor: i === selected ? ink : '#e2edf6',
+                backgroundColor: calm ? 'white' : ['#daf5da', '#ffe7ee', '#dff3ff', '#fff2bc'][i % 4],
+              }}
+            >
+              {picture
+                ? <Image source={pictograms[picture]} style={{ width: large ? 76 : 54, height: large ? 76 : 54 }} />
+                : <Icon size={large ? 64 : 42} color={ink} />}
+              <Text style={{ fontSize: large ? 23 : 18, fontWeight: '700', textAlign: 'center', color: ink }}>{text}</Text>
+            </Pressable>
+          )
+        })}
       </View>
     </Screen>
   )
 }
 
-export function Routine({ back, custom }: Pick<Props, 'back'> & { custom: string[] }) {
-  const all = custom.length ? [...routines, ['Minha sequência', ...custom]] : routines
+export function Routine({ back, custom, sound, slow }: Omit<Props, 'calm'> & { custom: Custom }) {
+  const { tasks: steps, story, phrases, large } = custom
+  const all = steps.length ? [...routines, ['Minha sequência', ...steps]] : routines
+  const words = vocabulary(phrases)
+  const [extra, open] = useState<'story' | 'words'>()
   const [index, select] = useState<number>()
   const [current, set] = useState(0)
+  const close = () => open(undefined)
+  if (extra === 'story' && story.length) return <Story pages={story} sound={sound} slow={slow} back={close} />
+  if (extra === 'words' && words.length > 1) return <FindPicture {...{words, sound, slow, large}} back={close} />
   if (index === undefined)
     return (
       <Screen>
         <Header title="Minha rotina" onBack={back} />
+        {!!story.length && <Action label="Minha história" onPress={() => open('story')} />}
+        {words.length > 1 && <Action label="Ache a figura" onPress={() => open('words')} />}
         {all.map(([name], i) => {
           const Icon = (icons[i] ?? symbols)[0]
           return (

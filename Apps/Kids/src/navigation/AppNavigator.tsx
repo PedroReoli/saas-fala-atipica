@@ -141,8 +141,8 @@ function Playroom({book, session, exit, notice}: {
   if (panel === 'practice') return <Practice {...{session,back,sound,slow,calm}} />
   if (panel==='world') return <Adventure award={book.award} look={avatar.look} {...{calm,back,places}} update={decorate}/>
   if (panel === 'avatar') return <Studio {...{ avatar, calm, back }} />
-  if (panel === 'board') return <Board phrases={custom.phrases} {...{ sound, slow, calm, back }} />
-  if (panel === 'routine') return <Routine custom={custom.tasks} back={back} />
+  if (panel === 'board') return <Board custom={custom} {...{ sound, slow, calm, back }} />
+  if (panel === 'routine') return <Routine {...{ custom, sound, slow, back }} />
   if (game)
     return (
       <PlayScreen

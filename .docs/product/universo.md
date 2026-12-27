@@ -6,7 +6,16 @@ Em **Meu avatar** escolha cabelo, roupa, estampa e acessórios, incluindo tranç
 
 Em **Mapa de aventuras**, cada um dos cinco lugares oferece quatro finais, sem pontuação ou bloqueios. Há pausa e opção de refazer a escolha. **Mudar cenário** permite ajustar a luz e a decoração de cada lugar por sessão. O menu tranquilo remove o cenário e a animação. A comemoração também respeita redução de movimento quando sinalizada pelo sistema.
 
-Em **Área do responsável → Personalizar figuras e rotina**, o adulto pode incluir até seis frases e seis passos adicionais por sessão, com até 48 caracteres por linha e símbolos atribuídos pela posição. As frases aparecem em **Quero dizer**. Os passos formam **Minha sequência** em **Minha rotina**. A voz do aparelho pode reproduzir as frases. Evite dados pessoais. O texto fica apenas na memória do aplicativo e desaparece ao sair ou recarregar. Nenhuma escolha de história ou de aparência é enviada à API.
+## Personalizar a comunicação, o vocabulário e a história
+
+Em **Área do responsável → Personalizar figuras e rotina**, o adulto pode preparar até seis mensagens, seis passos de rotina e seis páginas de uma história. Escreva uma linha por item, até 48 caracteres por linha. Confirme em **Usar nesta sessão**. Fechar a edição descarta mudanças ainda não aplicadas.
+
+- **Quero dizer** mantém os oito pedidos e respostas originais. Cada mensagem adicional pode receber um dos [30 pictogramas do Kids](../../.SPRINTS/evidencias/figuras/catalogo.png). Sem escolha, a prancha usa um ícone padrão pela posição. Reordenar as linhas preserva a figura pelo texto exato. Mensagens idênticas usam o mesmo desenho dentro de cada campo. Ao mudar o texto, confira a associação novamente.
+- **Ampliar cartões da prancha** usa uma coluna, ícones e letras maiores. **Ler a prancha só ao pedir** permite escolher em silêncio antes de tocar em **Ouvir escolha**. Se o som estiver desligado, a prancha não lê e o botão não aparece. Essas opções podem ser combinadas com o menu tranquilo.
+- **Minha rotina → Minha sequência** mostra os passos adicionais. **Minha história** mostra uma página por vez, com imagem opcional, navegação manual e voz sob demanda. Para começar, experimente o modelo de uma visita com o campo de história vazio. A criança pode voltar ou sair sem concluir.
+- **Minha rotina → Ache a figura** aparece quando pelo menos dois desenhos diferentes foram atribuídos às mensagens. O vocabulário usa os nomes dos desenhos escolhidos, sem repetir itens nem reproduzir o texto das mensagens. Por exemplo, “Quero brincar” com uma bola e “Vamos ler” com um livro permitem procurar bola e livro. A leitura da palavra é opcional. É possível trocar de palavra sem acertar. Não há pontos, registro de desempenho ou efeito na dificuldade dos onze jogos.
+
+A [personalização](../../Apps/Kids/src/support/Customize.tsx) existe apenas na sessão atual do Kids. **Remover personalização**, encerrar a sessão ou recarregar o app elimina as escolhas. Não há edição remota pelo PRO, upload de fotos ou envio desse conteúdo à API. Não use dados pessoais. A síntese de voz depende do serviço de fala configurado no dispositivo e pode ler o texto em voz alta. Verifique a adequação dos símbolos e da linguagem com a criança e sua equipe. As histórias são narrativas da rotina criadas pelo adulto, sem validação como protocolo clínico.
 
 ## Medalhas, folhas e molduras
 
