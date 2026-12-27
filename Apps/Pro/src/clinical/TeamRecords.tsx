@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { Button, Field, Notice } from '../../../shared/web'
 import { message, type Client, type Child } from './client'
+import { teamDraft } from './followupModel'
 import { ideas } from './activityLibrary'
 
 const types = {
@@ -143,16 +144,20 @@ export function TeamRecords({ path, client, peer, dirty, close }: Props) {
         </Button>
       </form>
       {!rows.length && <Notice state="empty">Sem registros nesta página.</Notice>}
-      {rows.map(item => <article className="entry" key={item.seq}>
-        <strong>{item.sender === client.user.id ? 'Você' : peer.name} · {new Date(item.sentAt).toLocaleString('pt-BR')}</strong>
-        <p style={{ whiteSpace: 'pre-wrap' }}>{item.content}</p>
-        {kind === 'activity' && <Button variant="secondary" disabled={busy} onClick={() => {
-          if (!discard()) return
-          const [title, detail, action] = item.content.split('\n')
-          change({ title: title.slice('Atividade · '.length), detail, action: action.slice('Próximo passo · '.length) })
-          notify('Atividade no rascunho. Revise antes de publicar.')
-        }}>Adaptar atividade</Button>}
-      </article>)}
+      {rows.map(item => {
+        const copy = teamDraft(kind, item.content)
+        return <article className="entry" key={item.seq}>
+          <strong>{item.sender === client.user.id ? 'Você' : peer.name} · {new Date(item.sentAt).toLocaleString('pt-BR')}</strong>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{item.content}</p>
+          {copy && <Button variant="secondary" disabled={busy} onClick={() => {
+            if (!discard()) return
+            change(copy)
+            notify(kind === 'plan'
+              ? 'Plano no rascunho. Revise as contribuições e indique responsáveis e nova data. O registro anterior será preservado.'
+              : 'Atividade no rascunho. Revise antes de publicar.')
+          }}>{kind === 'plan' ? 'Revisar plano em novo rascunho' : 'Adaptar atividade'}</Button>}
+        </article>
+      })}
       <div className="row">
         {rows.length === 20 && <Button variant="secondary" disabled={busy} onClick={() => load(rows.at(-1)?.seq)}>Registros anteriores</Button>}
         <Button variant="secondary" disabled={busy} onClick={() => load()}>Atualizar registros</Button>

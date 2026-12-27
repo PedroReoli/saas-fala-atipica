@@ -1,3 +1,5 @@
+import { FamilyInvitation } from './HomePractice'
+import { guidanceLimit } from './homePracticeModel'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Dialog, Field, Notice } from '../../../shared/web'
 import { ApiError, childSchema, type Appointment, type Child, type Client } from './client'
@@ -276,9 +278,11 @@ function ReportEditor({ client, child, appointment, dirty }: Props) {
               onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
             />
           </Field>
+          <FamilyInvitation guidance={draft.guidance} disabled={!!error || busy || review}
+            append={guidance => setDraft({ ...draft, guidance })} />
           <Field label="Orientação para a família (opcional)">
             <textarea
-              maxLength={2000}
+              maxLength={guidanceLimit}
               rows={3}
               value={draft.guidance}
               readOnly={!!error || busy || review}

@@ -1,14 +1,11 @@
 import { useState } from 'react'
-import { z } from 'zod'
+import { series, summarizeMonths } from './followupModel'
 import { Button, Notice } from '../../../shared/web'
 import { message, type Client } from './client'
 
-const monthly = z.strictObject({
-  month: z.string().regex(/^\d{4}-\d{2}$/), samples: z.int().positive(),
-  opportunities: z.int().positive(), occurrences: z.int().nonnegative(),
-})
 export function SkillMonths({ client, path }: { client: Client; path: string }) {
-  const [rows, set] = useState<z.infer<typeof monthly>[]>()
+  const [rows, set] = useState<ReturnType<typeof series.parse>['items']>()
+  const totals = rows && summarizeMonths(rows)
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
   async function read() {
@@ -16,7 +13,7 @@ export function SkillMonths({ client, path }: { client: Client; path: string }) 
     fail('')
     try {
       const raw = await client.request(path + '/months')
-      set(z.strictObject({ items: monthly.array().max(12) }).parse(raw).items)
+      set(series.parse(raw).items)
     } catch (e) {
       fail(message(e))
     } finally {
@@ -30,6 +27,11 @@ export function SkillMonths({ client, path }: { client: Client; path: string }) 
     {error && <Notice state="error">{error}</Notice>}
     {rows && <>
       <small>Últimos 12 meses com registros em UTC, mesma versão e prazo. Meses sem observações são omitidos.</small>
+      {totals && <aside className="practice-card stack">
+        <strong>{totals.occurrences} de {totals.opportunities} oportunidades · {totals.percent}%</strong>
+        <span>{totals.samples} registros em {rows.length} {rows.length === 1 ? 'mês' : 'meses'} com observações.</span>
+        <small>O total considera cada oportunidade. Compare o contexto e o apoio oferecido antes de interpretar diferenças. O mês mais recente pode estar incompleto.</small>
+      </aside>}
       {!rows.length && <Notice state="empty" />}
       {rows.map(({ month, occurrences, opportunities, samples }) => {
         const [year, mm] = month.split('-')

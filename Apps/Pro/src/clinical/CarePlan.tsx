@@ -1,3 +1,5 @@
+import { BoardBuilder } from './BoardBuilder'
+import { ActivitySheets } from './HomePractice'
 import { Difficulty } from './Difficulty'
 import { Observations } from './Observations'
 import { useEffect, useRef, useState } from 'react'
@@ -175,6 +177,7 @@ export function CarePlan({ child, client, dirty, guard }: Props) {
                 {ideas.map(({ game, goal }) => <option value={game} key={game}>{goal}</option>)}
               </select>
             </Field>
+            <ActivitySheets game={choice} disabled={busy} />
             {idea && <>
               <strong>{activityNames.get(idea.game)}</strong>
               <p>{idea.guidance}</p>
@@ -186,6 +189,7 @@ export function CarePlan({ child, client, dirty, guard }: Props) {
             </>}
           </div>
         </details>
+        <BoardBuilder key={current.slot} disabled={busy} guidance={current.guidance} add={guidance => change({ guidance })} />
         <Field label="Objetivo">
           <input required disabled={busy} maxLength={180} value={current.goal}
             onChange={e => change({ goal: e.target.value })} />

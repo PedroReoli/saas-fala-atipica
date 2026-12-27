@@ -10,3 +10,24 @@
     white-space: pre-wrap;
   }
 }
+
+@media print {
+  .fa-home-card {
+    break-inside: avoid;
+    border: 1pt solid #054776;
+    border-radius: 10pt;
+    padding: 14pt;
+    margin-bottom: 12pt;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .fa-home-card h2 { font-size: 16pt; color: #054776; }
+  .fa-home-card p, .fa-home-card h2 { margin: 6pt 0; }
+}
+
+.board-preview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.board-preview > div { display:grid; justify-items:center; padding:14px 8px; text-align:center; color:#054776; background:white; gap:10px; border:2px solid #054776; border-radius:18px; overflow-wrap:anywhere; break-inside:avoid; }
+.board-preview img { max-width:100%; height:auto; }
+@media print {
+  .board-preview > div { font:16pt/1.25 sans-serif; }
+}
